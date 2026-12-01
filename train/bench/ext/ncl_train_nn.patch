@@ -1,0 +1,29 @@
+--- train_nn.py	2026-12-01 02:32:53.351204413 -0500
++++ train_nn.py (con NCL)	2026-12-01 17:14:09.727766520 -0500
+@@ -46,6 +46,8 @@
+ p.add_argument('--ftlr', type=float, default=0.05, help='LR del afinado como fracción de --lr')
+ p.add_argument('--w3h', type=float, default=1, help='peso extra de las horas que puntúan (múltiplos de 3 UTC) en la pérdida (P6 de investigacion/25)')
+ p.add_argument('--swidth', type=int, default=64, help='ancho del starter (idea 9 de A5)')
++p.add_argument('--ncl', type=float, default=0, help='NCL (investigacion/30 §11): objetivo (1+λ)·Y − λ·M, M = anomalía OOF de la mezcla estadística (--nclm); 0 = apagado')
++p.add_argument('--nclm', default='ext_tab_stk', help='tabla de M en out/ (formato tab_*): con TRN_END usa {nclm}_gMMDD; normal y --todo usan la sin sufijo')
+ p.add_argument('--drop', type=float, default=0, help='Dropout2d en el decodificador del starter y en los bloques de la resunet (idea 5 de A5)')
+ a = p.parse_args()
+ if TRN_END:   # simulación del hueco: no pisar miembros reales y usar tablas ajustadas con el mismo corte
+@@ -98,6 +100,9 @@
+ FTR = torch.tensor(np.concatenate([np.load(f'{OUT}/tab_{t}{SUF(t)}_tr.npy') for t in TABS], 1)) if TABS else None  # float16
+ FTE = torch.tensor(np.concatenate([np.load(f'{OUT}/tab_{t}{SUF(t)}_te.npy') for t in TABS], 1)) if TABS else None
+ NF = 0 if FTR is None else FTR.shape[1]
++if a.ncl:   # M en las mismas unidades que y: tab_* usa la clim y la ASD de trn con el mismo TRN_END (ext_stk_tabs.py)
++    assert not a.pseudo, '--ncl no admite --pseudo (las filas de M no cubren el test)'
++    MNCL = torch.tensor(np.load(f"{OUT}/{a.nclm}{'_g' + TRN_END[4:8] if TRN_END else ''}_tr.npy")).permute(0, 2, 3, 1)  # float16 (n,70,35,4)
+ im = sum(10 if t == 'fis' else 4 for t in TABS[:TABS.index(a.base)]) if a.base in TABS else None
+ SW = torch.tensor(np.where(np.isin(np.array([int(k[4:6]) for k in ttr]), [5, 6]), a.wmj, 1.0), dtype=torch.float32)
+ if a.w3h != 1:   # P6: las horas 3-horarias son las que puntúan
+@@ -242,6 +247,7 @@
+     h = H_tr[b]
+     fz = None if FTR is None else FTR[b]
+     y = (YTRAIN[b] - CLIM[h]) / ASD - (base_anom(fz) if fz is not None else 0)
++    if a.ncl: y = y + a.ncl * ((YTRAIN[b] - CLIM[h]) / ASD - MNCL[b].float())   # base_anom se cancela: y_ncl − base = y + λ(Ya − M)
+     sw = SW[b] / SW[b].mean()
+     mse_v = ((((model(Xtr_t[b], h, D_tr[b], fz) - y) ** 2).mean((1, 2)) * sw[:, None]).mean(0))
+     loss = ((torch.sqrt(mse_v + 1e-8) / CM) * wv).mean() if a.metric else (mse_v * wv).mean()

@@ -1,0 +1,29 @@
+--- train_nn.py	2026-12-01 17:16:09.257946175 -0500
++++ train_nn.py (con --base linc)	2026-12-01 17:32:20.201183879 -0500
+@@ -19,7 +19,7 @@
+ p.add_argument('--roll24', type=int, default=0, choices=[0, 1], help='1 = añade media móvil 24 h del GFS como fotograma')
+ p.add_argument('--hourhot', action='store_true', help='starter: hora UTC one-hot (24 canales) en vez de sin/cos')
+ p.add_argument('--fine', default='', help="tablas en grilla fina para el decodificador: 'fis', 'mos', 'ini' o combinadas con coma")
+-p.add_argument('--base', default='clim', choices=['clim', 'mos', 'gfs'], help='mos/gfs = la red aprende el residuo sobre el MOS por hora o el GFS interpolado (tab_gfs)')
++p.add_argument('--base', default='clim', choices=['clim', 'mos', 'gfs', 'linc'], help='mos/gfs/linc = la red aprende el residuo sobre el MOS por hora, el GFS interpolado (tab_gfs) o la ridge de campo completo fuera de pliegue (tab_linc, investigacion/30 §12)')
+ p.add_argument('--wmj', type=float, default=1, help='peso de las muestras de mayo y junio en la loss')
+ p.add_argument('--day', default='', choices=['', 'causal', 'full'],
+                help='fotogramas del GFS alineados al día de la corrida WRF (00..21 UTC de ese día) + t; causal = solo <= t')
+@@ -52,7 +52,7 @@
+ a = p.parse_args()
+ if TRN_END:   # simulación del hueco: no pisar miembros reales y usar tablas ajustadas con el mismo corte
+     if '_g' not in a.name: a.name += '_g' + TRN_END[4:8]
+-    assert not ({'mos', 'ini'} & set(a.fine.split(',') + [a.base])) or '_g' in os.environ.get('TABSUF', ''), 'con TRN_END usa TABSUF=_g' + TRN_END[4:8]
++    assert not ({'mos', 'ini', 'linc'} & set(a.fine.split(',') + [a.base])) or '_g' in os.environ.get('TABSUF', ''), 'con TRN_END usa TABSUF=_g' + TRN_END[4:8]
+ 
+ torch.set_num_threads(int(os.environ.get("NTHREADS", 12))); torch.manual_seed(a.seed); np.random.seed(a.seed)
+ d = load(); sc = Scorer(d)
+@@ -96,7 +96,7 @@
+ 
+ TABS = [t for t in a.fine.split(',') if t]
+ if a.base != 'clim' and a.base not in TABS: TABS.append(a.base)
+-SUF = lambda t: os.environ.get('TABSUF', '') if t in ('mos', 'ini') else ''   # TABSUF=_t60: MOS/ini ponderados por recencia
++SUF = lambda t: os.environ.get('TABSUF', '') if t in ('mos', 'ini', 'linc') else ''   # TABSUF=_t60: MOS/ini ponderados por recencia
+ FTR = torch.tensor(np.concatenate([np.load(f'{OUT}/tab_{t}{SUF(t)}_tr.npy') for t in TABS], 1)) if TABS else None  # float16
+ FTE = torch.tensor(np.concatenate([np.load(f'{OUT}/tab_{t}{SUF(t)}_te.npy') for t in TABS], 1)) if TABS else None
+ NF = 0 if FTR is None else FTR.shape[1]
