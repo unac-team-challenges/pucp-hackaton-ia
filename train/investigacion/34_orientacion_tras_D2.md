@@ -39,10 +39,12 @@ la medida **sin hueco** sobreestima a las redes. Detalle: `33_envios_diagnostico
 
 ## 5. Estado de la laptop al pausar (2-dic 13:00)
 
-- Cola detenida limpiamente (`borrador/bench/out/cola_viva.stop`): las redes en curso terminan y se guardan solas en
-  `borrador/bench/out/<nombre>.npz/.pt/.log`: `res_full_s1` (~13:10), `res_dayf_s0` (~13:17), `res_tau60_s0` (~13:35).
-- Pendiente en `borrador/bench/out/cola_viva.txt` (nada se perdió): `res_tau60_s0_g0601`, `res_full_s1_g0601`,
-  `res_dayf_s0_g0601`, `res_w48_s0`, `res_w48_s0_g0601`. **Primero `res_tau60_s0_g0601`**: es la prueba de la prioridad 1.
+- Cola detenida (2-dic 13:20) porque el usuario necesitó la laptop. Terminadas y guardadas en `borrador/bench/out/`:
+  `res_full_s1` (13:09) y `res_dayf_s0` (13:18, sola 0.4446). `res_tau60_s0` se cortó en la época 16/25 (log en
+  `out/res_tau60_s0.cortada_ep16_2dic.log`) y volvió al frente de la cola: se reentrena desde cero.
+- Pendiente en `borrador/bench/out/cola_viva.txt` (en este orden): `res_tau60_s0`, `res_tau60_s0_g0601` (prioridad 1 de §3),
+  `res_full_s1_g0601`, `res_dayf_s0_g0601`, `res_w48_s0`, `res_w48_s0_g0601`. `res_full_s1` y `res_dayf_s0` solo se miden
+  cuando exista su `_g0601`.
 - Relanzar:
   ```bash
   cd ~/TheTigers/borrador/bench && rm out/cola_viva.stop
