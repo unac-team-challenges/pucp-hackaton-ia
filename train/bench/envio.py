@@ -6,7 +6,7 @@ Uso: python envio.py NOMBRE DESTINO      (p. ej. python envio.py p0_seguro tiger
 - Verifica ids y orden contra sample_submission (write_submission) y que ninguna fila pedida quede en cero.
 NO sube nada a Kaggle: eso lo decide el usuario.
 """
-import sys, zipfile
+import os, sys, zipfile
 import numpy as np
 from common import load, hour, write_submission, OUT, SUBMITS
 

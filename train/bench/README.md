@@ -42,6 +42,31 @@ Controles (val del 16 al 30-jun, CV por bloques de 7 + 7 días):
 
 sha256 del zip del envío 10: `da0bd997d4ae3b57d29312ba84f18def940418fa5d80f67b721b3e3286692654`.
 
+## Avance del 2-dic-2026 (después del envío 10)
+
+La final sigue siendo la **v10 A (LB 0,50622)**. Notas completas en `train/investigacion/` (empezar por `34`).
+
+- **Envío diagnóstico D2** (solo las 6 redes de la v10 A, mismos pesos F2 y P14): LB 0,49560. El test se comporta como
+  "hueco largo": la medida local con hueco predice el LB (LB ≈ 0,55 × Δ con hueco) y la medida sin hueco sobreestima a
+  las redes. Desde ahora un miembro entra solo si suma ≥ +0,001 **con hueco**.
+- **Scripts nuevos** (`ext/`):
+  - `ext_bosque.py`: apilado con árboles sobre la val (contraste, rf, regularizado y el control P15). Todo negativo.
+  - `ext_bosque_tab.py`: bosque LightGBM entrenado en el train sobre tablas fuera de pliegue (stk, linc, GFS); el mejor
+    miembro suelto (0,4584) pero redundante en la mezcla (±0,0001).
+  - `diag_redes.py` / `diag_arma.py`: mezclas de subconjuntos (solo estadísticos / solo redes) y armado de los envíos
+    D1/D2 con autocontrol (reproduce `p0_v10a` con diferencia 0,0).
+  - `triaje_sin.py`: descarte rápido de una red sin su versión `_g0601` (solo descarta; no aprueba).
+- **Redes medidas y cerradas:** `res_ncl10_s0` (−0,0016 con hueco), `res_fl_s0` (−0,0003), `fu_dayf_s0` (−0,0001).
+
+## Avance del 3-dic-2026
+
+- `models/mezcla_v10a.npz` ya está en git (antes lo excluía el `*.npz` del `.gitignore`; se agregó con `git add -f`).
+- `envio.py`: arreglado el `import os` que faltaba (fallaba con `NameError` al escribir el CSV).
+- **Comandos de las 3 versiones de cada miembro y comprobación de punta a punta:** `COMANDOS_v10a.md`. Desde una copia
+  limpia de esta rama más el paquete `out/` del Drive: la mezcla se regenera idéntica byte a byte, el CSV sale idéntico
+  al del envío 10 (sha256 del CSV `81e9da24…`; el zip cambia de hash solo por la fecha) y la val da 0,4945 / 0,4613.
+- LB público al 3-dic 21:40 (Lima): v10 A sigue en 0,50622, puesto 30 de 69 (20.º: 0,50996).
+
 ## Rutas
 
 `common.py` toma las rutas de variables de entorno; si no existen, usa rutas relativas al repo:
