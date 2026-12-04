@@ -58,6 +58,15 @@ La final sigue siendo la **v10 A (LB 0,50622)**. Notas completas en `train/inves
   - `triaje_sin.py`: descarte rápido de una red sin su versión `_g0601` (solo descarta; no aprueba).
 - **Redes medidas y cerradas:** `res_ncl10_s0` (−0,0016 con hueco), `res_fl_s0` (−0,0003), `fu_dayf_s0` (−0,0001).
 
+## Avance del 3-dic-2026
+
+- `models/mezcla_v10a.npz` ya está en git (antes lo excluía el `*.npz` del `.gitignore`; se agregó con `git add -f`).
+- `envio.py`: arreglado el `import os` que faltaba (fallaba con `NameError` al escribir el CSV).
+- **Comandos de las 3 versiones de cada miembro y comprobación de punta a punta:** `COMANDOS_v10a.md`. Desde una copia
+  limpia de esta rama más el paquete `out/` del Drive: la mezcla se regenera idéntica byte a byte, el CSV sale idéntico
+  al del envío 10 (sha256 del CSV `81e9da24…`; el zip cambia de hash solo por la fecha) y la val da 0,4945 / 0,4613.
+- LB público al 3-dic 21:40 (Lima): v10 A sigue en 0,50622, puesto 30 de 69 (20.º: 0,50996).
+
 ## Rutas
 
 `common.py` toma las rutas de variables de entorno; si no existen, usa rutas relativas al repo:
