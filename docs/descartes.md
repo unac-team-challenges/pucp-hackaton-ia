@@ -1,0 +1,105 @@
+# Ideas descartadas (no repetir)
+
+Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número y el motivo. Detalle en
+`plan_mejora_gpu.md` (§ entre paréntesis).
+
+**Cómo se midió:**
+- Desde el 4-dic, con el **backtest de 4 exámenes**: 1–15 may, 16–31 may, 1–15 jun y 16–30 jun, cada uno con 15 días
+  de hueco, como el test.
+- Una idea entra solo si gana en **3 o 4 de los 4 exámenes**.
+- Los números son el cambio en el puntaje promedio (score = 1 − media(RMSE/C)).
+- Kaggle refleja entre ⅓ y ½ de esa ganancia.
+
+---
+
+## 1. Correcciones al final (después de mezclar)
+
+| Idea | Resultado | Por qué falló |
+|---|---|---|
+| **P15**: restar el sesgo medio del mapa por hora y variable (§9) | En val +0,0047; **en Kaggle v13 = 0,50596 (−0,0019)** | El sesgo de 16–30 jun no es el de julio–agosto. Las correcciones de nivel no viajan al test. |
+| Restar el sesgo por píxel (§9) | −0,019 | Es el clima de esos días, no un error fijo del modelo. |
+| P14 más fuerte: RH 0,8 / T 1,1 (§14) | −0,0038 | Ganaba solo en el examen 4, el único que se usaba antes. |
+| P14 reajustado con el jurado nuevo (§17) | Ninguna de 13 variantes gana 4/4. RH 0,95: +0,0004, pero pierde −0,0032 en el examen 4 | P14 (0,9 / 1,15) ya está en su punto. |
+| "Estirar" las predicciones (×1,05, ×1,10) para hacerlas más nítidas (§17) | −0,0010 a +0,0005, nunca 4/4 | Las predicciones son suaves porque no hay información para más detalle: la pendiente es ≈ 1. |
+| Suavizar los mapas (§14) | Pierde | — |
+
+## 2. El jurado (cómo se combinan los modelos)
+
+| Idea | Resultado | Por qué falló |
+|---|---|---|
+| Otro shrink (0 o 0,6), pesos iguales, un solo peso para todas las horas (§14) | Todos pierden | El jurado por hora y variable con shrink 0,3 es el óptimo. |
+| **Un juego de pesos por franja de altura** (2, 3 o 4 zonas) (§16) | −0,0004 / −0,0006 / −0,0007 | Partir el mapa le quita datos a cada juego de pesos, y el jurado aprende ruido. |
+| Jurado que aprende también de **1–15 abr** (examen 6) (§16) | −0,0007 (todo abril: −0,0001) | Las redes de ese examen tienen solo 27 días de train: le enseñan mal al jurado. El óptimo es exámenes 1–5 (~10 semanas). |
+
+## 3. Cómo se entrenan las redes
+
+| Idea | Resultado | Por qué falló |
+|---|---|---|
+| **Menos épocas** (10 en vez de 25) (§11, §12) | En val +0,0016 sobre la de 25; **en Kaggle v14 = 0,50620** | Falso positivo: solo ganaba en 16–30 jun. En mayo rinde mucho menos. Con las 7 redes a 10 épocas, la mezcla empeora. |
+| Más o menos peso a lo reciente en `res_bgfs` (τ 15, 30, 60 con `--wmj`, 40 épocas) (§10) | −0,0001 a +0,0006 | Las redes que corrigen al GFS ya están saturadas. |
+| Más semillas: `res_bgfsb`, `st_full_dayf_s1` (§8, §16) | +0,0004 / +0,0001 | Ruido, no información nueva. |
+| ResUNet más ancha (`res_w48`) (§7) | +0,0001 | Más capacidad no ayuda: el límite es la información, no la red. |
+| Otras redes que corrigen al GFS: `st_bgfs`, `unet_bgfs`, `fu_dil_bgfs` (§7, §8) | 0 / +0,0002 / −0,0002 | Repiten lo que ya hace `res_bgfs`. |
+| `res_bgfs_met`, `res_bgfs_vv` (variantes de viento) (§11) | Se pisan con `res_bgfs_vw` | Misma información que la especialista en viento. |
+| Versión "del día" de `unet_full`, `res_full` y `res_bgfs_t60` (§14, §16) | −0,0002 / −0,0002 / 0 (con el jurado de 10 semanas) | Ya hay 4 redes del día: no agregan nada distinto. |
+| Especialista de la tarde (`--hfocus 15,18,21`) (§15) | +0,0000 | La de la noche sí entró (v17). En la tarde, el GFS no tiene la información. |
+| Red de 24 h juntas (§14) | No se construyó | Misma información que `--day full`. |
+
+## 4. Variables nuevas
+
+| Idea | Resultado | Por qué falló |
+|---|---|---|
+| **Variables del valle** (`valle.py`: viento a lo largo y a través del eje del valle, ladera calentada por el sol, gradientes del GFS) en ResUNet (§13, §16) | `res_bgfs_valle` 0, `res_bgfs_vw_valle` −0,0002 | **El error del viento V no baja** (0,77 → 0,77). La física del valle no está en el GFS de 28 km. *(La versión con la starter, `st_full_valle`, sí entró en la v18: +0,0003.)* |
+
+## 5. Modelos estadísticos
+
+| Idea | Resultado | Por qué falló |
+|---|---|---|
+| Peso a lo reciente (τ) en ridge, análogos y EOF (§11) | Ridge τ 60/30: no mejora. `analog_t30`: +0,0004 | Lo viejo no estorba: más datos ganan a datos más recientes. |
+| **Análogos del día** (`DIA=1`: buscar días con un GFS parecido de 00 a 21 UTC) (§18) | −0,0003 | Probable causa: con ~100 días de train hay pocos días "parecidos" de verdad. |
+| `ext_eof_ncl10` (quitado en la v17) (§15) | −0,0003 al quitarlo | No es un descarte de idea: no está en los exámenes (su cadena es muy larga), y sin él el jurado de 8 semanas gana mucho más. |
+
+## 6. El viento norte-sur (V): la ruta está agotada (§17, §18)
+
+Es la variable peor predicha: le quita apenas el 15 % del error a la climatología, y a las 16 h de Perú no le gana. Se
+probó todo esto:
+
+- Especialista en viento (`--vw`) → entró (v15), pero mejora más a U que a V.
+- Red casi pura de viento (`--vw 0.1,0.1,1.9,1.9`) → U +0,0003, **V 0**.
+- Variables del valle → V no baja.
+- Especialista de la tarde → 0.
+- Análogos del día → −0,0003.
+- Ridge del día (`ext_linc_gfd`) → ayuda a RH y T, no a V.
+- Jurado por zona → peor.
+- Horas futuras del GFS → descartado por Alex.
+
+**Dónde falla** (`diagnostico_v18_viento.png`): V falla **parejo en todo el mapa**, sin importar la altura ni la
+pendiente. El viento norte-sur de la tarde lo generan circulaciones locales de pocos km (laderas calentadas, brisas
+del valle) que el GFS no trae. **Es el límite de estos datos, no del modelo.** La v19 (ridge del día + red de viento)
+subió apenas +0,0001 en Kaggle y lo confirma.
+
+## 7. Descartado por Alex antes del 3-dic (`train/investigacion/34_orientacion_tras_D2.md`)
+
+- Horas futuras del GFS.
+- Afinar con los últimos días (`--ftlast`).
+- Pseudo-etiquetas.
+- Apilado con árboles ("data forest") y LightGBM.
+- `--dil` como red sola.
+- `res_ncl10` y `res_fl`: pierden con hueco.
+- Optimizadores Muon y SOAP.
+- Pérdidas espectrales.
+- Difusión y modelos preentrenados de clima: piden variables que no tenemos.
+- Ventanas de ±24/±48 h.
+
+---
+
+## Lecciones (para no volver a caer)
+
+1. **Medir con 2 semanas engaña.** Así se eligieron la v13 y la v14, y las dos bajaron en Kaggle. Con 4 exámenes, todo
+   lo que se eligió subió.
+2. **Las correcciones de "nivel" no viajan.** El sesgo de junio no es el de julio–agosto (P15, P14 más fuerte, sesgo
+   por píxel).
+3. **Lo que no gana en 3–4 de 4 exámenes es ruido**, aunque el promedio sea positivo (10 épocas, P14 0,8/1,1).
+4. **Más capacidad o más semillas no ayudan.** El límite es la información que trae el GFS, no el tamaño de la red.
+5. **Una idea descartada puede volver si cambia el jurado.** `fu_dil_dayf` y `st_full_valle` no entraban con el jurado
+   de 2 semanas y sí con el de 10 (v18). Si el jurado vuelve a cambiar, vale la pena reprobarlas con `bt_miembros.py`.

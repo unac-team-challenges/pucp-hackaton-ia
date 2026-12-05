@@ -6,7 +6,7 @@
 
 ## Resumen al 5-dic (leer primero)
 
-**Mejor envío: v18 = 0,51147 (puesto 17 de 70 el 5-dic)**, desde 0,50622 (v10a). Ver §15–§16.
+**Mejor envío: v19 = 0,51158 (puesto 17 de 70 el 5-dic)**, desde 0,50622 (v10a). Ver §15–§18.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -17,7 +17,8 @@
 | v15 | v11 + `res_bgfs_t60` + `res_bgfs_vw` (especialista en viento) | 0,50791 | ✅ |
 | v16 | v15 + 3 redes "del día" (`--day full`) | 0,50919 | ✅ |
 | v17 | v16 − `ext_eof_ncl10` + especialista de la noche + jurado de 8 semanas | 0,51088 | ✅ |
-| **v18** | v17 + `fu_dil_dayf` + `st_full_valle` + **jurado de ~10 semanas** | **0,51147** | ✅ |
+| v18 | v17 + `fu_dil_dayf` + `st_full_valle` + jurado de ~10 semanas | 0,51147 | ✅ |
+| **v19** | v18 + `res_bgfs_vw2_dayf` + `ext_linc_gfd` (ruta del viento) | **0,51158** | ≈ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -38,7 +39,7 @@ Mezcla: `python ext/arma_v10a.py res_bgfs_s0 res_bgfs_t60_s0 res_bgfs_vw_s0 res_
 → `python post_p14.py <mezcla> p0_v16_p14t09 0.9 1.15` → `python envio.py p0_v16_p14t09 <nombre>`.
 **Pendiente:** que `reproducir_v10a.sh` y el notebook generen la v16 (hoy generan la v10a).
 
-**Descartado con evidencia** (§10–§14): más variantes de ResUNet (τ, semillas, ancho), menos épocas, P15 y P14
+**Descartado con evidencia** (lista completa en `descartes.md`; §10–§18): más variantes de ResUNet (τ, semillas, ancho), menos épocas, P15 y P14
 0,8/1,1, recencia en los estadísticos, variables del valle (`valle.py`), cambios del jurado, suavizado y más
 arquitecturas en versión día.
 
@@ -325,3 +326,46 @@ Backtest +0,0087 sobre la v10a → Kaggle refleja ~35 % de la ganancia del backt
   Backtest +0,0012 (4/4). **LB 0,51147** (+0,0006: Kaggle reflejó la mitad).
 - Receta: `POOL="1 2 3 4 5" NOMBRE=p0_v18 python arma_v17.py res_bgfs_dayf_noche_s0 fu_dil_dayf_s0 st_full_valle_s0`
   → `post_p14.py p0_v18 p0_v18_p14t09 0.9 1.15` → `envio.py`.
+
+## 17. Diagnóstico de la v18 por variable y corrección final (5-dic)
+
+`bt_diag.py` (jurado de la v18 → exámenes 1–4). Figuras: `docs/diagnostico_v18_mapas.png` (GFS, v18 y WRF real en un
+caso) y `docs/diagnostico_v18_horas.png` (error por hora).
+
+| Variable | Error v18 | GFS solo | Climatología | Error quitado | Correlación | Intensidad | Detalle fino | Pendiente |
+|---|---|---|---|---|---|---|---|---|
+| RH | 0,384 | 0,601 | 0,826 | 53 % | 0,80 | 0,70 | 0,47 | 1,12 |
+| T | 0,448 | 1,728 | 0,910 | 51 % | 0,84 | 0,84 | 0,55 | 1,03 |
+| U | 0,618 | 0,906 | 0,800 | 23 % | 0,60 | 0,61 | 0,45 | 0,96 |
+| V | 0,738 | 1,158 | 0,873 | 15 % | 0,53 | 0,51 | 0,44 | 1,02 |
+
+- RH y T están bien aprendidas. El viento no: solo quita 15–23 % del error de la climatología.
+- El error crece con las horas desde el arranque del WRF (00 UTC ≈ 0,1–0,2) y es máximo a las **21 UTC** (16 h Perú),
+  sobre todo en V (0,95: igual que la climatología).
+- Las predicciones salen "suaves" (intensidad 0,5–0,8, detalle fino ~0,5), pero la pendiente ≈ 1: **estirarlas no
+  ayuda**. Lo que falta es información, no amplitud.
+- **P14 y estirar anomalías con el jurado nuevo:** ningún cambio gana 4/4. RH 0,95 da +0,0004, pero pierde en el
+  examen 4 (el más parecido al test). **P14 (0,9 / 1,15) se queda.**
+
+## 18. Ruta del viento (5-dic): el viento norte-sur no se mueve
+
+`bt_viento.sh` (exámenes 1–5) + `bt_miembros.py` contra la v18 (0,4531), con el jurado de 10 semanas:
+
+| Miembro | Total | Gana | RH | T | U | V |
+|---|---|---|---|---|---|---|
+| `ext_linc_gfd`: ridge con el GFS 00..21 UTC del día | +0,0004 | 3/4 (−0,0016 a +0,0022) | +0,0001 | +0,0002 | 0 | +0,0001 |
+| `analog_dia`: análogos con el día completo (`DIA=1`) | −0,0003 | 2/4 | | | | |
+| `res_bgfs_vw2_dayf`: red del día casi pura de viento (`--vw 0.1,0.1,1.9,1.9`) | +0,0003 | 3/4 | 0 | 0 | +0,0003 (4/4) | 0 |
+| las 3 | +0,0004 | 3/4 | | | | |
+
+**Dónde falla** (`docs/diagnostico_v18_viento.png`, error v18 / error climatología por píxel):
+- U se predice bien sobre la Cordillera Blanca (0,68 sobre 4500 m: es el flujo de gran escala, que el GFS sí ve) y
+  mal en el fondo del Callejón y en la vertiente hacia la costa (~0,82).
+- **V falla parejo en todo el mapa** (mediana 0,86; casi sin relación con la altura o la pendiente). No es un
+  problema de relieve ni de una variable que falte: la información del viento norte-sur de la tarde no está en el
+  GFS de 28 km. Es el límite de lo que se puede predecir con estos datos.
+
+**v19** = v18 + `res_bgfs_vw2_dayf` + `ext_linc_gfd`: backtest +0,0006 (3/4). **LB 0,51158 (+0,0001)**, mismo puesto.
+Confirma que el viento llegó a su límite. Receta: `POOL="1 2 3 4 5" NOMBRE=p0_v19 python arma_v17.py
+res_bgfs_dayf_noche_s0 fu_dil_dayf_s0 st_full_valle_s0 res_bgfs_vw2_dayf_s0 ext_linc_gfd`; `ext_linc_gfd` con
+`ext/ext_f_linc_todo.py gfd` (`TRN_END=2024060100 TODO=0 GUARDAR=1` → renombrar a `_g0601`; `TODO=0 GUARDAR=1`; `TODO=1`).
