@@ -1,6 +1,6 @@
 # Cómo subimos del puesto ~31 al 17 (3 → 5 de diciembre)
 
-**De 0,50622 a 0,51147 en el LB público** (+0,0053). El detalle de cada prueba está en `plan_mejora_gpu.md`.
+**De 0,50622 a 0,51158 en el LB público** (+0,0054). El detalle de cada prueba está en `plan_mejora_gpu.md`.
 
 | Envío | Qué cambió | LB | Puesto |
 |---|---|---|---|
@@ -9,7 +9,8 @@
 | v15 | + red con más peso a lo reciente + especialista en viento | 0,50791 | 30 |
 | v16 | + 3 redes que ven el día completo de corrida | 0,50919 | 25 |
 | v17 | Jurado que aprende con 8 semanas + especialista de la noche | 0,51088 | 19 |
-| **v18** | **Jurado con ~10 semanas** + 2 redes que el jurado nuevo sí aprovecha | **0,51147** | **17** |
+| v18 | Jurado con ~10 semanas + 2 redes que el jurado nuevo sí aprovecha | 0,51147 | 17 |
+| **v19** | **+ red de viento y ridge del día** (el viento norte-sur llegó a su límite) | **0,51158** | **17** |
 
 ## Las 4 claves
 
@@ -33,6 +34,9 @@ Además, **especialistas** que el jurado usa solo donde ayudan: una para el vien
 horas de la noche.
 
 ## Lo que no funcionó (y no hay que repetir)
+
+Lista completa, con números y motivos: **`descartes.md`**.
+
 
 Correcciones de nivel del test (P15, P14 más fuerte), menos épocas de entrenamiento, más peso a lo reciente en los
 modelos estadísticos, variables del relieve del valle, cambiar la forma del jurado, suavizar los mapas y más variantes

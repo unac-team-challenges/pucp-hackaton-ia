@@ -2,12 +2,13 @@
 λ por LOO solo con esos datos, predice el test (horas 3-horarias; las demás quedan en 0, como las mezclas) y guarda
 out/ext_linc_{tag}_todo.npz (val = la val del miembro normal, como los demás _todo; test = P0).
 Control: con TODO=0 reajusta solo con trn y debe reproducir la val de out/ext_linc_{tag}.npz.
+gfd = GFS de las 00..21 UTC del día de la corrida WRF (como --day full de las redes) en vez de t, t−1, t−2.
 Uso: python ext/ext_f_linc_todo.py gf3   (núcleo 15, 1 hilo)"""
 import sys, os, numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common import load, split, hour, climatology, roll_mean, OUT
 
-tag = sys.argv[1]; WIN = {'gf3': (0, 1, 2), 'gf3m': (0, 1, 2, -24, -72, -168), 'gf3m7': (0, 1, 2, -168), 'rbf3': (0, 1, 2)}[tag]
+tag = sys.argv[1]; WIN = {'gf3': (0, 1, 2), 'gf3m': (0, 1, 2, -24, -72, -168), 'gf3m7': (0, 1, 2, -168), 'rbf3': (0, 1, 2), 'gfd': ()}[tag]
 KERN = 'rbf' if tag.startswith('rbf') else 'lin'
 TODO = os.environ.get('TODO', '1') == '1'
 TAU = float(os.environ.get('TAU', 0)); SUF = f'_t{int(TAU)}' if TAU else ''   # como ext_f_linc.py
@@ -19,11 +20,12 @@ GF = np.concatenate([np.load(f'{OUT}/tab_gfs_tr.npy'), np.load(f'{OUT}/tab_gfs_t
 LAM = 10.0 ** np.arange(-6, 1.1, 0.5)
 app = np.where(np.r_[np.zeros(n0, bool), hour(d['tte']) % 3 == 0])[0] if TODO else np.where(ev)[0]
 out = np.zeros((len(app), 70, 35, 4), np.float32); fit_i = np.where(fit)[0]
+POS = {s: i for i, s in enumerate(t)}
 first = np.r_[0, n0]   # no mezclar train y test al tomar t−1, t−2
 for k in range(0, 24, 3):
     itr = fit_i[h[fit_i] == k]; iap = app[h[app] == k]
     lag = lambda ii, o: np.where(np.isin(ii - o, ii - o) & ((ii - o) >= first[(ii >= n0).astype(int)]), ii - o, ii)
-    F = lambda ii: np.concatenate([X[lag(ii, o)].reshape(len(ii), -1) for o in WIN if o >= 0] + [MEM[-o][ii].reshape(len(ii), -1) for o in WIN if o < 0], 1)
+    F = lambda ii: X[np.array([[POS.get(t[i][:8] + f'{3 * j:02d}', i) for j in range(8)] for i in ii])].reshape(len(ii), -1) if tag == 'gfd' else np.concatenate([X[lag(ii, o)].reshape(len(ii), -1) for o in WIN if o >= 0] + [MEM[-o][ii].reshape(len(ii), -1) for o in WIN if o < 0], 1)
     Ftr, Fap = F(itr), F(iap); mu, sd = Ftr.mean(0), Ftr.std(0) + 1e-6; p = Ftr.shape[1]
     Ftr, Fap = (Ftr - mu) / sd / np.sqrt(p), (Fap - mu) / sd / np.sqrt(p)
     Ytr = (d['Ytr'][itr] - clim[k]) / asd - GF[itr]

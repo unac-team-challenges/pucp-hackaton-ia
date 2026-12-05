@@ -34,13 +34,14 @@ Xc = np.stack([d['Xtr'][trn][htr[trn] == k].mean(0) for k in range(24)])
 xs = (d['Xtr'][trn] - Xc[htr[trn]]).std((0, 1, 2))
 
 
+DIA = os.environ.get('DIA') == '1'   # análogos del día: + GFS de las 00..21 UTC del día de la corrida (en vez de LAGS)
 KVARS = [int(x) for x in os.environ.get('KVARS', '0,1,2,3').split(',')]   # canales GFS en la distancia (2,3 = solo viento)
 
 
 def feats(X, t):
     A = ((X - Xc[hour(t)]) / xs)[..., KVARS]; ts = pd.to_datetime(t, format='%Y%m%d%H'); pos = {k: i for i, k in enumerate(t)}
-    out = [A]
-    for lag in LAGS:
+    out = [A] + ([A[np.array([pos.get(x[:8] + f'{3 * j:02d}', i) for i, x in enumerate(t)])] for j in range(8)] if DIA else [])
+    for lag in ([] if DIA else LAGS):
         j = np.array([pos.get(x, i) for i, x in enumerate((ts - pd.Timedelta(hours=lag)).strftime('%Y%m%d%H'))])
         out.append(A[j])
     return np.concatenate([o.reshape(len(t), -1) for o in out], 1)
