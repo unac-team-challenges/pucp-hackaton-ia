@@ -13,6 +13,8 @@ BASE = ['unet_nodoy_s0', 'unet_full_s0', 'st_full_e2', 'fu_dil_s0', 'res_full_s0
 V15 = BASE + ['res_bgfs_s0', 'res_bgfs_t60_s0', 'res_bgfs_vw_s0']
 D3 = ['res_bgfs_dayf_s0', 'res_bgfs_vw_dayf_s0', 'st_full_dayf_s0']
 V16 = V15 + D3
+V17 = V16 + ['res_bgfs_dayf_noche_s0']
+EX_TODOS = {**EX, 5: ('2024041600', '2024050100', '2024040100'), 6: ('2024040100', '2024041600', '2024031600')}
 VARIANTES = {'v15 (envío 0.50791)': V15,
              'v16 = v15 + 3 del día': V16,
              'v16 + unet_full_dayf': V16 + ['unet_full_dayf_s0'],
