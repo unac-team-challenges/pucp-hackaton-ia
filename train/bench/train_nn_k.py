@@ -107,13 +107,13 @@ CM = T(C_TEST / anom_sd, dtype=torch.float32)
 
 TABS = [t for t in a.fine.split(',') if t]
 if a.base != 'clim' and a.base not in TABS: TABS.append(a.base)
-SUF = lambda t: os.environ.get('TABSUF', '') if t in ('mos', 'ini') else ''
+SUF = lambda t: os.environ.get('TABSUF', '') if t in ('mos', 'ini') or (t == 'gfs' and TRN_END) else ''
 FTR = T(np.concatenate([np.load(f'{OUT}/tab_{t}{SUF(t)}_tr.npy') for t in TABS], 1)) if TABS else None
 FTE = T(np.concatenate([np.load(f'{OUT}/tab_{t}{SUF(t)}_te.npy') for t in TABS], 1)) if TABS else None
 NF = 0 if FTR is None else FTR.shape[1]
 if a.ncl:   # NCL (investigacion/30 §11.5), igual que train_nn.py
     MNCL = T(np.load(f"{OUT}/{a.nclm}{'_g' + TRN_END[4:8] if TRN_END else ''}_tr.npy")).permute(0, 2, 3, 1)  # float16 (n,70,35,4)
-im = sum(10 if t == 'fis' else 4 for t in TABS[:TABS.index(a.base)]) if a.base in TABS else None
+im = sum(np.load(f'{OUT}/tab_{t}{SUF(t)}_tr.npy', mmap_mode='r').shape[1] for t in TABS[:TABS.index(a.base)]) if a.base in TABS else None   # canales reales (fis 10, valle 8, resto 4)
 SW = torch.tensor(np.where(np.isin(np.array([int(k[4:6]) for k in ttr]), [5, 6]), a.wmj, 1.0), dtype=torch.float32)
 if a.hfocus:
     SW = SW * torch.tensor(np.where(np.isin(hour(ttr), [int(x) for x in a.hfocus.split(',')]), 1.0, 0.1), dtype=torch.float32)

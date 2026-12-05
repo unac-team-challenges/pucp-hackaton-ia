@@ -4,7 +4,8 @@ divididas por √p. Forma dual (n días × n días). λ por variable con dejar-u
 Objetivos: 'cl' = anomalía sobre la climatología; 'gf' = residuo sobre el GFS bilineal (tab_gfs, como Vicuña).
 Guarda out/ext_linc_{obj}{w}{,_g0601}.npz (val = filas ev) y mide: sola, a las 00 UTC frente a v9, y como miembro de v9.
 Uso: python ext/ext_f_linc.py   (núcleo 15, 1 hilo)"""
-import numpy as np
+import os
+import numpy as np, pandas as pd
 from fus import Banco, R12, f2, mide, OUT
 from common import hour, roll_mean
 
@@ -16,6 +17,11 @@ VAR = {'gf3': ('gf', (0, 1, 2)), 'gf3m': ('gf', (0, 1, 2, -24, -72, -168)), 'gf3
 MEM = {w: roll_mean(X, d['ttr'], w) for w in (24, 72, 168) if any(-w in v[1] for v in VAR.values())}   # memoria lenta (AlpaCoin): media de las últimas w horas
 MS = {True: np.load(f'{OUT}/tab_mos_t60_tr.npy', mmap_mode='r'), False: np.load(f'{OUT}/tab_mos_t60_g0601_tr.npy', mmap_mode='r')}   # en ASD del corte
 GF = np.load(f'{OUT}/tab_gfs_tr.npy', mmap_mode='r')   # anomalía/ASD de trn normal -> se pasa a físico
+TAU = float(os.environ.get('TAU', 0)); SUF = f'_t{int(TAU)}' if TAU else ''   # TAU>0: peso exp(-edad/TAU), edad = días hasta el fin del corte
+DIA = pd.to_datetime(d['ttr'], format='%Y%m%d%H')
+def rec(trn, itr):   # √peso por fila (ridge ponderado = filas escaladas)
+    if not TAU: return np.ones(len(itr), np.float32)
+    return np.sqrt(np.exp(-np.asarray((DIA[trn].max() - DIA[itr]).days, float) / TAU)).astype(np.float32)
 
 
 def ridge(trn, obj, win, pool=0, kern='lin'):
@@ -29,7 +35,8 @@ def ridge(trn, obj, win, pool=0, kern='lin'):
         Ftr, Fev = F(itr), F(iev); mu, sd = Ftr.mean(0), Ftr.std(0) + 1e-6
         Ftr, Fev = (Ftr - mu) / sd / np.sqrt(Ftr.shape[1]), (Fev - mu) / sd / np.sqrt(Ftr.shape[1])
         base = lambda ii: ((B.clim[h[ii]] + GF[ii].astype(np.float32).transpose(0, 2, 3, 1) * _asdn - cl[h[ii]]) / asd if obj == 'gf' else MS[trn is B.trn][ii].astype(np.float32).transpose(0, 2, 3, 1) if obj == 'ms' else 0)   # ms: residuo sobre el MOS t60 del corte   # GFS bilineal en unidades de este corte
-        Ytr = (d['Ytr'][itr] - cl[h[itr]]) / asd - base(itr); ym = Ytr.mean(0); Ytr = (Ytr - ym).reshape(len(itr), -1, 4)
+        Ytr = (d['Ytr'][itr] - cl[h[itr]]) / asd - base(itr); r = rec(trn, itr); ym = np.einsum('n,n...->...', r ** 2, Ytr) / (r ** 2).sum()
+        Ytr = ((Ytr - ym) * r[:, None, None, None]).reshape(len(itr), -1, 4); Ftr = Ftr * r[:, None]
         K, Ke = Ftr @ Ftr.T, Fev @ Ftr.T
         if kern == 'rbf':   # núcleo RBF con ancho = mediana de las distancias del train
             sq = np.diag(K); D = sq[:, None] + sq[None] - 2 * K; s2 = np.median(D)
@@ -53,7 +60,7 @@ import sys
 for tag in sys.argv[1:] or VAR:
     obj, win, *ex = VAR[tag]
     if True:
-        nom = f'ext_linc_{tag}'
+        nom = f'ext_linc_{tag}{SUF}'
         Pv, lv = ridge(B.trn, obj, win, *ex); Pg, lg = ridge(B.trn_g, obj, win, *ex)
         np.savez_compressed(f'{OUT}/{nom}.npz', val=Pv); np.savez_compressed(f'{OUT}/{nom}_g0601.npz', val=Pg)
         s00 = lambda P, Q: (B.score(P, m0), B.score(Q, m0))

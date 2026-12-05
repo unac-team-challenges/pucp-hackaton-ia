@@ -1,0 +1,286 @@
+# Plan para subir el puntaje con la GPU (3 → 5 de diciembre)
+
+> Escrito el 3-dic-2026. Fecha para congelar el modelo: **5-dic**. Después de esa fecha solo se tocan el notebook, la
+> app y el video.
+> Base: lo que dejó Alex en `train/investigacion/34_orientacion_tras_D2.md` (el más reciente) y en el Drive (docs 15 y 28).
+
+## Resumen al 5-dic (leer primero)
+
+**Mejor envío: v16 = 0,50919 (puesto 25 de 70 el 5-dic)**, desde 0,50622 (v10a).
+
+| Envío | Qué agrega | LB | |
+|---|---|---|---|
+| v10a (Alex) | 11 miembros | 0,50622 | |
+| v11 | + `res_bgfs` (ResUNet que corrige al GFS) | 0,50786 | ✅ |
+| v13 | v11 + `res_bgfs_t60` + P15 (corrección de nivel) | 0,50596 | ❌ P15 no se traslada |
+| v14 | `res_bgfs` de 10 épocas + `res_bgfs_t60` | 0,50620 | ❌ 10 épocas = falso positivo |
+| v15 | v11 + `res_bgfs_t60` + `res_bgfs_vw` (especialista en viento) | 0,50791 | ✅ |
+| **v16** | v15 + 3 redes "del día" (`--day full`) | **0,50919** | ✅ |
+
+**Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
+**backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
+ganancia del backtest (v16: +0,0087 en el backtest sobre la v10a → +0,0030 en el LB).
+
+**Receta de la v16** (los 11 de la v10a + 6 redes, cada una en versión normal, `_g0601` y `_todo` con `train_nn_k.py`):
+
+| Red | Flags |
+|---|---|
+| `res_bgfs` | `--arch resunet --nodoy --drop 0.1 --wd 0.05 --fine fis,ini --base gfs --wmj 3` |
+| `res_bgfs_t60` | igual, sin `--wmj 3` y con `--tau 60` |
+| `res_bgfs_vw` | `res_bgfs` + `--vw 0.5,0.5,1.5,1.5` |
+| `res_bgfs_dayf` | `res_bgfs` + `--day full` |
+| `res_bgfs_vw_dayf` | `res_bgfs_vw` + `--day full` |
+| `st_full_dayf` | `--fine fis,ini --base mos --wmj 3 --day full` |
+
+Mezcla: `python ext/arma_v10a.py res_bgfs_s0 res_bgfs_t60_s0 res_bgfs_vw_s0 res_bgfs_dayf_s0 res_bgfs_vw_dayf_s0 st_full_dayf_s0`
+→ `python post_p14.py <mezcla> p0_v16_p14t09 0.9 1.15` → `python envio.py p0_v16_p14t09 <nombre>`.
+**Pendiente:** que `reproducir_v10a.sh` y el notebook generen la v16 (hoy generan la v10a).
+
+**Descartado con evidencia** (§10–§14): más variantes de ResUNet (τ, semillas, ancho), menos épocas, P15 y P14
+0,8/1,1, recencia en los estadísticos, variables del valle (`valle.py`), cambios del jurado, suavizado y más
+arquitecturas en versión día.
+
+---
+
+## 1. Qué cambia con la GPU (y qué no)
+
+- **No cambia el techo.** Alex entrenaba en CPU y el límite no era la potencia: era el **tiempo**. Una red tardaba
+  10–30 min en su laptop; en tu RTX 3050 tarda **~1 min**.
+- **Lo que gana la GPU es velocidad de prueba:** unas 20 ideas por hora en vez de 2–3.
+- **Lo que NO hay que hacer:** redes más grandes o muchas semillas elegidas por la validación normal. El 2-dic, Alex
+  mandó un envío solo con las redes y Kaggle mostró que el test se comporta como **"hueco largo"**: julio–agosto
+  queda lejos del final del train, y lo que gana es lo **robusto al paso del tiempo**, no lo más potente.
+
+**Consecuencia:** cada idea se juzga por su puntaje **con hueco** (entrenada hasta el 1-jun, medida en 16–30 jun),
+porque es lo que mejor predice Kaggle: **LB ≈ 0,55 × lo que sube con hueco**.
+
+---
+
+## 2. El ciclo de prueba (un comando por idea, ~5 min)
+
+```bash
+cd train/bench && source ../../.venv/bin/activate
+OUT_DIR=out_corrida1 bash probar.sh <nombre> <receta>
+```
+
+`probar.sh` hace 3 cosas:
+1. Entrena la red en versión normal (hasta 15-jun).
+2. La entrena con hueco (hasta 1-jun).
+3. La agrega a la mezcla v10a y mide cuánto sube o baja. Usa el `ext/ext_f_linc_comb.py` de Alex.
+
+La medición queda anotada en `out_corrida1/pruebas.txt`, con una línea así:
+
+```
+v9 + res_tau60_s0     sin +0.0012 (…)  con +0.0018 +0.0017 IC90 [+0.0003, +0.0031] P 0.97
+                          ↑ sin hueco        ↑ con hueco     ↑ rango probable      ↑ prob. de que sume de verdad
+```
+
+**Regla para que una idea entre** (doc 34 de Alex):
+- **"con" ≥ +0.001** y **P ≥ 0,9**. Lo de "sin" no aprueba nada, solo sirve para descartar.
+- Ruido normal entre semillas: ~0,007 en una red sola, mucho menos dentro de la mezcla. Una ganancia de +0,0005 es ruido.
+
+> `OUT_DIR=out_corrida1` usa la corrida completa de la v10a como base de comparación. Cualquier carpeta que tenga los
+> 11 miembros sirve (por ejemplo `out/` cuando termine el notebook).
+
+---
+
+## 3. Qué probar, en orden
+
+Receta base de la ResUNet: `R="--arch resunet --nodoy --drop 0.1 --wd 0.05 --fine fis,ini --base mos"`.
+
+### Tanda 1 · La cola pendiente de Alex — HECHA el 3-dic: ninguna entra
+
+| Prueba | Receta | Sin hueco | **Con hueco** |
+|---|---|---|---|
+| `res_tau60` | `$R --tau 60` | 0,0000 | **+0,0002** (P 0,87) |
+| `res_fullb` (semilla 1) | `SEED=1` + `$R --wmj 3` | +0,0004 | **−0,0003** (P 0,04) |
+| `res_dayf` | `$R --wmj 3 --day full` | +0,0010 (P 1,00) | **+0,0002** (P 0,64) |
+
+Lectura: la familia ResUNet ya está "llena" en la mezcla, y una variante más aporta lo mismo que la que ya está.
+`res_dayf` gana sin hueco pero no con hueco: es el patrón que la regla del hueco existe para atrapar. Por eso la
+tanda 2 (más recencia) baja de prioridad y pasa primero la 3, que es una idea distinta.
+
+### Tanda 2 · Recencia en las otras redes (si `res_tau60` gana)
+
+| Prueba | Receta |
+|---|---|
+| `res_tau30`, `res_tau90` | `$R --tau 30` / `--tau 90`: buscar el τ que mejor aguanta el hueco |
+| `unet_tau60` | `--arch unet --nodoy --fine fis,ini --base mos --tau 60` |
+
+### Tanda 3 · Redes que corrigen al GFS (línea 2 de Alex)
+
+| Prueba | Receta | Por qué |
+|---|---|---|
+| `res_bgfs` | `--arch resunet --nodoy --drop 0.1 --wd 0.05 --fine fis,ini --base gfs --wmj 3` | La red aprende "lo que el GFS se equivoca" en vez de partir del MOS. `linc`, con esa misma idea, fue el mejor miembro nuevo de la v10a (+0,0033 con hueco) |
+| `st_bgfs` | `--fine fis,ini --base gfs --wmj 3` | Lo mismo con la red starter (más barata y distinta) |
+| `res_w48` | `$R --wmj 3 --width 48` | Última de la cola de Alex: ResUNet más ancha (48 en vez de 32) |
+
+Ojo: `tab_gfs` se normaliza con la climatología hasta el 15-jun, también en la versión con hueco. Eso le da a la
+medida "con hueco" de las redes `--base gfs` una pequeña ventaja injusta (ve 15 días de más en un promedio de 4
+meses). Si una gana por poco (< +0,002), hay que desconfiar.
+
+`--base linc` (corregir a la ridge de campo completo) necesita primero sus tablas (`ext/ext_f_linc_tab.py`). Va solo si
+la tanda 3 muestra que la idea sirve.
+
+### Tanda 4 · Semillas de las ganadoras (si sobra tiempo)
+
+Repetir cada ganadora con `SEED=1` y `SEED=2`. Promediar semillas no cambia el "qué", solo le quita ruido.
+
+---
+
+## 4. Cuando una idea gana: cómo entra al modelo final
+
+1. **Versión final** (hasta el 30-jun):
+   `TABSUF=_todo python train_nn_k.py --name <nombre>_todo --todo --seeds 0 <receta>`
+2. **Agregarla a la receta:** una línea `red <nombre> 0 <receta>` en `reproducir_v10a.sh` y su nombre en la lista
+   `MEM` de `ext/arma_v10a.py`.
+3. **Rehacer la mezcla:** `bash reproducir_v10a.sh mezcla` → CSV nuevo en `submits/`.
+4. **Un solo envío a Kaggle** cuando estén juntas todas las ganadoras (no uno por cambio: hay 10 envíos por día para el equipo). Solo si "con hueco" subió ≥ +0,004 en total: con menos, el LB no lo distingue
+   del ruido (doc 34).
+5. **El 5-dic, al congelar:** correr el notebook completo una última vez, porque sus salidas tienen que ser las del
+   modelo final.
+
+Cada miembro nuevo también tiene que caber en la app. Una red más es fácil; un estadístico nuevo es más trabajo.
+
+---
+
+## 5. Calendario
+
+| Cuándo | Qué |
+|---|---|
+| 3-dic noche | Tanda 1 corriendo. Notebook de ensayo corriendo |
+| 4-dic mañana | Leer `pruebas.txt`. Tandas 2 y 3 (~10 pruebas, ~1 h de GPU) |
+| 4-dic tarde | Tanda 4 con las ganadoras. Versiones `_todo`. Mezcla nueva y **1 envío** a Kaggle |
+| 5-dic | Decidir con el LB. Congelar. Notebook final, que genera el CSV de entrega |
+| 6–8 dic | App, README, reporte, video |
+
+---
+
+## 6. Lo que ya está descartado (no repetir)
+
+Medido por Alex, con evidencia:
+- horas futuras del GFS;
+- afinar con los últimos días (`--ftlast`);
+- pseudo-etiquetas;
+- apilado con árboles ("data forest");
+- LightGBM;
+- `--dil` como red sola;
+- `res_ncl10` y `res_fl` (pierden con hueco);
+- optimizadores Muon y SOAP;
+- pérdidas espectrales;
+- difusión y modelos preentrenados de clima (piden variables que no tenemos);
+- ventanas de ±24/±48 h.
+
+
+---
+
+## 7. Resultados de la tanda 3 y primer envío (3-dic noche)
+
+| Prueba | Con hueco | ¿Entra? |
+|---|---|---|
+| `res_bgfs` (ResUNet que corrige al GFS), semilla 0, tabla honesta | **+0,0039** (P 1,00) | **Sí** |
+| `res_bgfsb` (la misma, semilla 1) | **+0,0024** (P 1,00) | Confirma que no fue suerte |
+| `st_bgfs` (starter que corrige al GFS) | 0,0000 | No |
+| `res_w48` (ResUNet más ancha) | +0,0001 | No |
+
+**Envío v11** = los 11 miembros del envío 10 + `res_bgfs_s0` (val 0,4951 / 0,4649):
+**LB 0,50786** frente a 0,50622 (+0,0016). La regla de Alex predecía +0,002: se cumple.
+CSV: `train/bench/submits_pruebas/tigers_v11_res_bgfs.csv.zip` (ref Kaggle 59332468).
+
+## 8. Tanda 4: variantes de `res_bgfs`, medidas sobre la v11 (4-dic madrugada)
+
+| Prueba | Con hueco sobre v11 | ¿Entra? |
+|---|---|---|
+| `unet_bgfs` | +0,0002 | No |
+| `res_bgfsb` (2.ª semilla) | +0,0004 | No |
+| `res_bgfs_t60` (`--base gfs --tau 60`, sin `--wmj`) | **+0,0016** (P 1,00) | **Sí** |
+| `res_bgfs_dayf` (`--base gfs --wmj 3 --day full`) | +0,0015 (P 0,92); sobre v11+t60: +0,0010 (P 0,86) | Al borde, fuera por ahora |
+| `fu_dil_bgfs` | −0,0002 | No |
+
+**v12 (candidata, NO enviada)** = v10a + `res_bgfs_s0` + `res_bgfs_t60_s0`.
+CSV: `train/bench/submits_pruebas/tigers_v12_res_bgfs_t60.csv.zip`. Se sube junto con lo que gane después (un solo envío).
+
+## 9. Línea 1: nivel del periodo (P15), 4-dic madrugada
+
+Diagnóstico sobre la v11 en la val con hueco (`scratchpad/diag_nivel*.py`):
+- Techo teórico (quitar el sesgo real por semana, hora y píxel): 0,4649 → **0,5580**. P14 recupera ~1/10 de eso.
+- **Sesgo por píxel = clima pasajero**: estimado en los días 0–3 y aplicado 8+ días después, **resta −0,019**.
+- **Sesgo medio del mapa por hora y variable = persistente**: con 8+ días de separación **suma +0,008**.
+  Lo más estable es T entre las 12 y las 18 UTC: los modelos dan +0,2 a +0,6 K de más en ambas semanas.
+- Validación cruzada honesta (estimado en una semana, aplicado a la otra), restando λ = 0,5 del sesgo del mapa:
+  **con hueco +0,0047**, sin hueco +0,0009. Los dos son positivos.
+- Factores P14 (0,8 / 1,1) en vez de (0,9 / 1,15): con +0,0036 y sin +0,0013. Se pisan con P15 (los dos corrigen la
+  sequedad de RH de la semana 1) y juntos dan sin −0,0008. **Se queda A8 + P15.**
+
+Uso: `ext/arma_v10a.py` guarda `out/<mezcla>_sesgo.npy`; después
+`python post_nivel.py <mezcla_p14> <salida> <mezcla>_sesgo 0.5`.
+Riesgo: es una corrección de nivel elegida con 2 semanas de val; solo el LB la confirma.
+
+## 10. Línea 2 (τ y épocas de `res_bgfs`, sobre v12): nada entra
+
+`res_bgfs_t30` −0,0000 · `res_bgfs_t15` −0,0001 · `res_bgfs_t60w3` +0,0003 · `res_bgfs_t60e40` +0,0006 (con hueco).
+Las redes que corrigen al GFS quedan saturadas.
+
+**Candidato v13 (sin enviar)** = v12 + P15 (λ 0,5): `train/bench/submits_pruebas/tigers_v13_p15.csv.zip`.
+P15 suma en promedio +1,5 % de RH al test, y −0,04 K de T (más fuerte de 12 a 18 UTC, con signo según la hora).
+
+**Resultado en Kaggle (4-dic, ref 59333620): v13 = 0,50596**, frente a 0,50786 de la v11 (−0,0019). **P15 no se traslada al
+test**: el sesgo de nivel de 16–30 jun no es el de julio–agosto (en ese caso validar con hueco no alcanzaba). Descartado.
+La v11 sigue siendo la mejor.
+
+## 11. Viento, épocas y v14 (4-dic)
+
+- Diagnóstico por variable (v11, con hueco, RMSE/clim): RH 0,36 · T 0,43 · U 0,60 · **V 0,75** (0,94 a las 21 UTC). El viento es lo peor.
+- `res_bgfs_vw` (`--vw 0.5,0.5,1.5,1.5`): +0,0017 sobre v11; `res_bgfs_met` +0,0014 (se pisa con vw); `res_bgfs_vv` +0,0009.
+- Menos épocas: `res_bgfs_e10` sobre v10a +0,0055 con hueco (la de 25 épocas, +0,0039). Las 7 redes con 10 épocas: mezcla 0,4894 / 0,4648, peor.
+- Recencia en los estadísticos: ridge τ 60/30 no mejora; `analog_t30` +0,0004. No entran.
+- **v14** = v10a + `res_bgfs_e10` + `res_bgfs_t60` (val 0,4957 / 0,4681) → **LB 0,50620** (ref 59347509), **peor que la v11 (0,50786)**.
+
+Lectura: v13 y v14 bajaron y las dos llevan `res_bgfs_t60`. Después de ~25 pruebas elegidas por la val con hueco (solo 2
+semanas), ganancias de +0,001 a +0,003 no se trasladan al LB: elegir la mejor de muchas infla su medida. Lo único confirmado
+en Kaggle es `res_bgfs` (25 épocas) → **v11 queda como modelo final**.
+
+## 12. Backtest de 4 exámenes (4-dic): el arreglo del ruido
+
+`bt.sh` + `bt_eval.py`: 4 ventanas de 15 días (1–15 may, 16–31 may, 1–15 jun, 16–30 jun), cada una con hueco de 15 días;
+mezcla F2 + P14 sin `ext_eof_ncl10`. Diferencia contra la base v10a (`out_bt/resultado.txt`):
+
+| Variante | Ex.1 | Ex.2 | Ex.3 | Ex.4 | Prom. |
+|---|---|---|---|---|---|
+| v11 (+res_bgfs) | +0,0024 | +0,0019 | +0,0042 | +0,0050 | +0,0034 |
+| v11 con 10 épocas | +0,0006 | +0,0002 | +0,0034 | +0,0067 | +0,0027 |
+| v11 + t60 | +0,0033 | +0,0024 | +0,0061 | +0,0068 | +0,0046 |
+| v11 + viento | +0,0033 | +0,0036 | +0,0062 | +0,0071 | +0,0051 |
+| **v11 + t60 + viento** | +0,0037 | +0,0039 | +0,0074 | +0,0078 | **+0,0057** |
+| v14 (10 ép. + t60) | +0,0027 | +0,0022 | +0,0059 | +0,0086 | +0,0048 |
+
+- **Las 10 épocas eran un falso positivo del examen 4** (el único que se usaba): en mayo rinden mucho menos que 25.
+- `t60` y la especialista en viento ganan a la v11 en los 4 exámenes. Candidato **v15 = v11 + t60 + viento**.
+- Pendiente de explicar: la v14 gana a la v11 en 3/4 exámenes y bajó en el LB público (posible ruido del LB público).
+
+**v15 en Kaggle (ref 59349977): 0,50791**, frente a 0,50786 de la v11 (+0,00005): nuevo mejor, pero en la práctica igual.
+El backtest predecía ~+0,0013 de LB. Las redes extra de la familia `res_bgfs` (t60, viento) no se notan en el LB público;
+con la v14, ya son 3 envíos en que las diferencias de ~0,002 de validación no aparecen. Para subir de verdad hace falta
+una mejora de otra escala (p. ej. el viento con física del valle), medida con el backtest de 4 exámenes.
+
+## 13. Variables del valle (`valle.py`, `bt_valle.sh`), 4-dic
+
+8 canales nuevos (viento a lo largo y a través del eje del valle, −8° del norte; × sol; ladera calentada; gradientes del
+GFS en el dominio). Backtest contra la v15 (`out_bt/resultado_valle.txt`):
+`res_bgfs_valle` +0,0007 (3/4) · `viento_valle` +0,0004 (3/4) · `st_full_valle` +0,0004 (2/4) · las 3 juntas +0,0011 (3/4).
+**El error de V no baja** (especialista en viento con y sin valle: 0,77/0,77 · 0,85/0,85 · 0,82/0,88 · 0,79/0,78).
+Las variables del valle no resuelven el viento; la ganancia está en el nivel que el LB público no distingue. No entran.
+
+## 14. Ajustes finales y familia "del día" (4-dic tarde)
+
+- `bt_post.py` (sin reentrenar, contra v15): el jurado actual es el óptimo (shrink 0/0,6, pesos iguales, sin hora: todos
+  pierden). **P14 RH 0,8 / T 1,1: −0,0038 (gana solo en el examen 4)**: habría sido un error enviarlo. Suavizar: pierde.
+- Redes con `--day full` (GFS 00..21 UTC del día de corrida WRF): contra v15, `res_bgfs_dayf` +0,0013 (4/4),
+  `viento_dayf` +0,0010 (4/4), `st_full_dayf` +0,0015 (3/4); **las 3 juntas +0,0030 (4/4)** → candidato **v16**.
+- Modelo de 24 h conjuntas: descartado antes de construirlo. El WRF se reinicia cada día a las 00 UTC desde el GFS de ese
+  día, y las redes `--day full` ya ven esos fotogramas: misma información. Se amplía en su lugar la familia del día
+  (`bt_dia2.sh`: unet_full, fu_dil, res_full, res_bgfs_t60 en versión día).
+
+**v16 en Kaggle (5-dic, ref 59368685): 0,50919** — nuevo mejor (+0,0013 sobre la v15, +0,0030 sobre la v10a).
+Backtest +0,0087 sobre la v10a → Kaggle refleja ~35 % de la ganancia del backtest. Familia del día ampliada
+(`bt_dia2.sh`: unet_full, fu_dil, res_full, res_bgfs_t60 en versión día): +0,0000 a +0,0007, no entran.
