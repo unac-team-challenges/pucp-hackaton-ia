@@ -4,9 +4,9 @@
 > app y el video.
 > Base: lo que dejó Alex en `train/investigacion/34_orientacion_tras_D2.md` (el más reciente) y en el Drive (docs 15 y 28).
 
-## Resumen al 5-dic (leer primero)
+## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v19 = 0,51158 (puesto 17 de 70 el 5-dic)**, desde 0,50622 (v10a). Ver §15–§18.
+**Mejor envío: v20 = 0,51170 (puesto 17 de 70 el 5-dic)**, desde 0,50622 (v10a). Ver §15–§20.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -18,7 +18,8 @@
 | v16 | v15 + 3 redes "del día" (`--day full`) | 0,50919 | ✅ |
 | v17 | v16 − `ext_eof_ncl10` + especialista de la noche + jurado de 8 semanas | 0,51088 | ✅ |
 | v18 | v17 + `fu_dil_dayf` + `st_full_valle` + jurado de ~10 semanas | 0,51147 | ✅ |
-| **v19** | v18 + `res_bgfs_vw2_dayf` + `ext_linc_gfd` (ruta del viento) | **0,51158** | ≈ |
+| v19 | v18 + `res_bgfs_vw2_dayf` + `ext_linc_gfd` (ruta del viento) | 0,51158 | ≈ |
+| **v20** | v19 + 2 ResUNet del día con memoria lenta (`--roll 24,72,168`) | **0,51170** | ≈ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -284,11 +285,11 @@ Las variables del valle no resuelven el viento; la ganancia está en el nivel qu
   día, y las redes `--day full` ya ven esos fotogramas: misma información. Se amplía en su lugar la familia del día
   (`bt_dia2.sh`: unet_full, fu_dil, res_full, res_bgfs_t60 en versión día).
 
-**v16 en Kaggle (5-dic, ref 59368685): 0,50919** — nuevo mejor (+0,0013 sobre la v15, +0,0030 sobre la v10a).
+**v16 en Kaggle (4-dic, ref 59368685): 0,50919** — nuevo mejor (+0,0013 sobre la v15, +0,0030 sobre la v10a).
 Backtest +0,0087 sobre la v10a → Kaggle refleja ~35 % de la ganancia del backtest. Familia del día ampliada
 (`bt_dia2.sh`: unet_full, fu_dil, res_full, res_bgfs_t60 en versión día): +0,0000 a +0,0007, no entran.
 
-## 15. Jurado de 8 semanas y v17 (5-dic): 0,51088, puesto 19
+## 15. Jurado de 8 semanas y v17 (4-dic): 0,51088, puesto 19
 
 - **El jurado aprendía con 2 semanas** (16–30 jun). `bt_jurado.py` simula el uso real (pesos de unos exámenes → otro
   examen que no vio): con 2 semanas 0,4423; con todas las anteriores 0,4443; **con los otros 3 exámenes 0,4454 (+0,0031)**.
@@ -303,7 +304,7 @@ Backtest +0,0087 sobre la v10a → Kaggle refleja ~35 % de la ganancia del backt
 - Receta: `bash bt.sh` (y las redes nuevas en `out_bt/`) → `BENCH_OUT=<out con los _todo> python arma_v17.py
   res_bgfs_dayf_noche_s0` → `post_p14.py p0_v17 p0_v17_p14t09 0.9 1.15` → `envio.py`.
 
-## 16. Jurado de ~10 semanas y v18 (5-dic): 0,51147, puesto 17
+## 16. Jurado de ~10 semanas y v18 (4-dic): 0,51147, puesto 17
 
 - **Exámenes de abril** en `bt.sh` (`KS="5 6"`): 5 = 16–30 abr (train hasta 1-abr), 6 = 1–15 abr (train hasta 16-mar).
   `bt.sh` ya trae todas las redes de la v17. Prueba con `POOL` en `bt_miembros.py` (se califica siempre en 1–4):
@@ -327,7 +328,7 @@ Backtest +0,0087 sobre la v10a → Kaggle refleja ~35 % de la ganancia del backt
 - Receta: `POOL="1 2 3 4 5" NOMBRE=p0_v18 python arma_v17.py res_bgfs_dayf_noche_s0 fu_dil_dayf_s0 st_full_valle_s0`
   → `post_p14.py p0_v18 p0_v18_p14t09 0.9 1.15` → `envio.py`.
 
-## 17. Diagnóstico de la v18 por variable y corrección final (5-dic)
+## 17. Diagnóstico de la v18 por variable y corrección final (4-dic)
 
 `bt_diag.py` (jurado de la v18 → exámenes 1–4). Figuras: `docs/diagnostico_v18_mapas.png` (GFS, v18 y WRF real en un
 caso) y `docs/diagnostico_v18_horas.png` (error por hora).
@@ -347,7 +348,7 @@ caso) y `docs/diagnostico_v18_horas.png` (error por hora).
 - **P14 y estirar anomalías con el jurado nuevo:** ningún cambio gana 4/4. RH 0,95 da +0,0004, pero pierde en el
   examen 4 (el más parecido al test). **P14 (0,9 / 1,15) se queda.**
 
-## 18. Ruta del viento (5-dic): el viento norte-sur no se mueve
+## 18. Ruta del viento (4-dic): el viento norte-sur no se mueve
 
 `bt_viento.sh` (exámenes 1–5) + `bt_miembros.py` contra la v18 (0,4531), con el jurado de 10 semanas:
 
@@ -369,3 +370,60 @@ caso) y `docs/diagnostico_v18_horas.png` (error por hora).
 Confirma que el viento llegó a su límite. Receta: `POOL="1 2 3 4 5" NOMBRE=p0_v19 python arma_v17.py
 res_bgfs_dayf_noche_s0 fu_dil_dayf_s0 st_full_valle_s0 res_bgfs_vw2_dayf_s0 ext_linc_gfd`; `ext_linc_gfd` con
 `ext/ext_f_linc_todo.py gfd` (`TRN_END=2024060100 TODO=0 GUARDAR=1` → renombrar a `_g0601`; `TODO=0 GUARDAR=1`; `TODO=1`).
+
+## 19. ¿El salto está en el "nivel de la estación"? (4-dic noche): no
+
+`bt_nivel.py`, con la v19 y el jurado de cada examen (exámenes 1–4):
+
+**(a) Techo: cuánto subiría el puntaje si se quitara el sesgo real** (v19 = 0,4538):
+
+| Sesgo quitado | Puntaje | Ganancia |
+|---|---|---|
+| Medio del mapa, por hora | 0,4609 | +0,0071 |
+| Por hora y píxel, en todo el examen (15 días) | 0,5443 | **+0,0905** |
+| Por semana, hora y píxel | 0,5718 | +0,1180 |
+
+El nivel **general** de la estación casi no tiene error (+0,007): el modelo sigue bien el cambio de estación. El error
+grande es el nivel **local** (por píxel) de cada periodo de 1–2 semanas.
+
+**(b) Corrección "legal" con el GFS del propio periodo**: error de nivel ≈ b·(GFS del periodo − GFS del train)
+[+ b2·(nivel que ya predice el modelo)], b ajustado en los otros exámenes. 8 variantes (mapa medio o por píxel, todo
+el examen o por semana): **promedio de −0,0028 a +0,0001, y todas pierden en el examen 4** (el más parecido al test).
+Los b salen chicos (|b| ≤ 0,5): el GFS no explica el nivel local del WRF.
+
+**Conclusión:** el error de nivel local es el "tiempo" de esas semanas a escala de pocos km. No se explica con el GFS
+medio del periodo (b), y en §9 se vio que tampoco persiste de una semana a la otra (el sesgo por píxel aplicado 8+ días
+después resta −0,019). No se puede corregir con estos datos. **Descartado.**
+
+**2.ª semilla de las 3 redes del día con más peso** (`bt_semillas.sh`, contra la v19): `res_bgfs_dayf_s1` −0,0000,
+`res_bgfs_dayf_noche_s1` +0,0001, `st_full_dayf_s1` +0,0001; las 3 juntas +0,0001 (2/4). No entran: promediar
+semillas no reduce un error que viene de la información que falta.
+
+## 20. Memoria lenta y v20 (5-dic)
+
+Contra el error de nivel local de cada semana (§19): medias móviles del GFS de las últimas 24 h, 3 y 7 días como
+entrada (`--roll 24,72,168`, nuevo en `train_nn_k.py`; `bt_memoria.sh`, `bt_memoria2.sh`). Contra la v19 (0,4538):
+
+| Miembro | Total | Gana |
+|---|---|---|
+| Ridge con memoria (`ext_linc_gf3m` / `gf3m7`) | 0,0000 / −0,0001 | 3/4, 2/4 |
+| `res_bgfs_dayf_roll` (red del día + memoria) | +0,0005 | 3/4 |
+| **`res_bgfs_dayf_noche_roll`** (red de la noche + memoria) | **+0,0010** | **4/4** |
+| `st_full_dayf_roll` (starter del día + memoria) | 0,0000 | 2/4 |
+| GFS crudo como miembro (`gfs_bil`) | +0,0004 | 3/4 (−0,0010 en el examen 2) |
+| **par: `res_bgfs_dayf_roll` + `res_bgfs_dayf_noche_roll`** | **+0,0012** | **4/4 (+0,0007 / +0,0009 / +0,0015 / +0,0018)** |
+| trío (+ `st_full_dayf_roll`) | +0,0012 | 4/4, menos parejo |
+
+La memoria lenta ayuda a las ResUNet que corrigen al GFS, no a la ridge ni a la starter.
+
+Ajustes finos del jurado probados antes (`bt_miembros.py`: `REGIMEN`, `HORAS`; miembros `clim`, `gfs_bil`), contra la
+v19: por tipo de día −0,0011 (2 tipos) / −0,0010 (3); horas vecinas con pesos compartidos −0,0002 (5 grupos) / −0,0003
+(4); climatología como miembro −0,0015. El jurado actual (un juego por hora y variable) es el óptimo.
+**v20** = v19 + el par, con el jurado de los exámenes 1–5: `tigers_v20_memoria_par.csv.zip`.
+Receta: `--roll 24,72,168` sobre las recetas de `res_bgfs_dayf` y `res_bgfs_dayf_noche` (3 versiones de cada una);
+`POOL="1 2 3 4 5" NOMBRE=p0_v20par python arma_v17.py <extras de la v19> res_bgfs_dayf_roll_s0 res_bgfs_dayf_noche_roll_s0`.
+
+**v20 en Kaggle (5-dic, ref 59393869): 0,51170** (+0,0001 sobre la v19), puesto 17. Backtest +0,0012 (4/4).
+Las últimas 3 versiones transfieren cada vez menos al LB público: v18 ½ (+0,0006), v19 ⅙ (+0,0001), v20 ⅒ (+0,0001).
+Diferencias de 0,0001 están dentro del ruido del LB público; si las ganancias del backtest (parejas, 4/4) son reales,
+deberían notarse más en el LB privado.
