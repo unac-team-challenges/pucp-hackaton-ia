@@ -6,7 +6,7 @@
 
 ## Resumen al 5-dic (leer primero)
 
-**Mejor envío: v16 = 0,50919 (puesto 25 de 70 el 5-dic)**, desde 0,50622 (v10a).
+**Mejor envío: v17 = 0,51088 (puesto 19 de 70 el 5-dic)**, desde 0,50622 (v10a). Ver §15.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -15,7 +15,8 @@
 | v13 | v11 + `res_bgfs_t60` + P15 (corrección de nivel) | 0,50596 | ❌ P15 no se traslada |
 | v14 | `res_bgfs` de 10 épocas + `res_bgfs_t60` | 0,50620 | ❌ 10 épocas = falso positivo |
 | v15 | v11 + `res_bgfs_t60` + `res_bgfs_vw` (especialista en viento) | 0,50791 | ✅ |
-| **v16** | v15 + 3 redes "del día" (`--day full`) | **0,50919** | ✅ |
+| v16 | v15 + 3 redes "del día" (`--day full`) | 0,50919 | ✅ |
+| **v17** | v16 − `ext_eof_ncl10` + especialista de la noche + **jurado de 8 semanas** | **0,51088** | ✅ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -284,3 +285,18 @@ Las variables del valle no resuelven el viento; la ganancia está en el nivel qu
 **v16 en Kaggle (5-dic, ref 59368685): 0,50919** — nuevo mejor (+0,0013 sobre la v15, +0,0030 sobre la v10a).
 Backtest +0,0087 sobre la v10a → Kaggle refleja ~35 % de la ganancia del backtest. Familia del día ampliada
 (`bt_dia2.sh`: unet_full, fu_dil, res_full, res_bgfs_t60 en versión día): +0,0000 a +0,0007, no entran.
+
+## 15. Jurado de 8 semanas y v17 (5-dic): 0,51088, puesto 19
+
+- **El jurado aprendía con 2 semanas** (16–30 jun). `bt_jurado.py` simula el uso real (pesos de unos exámenes → otro
+  examen que no vio): con 2 semanas 0,4423; con todas las anteriores 0,4443; **con los otros 3 exámenes 0,4454 (+0,0031)**.
+- El peso de los estadísticos no depende de cuánto entrenaron las redes (0,34 / 0,30 / 0,41 / 0,34 por examen): los
+  pesos de los exámenes valen para los modelos `_todo`.
+- Sin `ext_eof_ncl10` (no está en los exámenes): −0,0003 en la val de junio.
+- Especialistas por hora (`bt_dia3.sh`, `bt_miembros.py`, con el jurado de 6 semanas): **noche (`--hfocus 0,3,6,9,12`)
+  +0,0010, 3/4 → entra**; tarde +0,0000; 2.ª semilla de `st_full_dayf` +0,0001.
+- **v17** = v16 − `ext_eof_ncl10` + `res_bgfs_dayf_noche` (`res_bgfs_dayf` + `--hfocus 0,3,6,9,12`), pesos NNLS de los
+  4 exámenes juntos (`arma_v17.py`), P14 (0,9 / 1,15). Frente a la v16 cambia el test poco y sin sesgo (dif. media ≈ 0).
+  **LB 0,51088** (+0,0017 sobre la v16).
+- Receta: `bash bt.sh` (y las redes nuevas en `out_bt/`) → `BENCH_OUT=<out con los _todo> python arma_v17.py
+  res_bgfs_dayf_noche_s0` → `post_p14.py p0_v17 p0_v17_p14t09 0.9 1.15` → `envio.py`.
