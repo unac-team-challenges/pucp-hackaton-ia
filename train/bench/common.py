@@ -15,7 +15,8 @@ OUT = os.environ.get('BENCH_OUT', os.path.join(_AQUI, 'out'))                  #
 SUBMITS = os.environ.get('BENCH_SUBMITS', os.path.join(_AQUI, 'submits'))      # CSV de envío
 VARS = ['RH', 'T', 'U', 'V']
 C_TEST = np.array([25.360, 2.0652, 2.6776, 2.0876], np.float32)  # RMSE climatología en el test (organizadores)
-VAL_START = '2024061600'
+VAL_START = os.environ.get('VAL_START', '2024061600')   # backtest (bt.sh): otra ventana de val de 15 días
+VAL_END = os.environ.get('VAL_END', '9999')             # val = [VAL_START, VAL_END); trn solo el pasado (< VAL_START)
 # TRN_END (simulación honesta del hueco hasta el test): trn = horas < TRN_END; val sigue 16-30 jun. Vacío = sin hueco.
 # Ej.: TRN_END=2024060100 -> hueco de 15 días (el test tiene 2-35 días, ~18 de media, desde el fin del train).
 TRN_END = os.environ.get('TRN_END', '')
@@ -44,8 +45,8 @@ def doy(t):
 
 def split(t):
     """trn = 18-feb..15-jun (o < TRN_END); val = 16..30-jun; ev = val y hora múltiplo de 3 (como el test)."""
-    val = t >= VAL_START
-    trn = ~val & (t < TRN_END) if TRN_END else ~val
+    val = (t >= VAL_START) & (t < VAL_END)
+    trn = (t < VAL_START) & (t < TRN_END) if TRN_END else t < VAL_START
     return trn, val, val & (hour(t) % 3 == 0)
 
 
@@ -143,6 +144,7 @@ def write_submission(P, tte, path):
     for k, v in enumerate(VARS):
         sub[v] = P[ti, r, c, k].round(3)
     assert sub[VARS].notna().all().all() and (sub['id'] == sample['id']).all() and len(sub) == 646800
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     sub.to_csv(path, index=False)
     return sub
 

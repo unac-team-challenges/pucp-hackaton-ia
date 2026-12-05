@@ -18,6 +18,8 @@ LAGS = [int(x) for x in a.lags.split(',') if x]; NAME = a.name or a.model
 import os
 # TODO=1 (P0): val sigue con el ajuste en trn (honesto); el test se predice con todo el train (hasta 30-jun). Sufijo _todo.
 TODO = os.environ.get('TODO') == '1'
+TAU = float(os.environ.get('TAU', 0))   # TAU>0 (solo eof): ajuste ponderado exp(-edad/TAU), edad = días hasta la última fila
+if TAU: NAME += f'_t{int(TAU)}'
 if TODO: NAME += '_todo'
 if TRN_END: NAME += '_g' + TRN_END[4:8]   # no pisar los miembros reales
 d = load(); sc = Scorer(d); trn, val, ev = split(d['ttr'])
@@ -46,10 +48,11 @@ cyc = lambda h: np.stack([np.sin(2 * np.pi * h / 24), np.cos(2 * np.pi * h / 24)
 def fit_pred(itr, Fp, hp, hpar):
     if a.model == 'eof':
         npx, npy, lam = hpar
-        mx = Ftr[itr].mean(0); Ux = np.linalg.svd(Ftr[itr] - mx, full_matrices=False)[2][:npx]
-        my = Ya[itr].mean(0); Uy = np.linalg.svd(Ya[itr] - my, full_matrices=False)[2][:npy]
+        ts = pd.to_datetime(ttr[itr], format='%Y%m%d%H'); w = np.exp(-np.asarray((ts.max() - ts).days, float) / TAU) if TAU else np.ones(len(itr)); r = np.sqrt(w)[:, None]
+        mx = w @ Ftr[itr] / w.sum(); Ux = np.linalg.svd(r * (Ftr[itr] - mx), full_matrices=False)[2][:npx]
+        my = w @ Ya[itr] / w.sum(); Uy = np.linalg.svd(r * (Ya[itr] - my), full_matrices=False)[2][:npy]
         Zx, Zy = (Ftr[itr] - mx) @ Ux.T, (Ya[itr] - my) @ Uy.T
-        B = np.linalg.solve(Zx.T @ Zx + lam * len(itr) * np.eye(npx), Zx.T @ Zy)
+        B = np.linalg.solve(Zx.T @ (w[:, None] * Zx) + lam * w.sum() * np.eye(npx), Zx.T @ (w[:, None] * Zy))
         return my + ((Fp - mx) @ Ux.T) @ B @ Uy
     if a.model == 'anen':
         K, tau = hpar

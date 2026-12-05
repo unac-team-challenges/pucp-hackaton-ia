@@ -96,7 +96,7 @@ CM = torch.tensor(C_TEST / anom_sd, dtype=torch.float32)   # c_v en unidades de 
 
 TABS = [t for t in a.fine.split(',') if t]
 if a.base != 'clim' and a.base not in TABS: TABS.append(a.base)
-SUF = lambda t: os.environ.get('TABSUF', '') if t in ('mos', 'ini', 'linc') else ''   # TABSUF=_t60: MOS/ini ponderados por recencia
+SUF = lambda t: os.environ.get('TABSUF', '') if t in ('mos', 'ini', 'linc') or (t == 'gfs' and TRN_END) else ''   # TABSUF=_t60: MOS/ini ponderados por recencia
 FTR = torch.tensor(np.concatenate([np.load(f'{OUT}/tab_{t}{SUF(t)}_tr.npy') for t in TABS], 1)) if TABS else None  # float16
 FTE = torch.tensor(np.concatenate([np.load(f'{OUT}/tab_{t}{SUF(t)}_te.npy') for t in TABS], 1)) if TABS else None
 NF = 0 if FTR is None else FTR.shape[1]

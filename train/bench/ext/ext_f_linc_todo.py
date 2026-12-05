@@ -3,13 +3,14 @@
 out/ext_linc_{tag}_todo.npz (val = la val del miembro normal, como los demás _todo; test = P0).
 Control: con TODO=0 reajusta solo con trn y debe reproducir la val de out/ext_linc_{tag}.npz.
 Uso: python ext/ext_f_linc_todo.py gf3   (núcleo 15, 1 hilo)"""
-import sys, os, numpy as np
+import sys, os, numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common import load, split, hour, climatology, roll_mean, OUT
 
 tag = sys.argv[1]; WIN = {'gf3': (0, 1, 2), 'gf3m': (0, 1, 2, -24, -72, -168), 'gf3m7': (0, 1, 2, -168), 'rbf3': (0, 1, 2)}[tag]
 KERN = 'rbf' if tag.startswith('rbf') else 'lin'
 TODO = os.environ.get('TODO', '1') == '1'
+TAU = float(os.environ.get('TAU', 0)); SUF = f'_t{int(TAU)}' if TAU else ''   # como ext_f_linc.py
 d = load(); trn, val, ev = split(d['ttr']); fit = trn | val if TODO else trn
 X = np.concatenate([d['Xtr'], d['Xte']]); t = np.concatenate([d['ttr'], d['tte']]); h = hour(t); n0 = len(d['ttr'])
 MEM = {w: roll_mean(X, t, w) for w in (24, 72, 168) if -w in WIN}
@@ -25,8 +26,10 @@ for k in range(0, 24, 3):
     F = lambda ii: np.concatenate([X[lag(ii, o)].reshape(len(ii), -1) for o in WIN if o >= 0] + [MEM[-o][ii].reshape(len(ii), -1) for o in WIN if o < 0], 1)
     Ftr, Fap = F(itr), F(iap); mu, sd = Ftr.mean(0), Ftr.std(0) + 1e-6; p = Ftr.shape[1]
     Ftr, Fap = (Ftr - mu) / sd / np.sqrt(p), (Fap - mu) / sd / np.sqrt(p)
-    Ytr = (d['Ytr'][itr] - clim[k]) / asd - GF[itr]; ym = Ytr.mean(0); Ytr = (Ytr - ym).reshape(len(itr), -1, 4)
-    K = Ftr @ Ftr.T; Ke = Fap @ Ftr.T
+    Ytr = (d['Ytr'][itr] - clim[k]) / asd - GF[itr]
+    DIA = pd.to_datetime(t[:n0], format='%Y%m%d%H'); r = np.sqrt(np.exp(-np.asarray((DIA[fit].max() - DIA[itr]).days, float) / TAU)).astype(np.float32) if TAU else np.ones(len(itr), np.float32)
+    ym = np.einsum('n,n...->...', r ** 2, Ytr) / (r ** 2).sum(); Ytr = ((Ytr - ym) * r[:, None, None, None]).reshape(len(itr), -1, 4)
+    Ftr = Ftr * r[:, None]; K = Ftr @ Ftr.T; Ke = Fap @ Ftr.T
     if KERN == 'rbf':   # igual que ext_f_linc.py: ancho = mediana de las distancias del ajuste
         sq = np.diag(K); D = sq[:, None] + sq[None] - 2 * K; s2 = np.median(D)
         K, Ke = np.exp(-D / s2), np.exp(-((Fap ** 2).sum(1)[:, None] + sq[None] - 2 * Ke) / s2)
@@ -38,7 +41,10 @@ for k in range(0, 24, 3):
     out[h[app] == k] = clim[k] + (pred.reshape(-1, 70, 35, 4) + ym + GF[iap]) * asd
 if TODO:
     te = np.zeros((len(d['tte']), 70, 35, 4), np.float32); te[hour(d['tte']) % 3 == 0] = out
-    np.savez_compressed(f'{OUT}/ext_linc_{tag}_todo.npz', val=np.load(f'{OUT}/ext_linc_{tag}.npz')['val'], test=te)
+    np.savez_compressed(f'{OUT}/ext_linc_{tag}{SUF}_todo.npz', val=np.load(f'{OUT}/ext_linc_{tag}{SUF}.npz')['val'], test=te)
     print(f'guardado out/ext_linc_{tag}_todo.npz; test medio (RH,T,U,V) {te[hour(d["tte"]) % 3 == 0].mean((0, 1, 2)).round(2).tolist()}')
 else:
-    ref = np.load(f'{OUT}/ext_linc_{tag}.npz')['val']; print(f'control TODO=0: máx |dif| con la val guardada = {np.abs(out - ref).max():.2e}')
+    if os.environ.get('GUARDAR') == '1':   # backtest (bt.sh): guarda la val de este corte
+        np.savez_compressed(f'{OUT}/ext_linc_{tag}{SUF}.npz', val=out, test=np.zeros((1,), np.float32)); print(f'guardado ext_linc_{tag}{SUF}.npz (val)')
+    else:
+        ref = np.load(f'{OUT}/ext_linc_{tag}{SUF}.npz')['val']; print(f'control TODO=0: máx |dif| con la val guardada = {np.abs(out - ref).max():.2e}')

@@ -15,6 +15,8 @@ LAGS = [int(x) for x in os.environ.get('LAGS', '3,6').split(',') if x]
 NAME = os.environ.get('NAME', 'analog')
 # TODO=1 (P0): val sigue con el ajuste en trn (honesto); el test se predice con todo el train (hasta 30-jun). Sufijo _todo.
 TODO = os.environ.get('TODO') == '1'
+TAU = float(os.environ.get('TAU', 0))   # TAU>0: kernel ridge ponderado exp(-edad/TAU), edad = días hasta la última fila de ajuste
+if TAU: NAME += f'_t{int(TAU)}'
 if TODO: NAME += '_todo'
 if TRN_END: NAME += '_g' + TRN_END[4:8]   # no pisar los miembros reales
 assert not (TODO and os.environ.get('RESMOS') == '1'), 'RESMOS con TODO no implementado (miembro marginal)'
@@ -50,7 +52,8 @@ Ftr, Fte = feats(d['Xtr'], ttr), feats(d['Xte'], tte)
 def kr_fit_pred(itr, F_pred, g, lam):
     Xa = Ftr[itr]; d2 = lambda A, B: (A ** 2).sum(1)[:, None] + (B ** 2).sum(1)[None] - 2 * A @ B.T
     D = d2(Xa, Xa); s = np.median(D[D > 0]); K = np.exp(-g * D / s)
-    alpha = np.linalg.solve(K + lam * np.eye(len(itr)), Ya[itr])
+    ts = pd.to_datetime(ttr[itr], format='%Y%m%d%H'); wr = np.exp(-np.asarray((ts.max() - ts).days, float) / TAU) if TAU else np.ones(len(itr))
+    alpha = np.linalg.solve(K + lam * np.diag(1 / wr), Ya[itr])
     return np.exp(-g * d2(F_pred, Xa) / s) @ alpha
 
 
