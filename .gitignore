@@ -18,3 +18,7 @@ venv/
 # Claves y entorno
 .env
 kaggle.json
+
+# Salidas del entrenamiento (train/bench): se regeneran, no se suben
+train/bench/out*/
+train/bench/submits*/
