@@ -1,6 +1,6 @@
-# Cómo subimos del puesto ~31 al 19 (3 → 5 de diciembre)
+# Cómo subimos del puesto ~31 al 17 (3 → 5 de diciembre)
 
-**De 0,50622 a 0,51088 en el LB público** (+0,0047). El detalle de cada prueba está en `plan_mejora_gpu.md`.
+**De 0,50622 a 0,51147 en el LB público** (+0,0053). El detalle de cada prueba está en `plan_mejora_gpu.md`.
 
 | Envío | Qué cambió | LB | Puesto |
 |---|---|---|---|
@@ -8,7 +8,8 @@
 | v11 | + red que corrige el error del GFS | 0,50786 | 30 |
 | v15 | + red con más peso a lo reciente + especialista en viento | 0,50791 | 30 |
 | v16 | + 3 redes que ven el día completo de corrida | 0,50919 | 25 |
-| **v17** | **Jurado que aprende con 8 semanas** + especialista de la noche | **0,51088** | **19** |
+| v17 | Jurado que aprende con 8 semanas + especialista de la noche | 0,51088 | 19 |
+| **v18** | **Jurado con ~10 semanas** + 2 redes que el jurado nuevo sí aprovecha | **0,51147** | **17** |
 
 ## Las 4 claves
 
@@ -25,6 +26,8 @@
 
 4. **Un jurado que decide con más semanas** (v17). El jurado (que decide cuánto creerle a cada modelo, por hora y
    variable) aprendía con 2 semanas. Con las 8 semanas de los 4 exámenes es más estable: fue la mejora más grande.
+   Con ~10 semanas (v18) mejoró otro poco. Más no sirve: las semanas de principios de abril tienen modelos entrenados
+   con muy pocos días, que le enseñan mal al jurado.
 
 Además, **especialistas** que el jurado usa solo donde ayudan: una para el viento (la peor variable) y otra para las
 horas de la noche.
@@ -33,7 +36,7 @@ horas de la noche.
 
 Correcciones de nivel del test (P15, P14 más fuerte), menos épocas de entrenamiento, más peso a lo reciente en los
 modelos estadísticos, variables del relieve del valle, cambiar la forma del jurado, suavizar los mapas y más variantes
-de las mismas redes.
+de las mismas redes, un jurado distinto por zona de altura y el jurado con semanas de principios de abril.
 
 ## Para el reporte
 

@@ -6,7 +6,7 @@
 
 ## Resumen al 5-dic (leer primero)
 
-**Mejor envío: v17 = 0,51088 (puesto 19 de 70 el 5-dic)**, desde 0,50622 (v10a). Ver §15.
+**Mejor envío: v18 = 0,51147 (puesto 17 de 70 el 5-dic)**, desde 0,50622 (v10a). Ver §15–§16.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -16,7 +16,8 @@
 | v14 | `res_bgfs` de 10 épocas + `res_bgfs_t60` | 0,50620 | ❌ 10 épocas = falso positivo |
 | v15 | v11 + `res_bgfs_t60` + `res_bgfs_vw` (especialista en viento) | 0,50791 | ✅ |
 | v16 | v15 + 3 redes "del día" (`--day full`) | 0,50919 | ✅ |
-| **v17** | v16 − `ext_eof_ncl10` + especialista de la noche + **jurado de 8 semanas** | **0,51088** | ✅ |
+| v17 | v16 − `ext_eof_ncl10` + especialista de la noche + jurado de 8 semanas | 0,51088 | ✅ |
+| **v18** | v17 + `fu_dil_dayf` + `st_full_valle` + **jurado de ~10 semanas** | **0,51147** | ✅ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -300,3 +301,27 @@ Backtest +0,0087 sobre la v10a → Kaggle refleja ~35 % de la ganancia del backt
   **LB 0,51088** (+0,0017 sobre la v16).
 - Receta: `bash bt.sh` (y las redes nuevas en `out_bt/`) → `BENCH_OUT=<out con los _todo> python arma_v17.py
   res_bgfs_dayf_noche_s0` → `post_p14.py p0_v17 p0_v17_p14t09 0.9 1.15` → `envio.py`.
+
+## 16. Jurado de ~10 semanas y v18 (5-dic): 0,51147, puesto 17
+
+- **Exámenes de abril** en `bt.sh` (`KS="5 6"`): 5 = 16–30 abr (train hasta 1-abr), 6 = 1–15 abr (train hasta 16-mar).
+  `bt.sh` ya trae todas las redes de la v17. Prueba con `POOL` en `bt_miembros.py` (se califica siempre en 1–4):
+
+  | El jurado aprende de | Prom. | vs v17 |
+  |---|---|---|
+  | 1–4 (v17) | 0,4519 | — |
+  | **1–5** | **0,4526** | **+0,0007, 4/4** |
+  | 1–6 | 0,4518 | −0,0001 |
+  | 1–4 + 6 | 0,4512 | −0,0007 |
+
+  Las redes del examen 6 tienen solo 27 días de train y le enseñan mal al jurado: **más semanas sirven solo si los
+  modelos de esas semanas se parecen a los finales.** Óptimo: exámenes 1–5.
+- **Redes descartadas, vueltas a probar con el jurado nuevo:** solo `fu_dil_dayf` (+0,0003, 4/4) y `st_full_valle`
+  (+0,0003, 4/4). Las otras 8 (tarde, 2.ª semilla de `st_full_dayf`, `unet_full_dayf`, `res_full_dayf`,
+  `res_bgfs_t60_dayf`, valle con ResUNet, 10 épocas) siguen sin aportar.
+- **Jurado por zona de altura** (`ZONAS=n`): peor (−0,0004 con 2 zonas, −0,0006 con 3, −0,0007 con 4). Descartado.
+- **v18** = v17 + `fu_dil_dayf` (`--dil --fine fis,ini --base mos --wmj 3 --day full`) + `st_full_valle`
+  (`--fine fis,ini,valle --base mos --wmj 3`; `valle.py` antes de cada versión), con el jurado de los exámenes 1–5.
+  Backtest +0,0012 (4/4). **LB 0,51147** (+0,0006: Kaggle reflejó la mitad).
+- Receta: `POOL="1 2 3 4 5" NOMBRE=p0_v18 python arma_v17.py res_bgfs_dayf_noche_s0 fu_dil_dayf_s0 st_full_valle_s0`
+  → `post_p14.py p0_v18 p0_v18_p14t09 0.9 1.15` → `envio.py`.
