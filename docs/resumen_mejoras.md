@@ -1,6 +1,6 @@
-# Cómo subimos del puesto ~31 al 17 (3 → 5 de diciembre)
+# Cómo subimos del puesto ~31 al 17 (3 y 4 de diciembre)
 
-**De 0,50622 a 0,51158 en el LB público** (+0,0054). El detalle de cada prueba está en `plan_mejora_gpu.md`.
+**De 0,50622 a 0,51170 en el LB público** (+0,0055). El detalle de cada prueba está en `plan_mejora_gpu.md`.
 
 | Envío | Qué cambió | LB | Puesto |
 |---|---|---|---|
@@ -10,7 +10,8 @@
 | v16 | + 3 redes que ven el día completo de corrida | 0,50919 | 25 |
 | v17 | Jurado que aprende con 8 semanas + especialista de la noche | 0,51088 | 19 |
 | v18 | Jurado con ~10 semanas + 2 redes que el jurado nuevo sí aprovecha | 0,51147 | 17 |
-| **v19** | **+ red de viento y ridge del día** (el viento norte-sur llegó a su límite) | **0,51158** | **17** |
+| v19 | + red de viento y ridge del día (el viento norte-sur llegó a su límite) | 0,51158 | 17 |
+| **v20** | **+ 2 redes con memoria lenta** (promedios del GFS de 24 h, 3 y 7 días) | **0,51170** | **17** |
 
 ## Las 4 claves
 

@@ -22,6 +22,7 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | P14 reajustado con el jurado nuevo (§17) | Ninguna de 13 variantes gana 4/4. RH 0,95: +0,0004, pero pierde −0,0032 en el examen 4 | P14 (0,9 / 1,15) ya está en su punto. |
 | "Estirar" las predicciones (×1,05, ×1,10) para hacerlas más nítidas (§17) | −0,0010 a +0,0005, nunca 4/4 | Las predicciones son suaves porque no hay información para más detalle: la pendiente es ≈ 1. |
 | Suavizar los mapas (§14) | Pierde | — |
+| **Corregir el nivel con el GFS del propio periodo** (cuánto más frío o seco viene el GFS frente al train → cuánto cambia el WRF) (§19) | 8 variantes: −0,0028 a +0,0001, todas pierden en el examen 4 | El nivel general de la estación ya está bien (techo +0,007). El error grande es el nivel **local** de cada semana (techo +0,09), que el GFS medio no explica. |
 
 ## 2. El jurado (cómo se combinan los modelos)
 
@@ -29,6 +30,7 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 |---|---|---|
 | Otro shrink (0 o 0,6), pesos iguales, un solo peso para todas las horas (§14) | Todos pierden | El jurado por hora y variable con shrink 0,3 es el óptimo. |
 | **Un juego de pesos por franja de altura** (2, 3 o 4 zonas) (§16) | −0,0004 / −0,0006 / −0,0007 | Partir el mapa le quita datos a cada juego de pesos, y el jurado aprende ruido. |
+| Jurado por **tipo de día** (2 o 3 tipos según el viento medio del GFS) y horas vecinas que comparten pesos (4 o 5 grupos) (§20) | −0,0011 / −0,0010 · −0,0003 / −0,0002 | Partir los datos le quita información a cada juego de pesos; juntar horas mezcla comportamientos distintos. |
 | Jurado que aprende también de **1–15 abr** (examen 6) (§16) | −0,0007 (todo abril: −0,0001) | Las redes de ese examen tienen solo 27 días de train: le enseñan mal al jurado. El óptimo es exámenes 1–5 (~10 semanas). |
 
 ## 3. Cómo se entrenan las redes
@@ -37,7 +39,7 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 |---|---|---|
 | **Menos épocas** (10 en vez de 25) (§11, §12) | En val +0,0016 sobre la de 25; **en Kaggle v14 = 0,50620** | Falso positivo: solo ganaba en 16–30 jun. En mayo rinde mucho menos. Con las 7 redes a 10 épocas, la mezcla empeora. |
 | Más o menos peso a lo reciente en `res_bgfs` (τ 15, 30, 60 con `--wmj`, 40 épocas) (§10) | −0,0001 a +0,0006 | Las redes que corrigen al GFS ya están saturadas. |
-| Más semillas: `res_bgfsb`, `st_full_dayf_s1` (§8, §16) | +0,0004 / +0,0001 | Ruido, no información nueva. |
+| Más semillas: `res_bgfsb`, `st_full_dayf_s1`, y la 2.ª semilla de las 3 redes del día con más peso (§8, §16, §19) | +0,0004 / +0,0001 / las 3 juntas +0,0001 (2/4) | Ruido, no información nueva. |
 | ResUNet más ancha (`res_w48`) (§7) | +0,0001 | Más capacidad no ayuda: el límite es la información, no la red. |
 | Otras redes que corrigen al GFS: `st_bgfs`, `unet_bgfs`, `fu_dil_bgfs` (§7, §8) | 0 / +0,0002 / −0,0002 | Repiten lo que ya hace `res_bgfs`. |
 | `res_bgfs_met`, `res_bgfs_vv` (variantes de viento) (§11) | Se pisan con `res_bgfs_vw` | Misma información que la especialista en viento. |
@@ -56,6 +58,8 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | Idea | Resultado | Por qué falló |
 |---|---|---|
 | Peso a lo reciente (τ) en ridge, análogos y EOF (§11) | Ridge τ 60/30: no mejora. `analog_t30`: +0,0004 | Lo viejo no estorba: más datos ganan a datos más recientes. |
+| Memoria lenta en la ridge (`ext_linc_gf3m`, `gf3m7`: medias del GFS de 24 h, 3 y 7 días) (§20) | 0,0000 / −0,0001 | La memoria solo les sirve a las ResUNet que corrigen al GFS (v20). |
+| GFS crudo y climatología como miembros del jurado (§20) | +0,0004 (irregular) / −0,0015 | Lo que aportan ya lo traen los otros miembros. |
 | **Análogos del día** (`DIA=1`: buscar días con un GFS parecido de 00 a 21 UTC) (§18) | −0,0003 | Probable causa: con ~100 días de train hay pocos días "parecidos" de verdad. |
 | `ext_eof_ncl10` (quitado en la v17) (§15) | −0,0003 al quitarlo | No es un descarte de idea: no está en los exámenes (su cadena es muy larga), y sin él el jurado de 8 semanas gana mucho más. |
 

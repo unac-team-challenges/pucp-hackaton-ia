@@ -15,7 +15,7 @@ import numpy as np, pandas as pd
 import torch, torch.nn as nn, torch.nn.functional as F
 import common
 common.DATA = os.environ.get('BENCH_DATA', common.DATA); common.OUT = OUT = os.environ.get('BENCH_OUT', common.OUT)
-from common import TRN_END, load, Scorer, split, hour, doy, windows, wrf_grid, dem_feats, fmt, save_preds, C_TEST
+from common import TRN_END, load, Scorer, split, hour, doy, windows, roll_mean, wrf_grid, dem_feats, fmt, save_preds, C_TEST
 
 p = argparse.ArgumentParser()
 p.add_argument('--name', required=True)
@@ -41,6 +41,7 @@ p.add_argument('--width', type=int, default=32)
 p.add_argument('--hfocus', default='')
 p.add_argument('--film', action='store_true')
 p.add_argument('--swidth', type=int, default=64)
+p.add_argument('--roll', default='', help='memoria lenta: medias móviles del GFS de estas horas como fotogramas extra (p. ej. 24,72,168)')
 p.add_argument('--day', default='', choices=['', 'causal', 'full'],
                help='fotogramas del GFS alineados al día de la corrida WRF (00..21 UTC de ese día) + t; causal = solo <= t')
 p.add_argument('--ncl', type=float, default=0, help='NCL (investigacion/30 §11): objetivo (1+λ)·Y − λ·M, M = anomalía OOF de la mezcla estadística (--nclm); 0 = apagado')
@@ -71,7 +72,8 @@ d = load(); sc = Scorer(d)
 trn, val, ev = split(d['ttr'])
 ttr, tte = d['ttr'], d['tte']
 offs = [int(o) for o in a.win.split(',')]
-NW = len(offs) + (9 if a.day else 0)
+ROLL = [int(x) for x in a.roll.split(',') if x]
+NW = len(offs) + (9 if a.day else 0) + len(ROLL)
 
 
 def dayframes(X, t, mode):
@@ -91,6 +93,9 @@ Wtr, Wte = windows(d['Xtr'], ttr, offs), windows(d['Xte'], tte, offs)
 if a.day:   # copiado de train_nn.py
     Wtr = np.concatenate([Wtr, dayframes(d['Xtr'], ttr, a.day)], 1)
     Wte = np.concatenate([Wte, dayframes(d['Xte'], tte, a.day)], 1)
+if ROLL:   # sobre train y test juntos, para que el test arranque con la historia de fines de junio
+    _R = np.stack([roll_mean(np.concatenate([d['Xtr'], d['Xte']]), np.concatenate([ttr, tte]), w) for w in ROLL], 1)
+    Wtr, Wte = np.concatenate([Wtr, _R[:len(ttr)]], 1), np.concatenate([Wte, _R[len(ttr):]], 1)
 mu_x = d['Xtr'][trn].mean((0, 1, 2)); sd_x = d['Xtr'][trn].std((0, 1, 2))
 clim = sc.clim
 anom_sd = (d['Ytr'][trn] - clim[hour(ttr[trn])]).std((0, 1, 2))

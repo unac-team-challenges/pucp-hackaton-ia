@@ -1,15 +1,21 @@
 """¿Qué miembros entran con el jurado de varias semanas? Para cada variante: pesos de los otros exámenes -> examen k
-(como la v17 en el test), en los 4 exámenes. Diferencia contra la v18. Uso: python bt_miembros.py extra1 [extra2 ...]
+(como la v17 en el test), en los 4 exámenes. Diferencia contra la v19. Uso: python bt_miembros.py extra1 [extra2 ...]
 POOL="1 2 3 4 5 6": exámenes de donde aprende el jurado (se califica siempre en 1-4).
+REGIMEN=n: un juego de pesos por tipo de día (n cuantiles del viento medio diario del GFS).
+HORAS="0;3,6;9,12;15,18;21": horas que comparten pesos (por defecto cada hora 3-horaria sola).
 ZONAS=n: un juego de pesos por franja de altura (n cuantiles del DEM) en vez de uno para todo el mapa."""
 import os, sys, numpy as np
 from scipy.optimize import nnls
-from bt_eval import EX, EX_TODOS, V18 as V16, miembro, p14, score, d, t, h, climatology
+from bt_eval import EX, EX_TODOS, V19 as V16, miembro, p14, score, d, t, h, climatology
 
 EXTRAS = sys.argv[1:]
 POOL = [int(x) for x in os.environ.get('POOL', '1 2 3 4').split()]
 NZ = int(os.environ.get('ZONAS', 1))
+NG = int(os.environ.get('REGIMEN', 1))
+HG = [[int(x) for x in g.split(',')] for g in os.environ.get('HORAS', '0;3;6;9;12;15;18;21').split(';')]
 Z = np.digitize(d['dem'], np.quantile(d['dem'], np.linspace(0, 1, NZ + 1)[1:-1]))   # franja de altura de cada píxel
+dall = np.array([x[:8] for x in t]); sp = np.hypot(d['Xtr'][..., 2], d['Xtr'][..., 3]).mean((1, 2))
+VD = {x: sp[dall == x].mean() for x in set(dall)}   # viento medio del GFS en cada día
 C, E = {}, {}
 for k, (vs, ve, te) in EX_TODOS.items():
     if k not in EX and k not in POOL: continue
@@ -18,9 +24,12 @@ for k, (vs, ve, te) in EX_TODOS.items():
     cl = climatology(d['Ytr'][trn], t[trn]); asd = (d['Ytr'][trn] - cl[h[trn]]).std((0, 1, 2))
     dia = np.array([x[:8] for x in t[ev]])
     C[k] = {n: miembro(D, n, g, ev, cl, asd) for n in V16 + EXTRAS}
-    E[k] = dict(Y=d['Ytr'][ev].astype(np.float32), hv=h[ev], cl=cl[h[ev]], bl=np.isin(dia, sorted(set(dia))[:7]))
+    E[k] = dict(Y=d['Ytr'][ev].astype(np.float32), hv=h[ev], cl=cl[h[ev]], bl=np.isin(dia, sorted(set(dia))[:7]),
+                vd=np.array([VD[x] for x in dia]))
 
 
+qs = np.quantile(np.concatenate([E[j]['vd'] for j in POOL]), np.linspace(0, 1, NG + 1)[1:-1])
+G = {j: np.digitize(E[j]['vd'], qs) for j in E}   # tipo de día de cada fila
 PS = {}   # última mezcla de cada examen (para desglosar por variable)
 
 
@@ -29,20 +38,21 @@ def loeo(mem):
     for k in EX:
         e = E[k]; P = np.zeros_like(e['Y']); M = len(mem)
         for v in range(4):
-            for hh in range(0, 24, 3):
+            for hg in HG:
+              for gr in range(NG):
                 for z in range(NZ):
-                    zm = Z == z
-                    A = np.concatenate([np.stack([C[j][n][..., v][E[j]['hv'] == hh][:, zm].reshape(-1) for n in mem], 1) for j in POOL if j != k])
-                    y = np.concatenate([E[j]['Y'][..., v][E[j]['hv'] == hh][:, zm].reshape(-1) for j in POOL if j != k])
+                    zm = Z == z; S = lambda j: np.isin(E[j]['hv'], hg) & (G[j] == gr)
+                    A = np.concatenate([np.stack([C[j][n][..., v][S(j)][:, zm].reshape(-1) for n in mem], 1) for j in POOL if j != k])
+                    y = np.concatenate([E[j]['Y'][..., v][S(j)][:, zm].reshape(-1) for j in POOL if j != k])
                     w, _ = nnls(A.astype(np.float64), y.astype(np.float64))
                     w = 0.7 * (w / w.sum() if w.sum() > 0 else np.ones(M) / M) + 0.3 / M
-                    s = e['hv'] == hh; P[s, ..., v] += np.tensordot(w, np.stack([C[k][n][..., v][s] for n in mem]), 1) * zm
+                    s = S(k); P[s, ..., v] += np.tensordot(w, np.stack([C[k][n][..., v][s] for n in mem]), 1) * zm
         PS[k] = p14(P, e['cl'], e['hv'], e['bl'])
         out.append(score(p14(P, e['cl'], e['hv'], e['bl']), e['Y']))
     return np.array(out)
 
 
-ref = loeo(V16); print(f"{f'v18 (jurado {"".join(map(str, POOL))}, {NZ} zona/s)':34s}" + ' '.join(f'{x:.4f}' for x in ref) + f'  prom {ref.mean():.4f}')
+ref = loeo(V16); print(f"{f'v19 (jurado {"".join(map(str, POOL))}, {NZ} zona/s, {NG} tipo/s de día, {len(HG)} grupos de horas)':34s}" + ' '.join(f'{x:.4f}' for x in ref) + f'  prom {ref.mean():.4f}')
 for var in [[x] for x in EXTRAS] + ([EXTRAS] if len(EXTRAS) > 1 else []):
     r = loeo(V16 + var) - ref
     print(f"{'+ ' + ' + '.join(var):34s}" + ' '.join(f'{x:+.4f}' for x in r) + f'  prom {r.mean():+.4f}  gana {(r > 0).sum()}/4')

@@ -4,7 +4,7 @@ y compara variantes contra la base. Una mejora real gana en la mayoría de los e
 Uso: python bt_eval.py"""
 import os, numpy as np
 from scipy.optimize import nnls
-from common import load, hour, climatology, C_TEST
+from common import load, hour, climatology, C_TEST, interp
 
 EX = {1: ('2024050100', '2024051600', '2024041600'), 2: ('2024051600', '2024060100', '2024050100'),
       3: ('2024060100', '2024061600', '2024051600'), 4: ('2024061600', '9999', '2024060100')}
@@ -15,6 +15,7 @@ D3 = ['res_bgfs_dayf_s0', 'res_bgfs_vw_dayf_s0', 'st_full_dayf_s0']
 V16 = V15 + D3
 V17 = V16 + ['res_bgfs_dayf_noche_s0']
 V18 = V17 + ['fu_dil_dayf_s0', 'st_full_valle_s0']
+V19 = V18 + ['res_bgfs_vw2_dayf_s0', 'ext_linc_gfd']
 EX_TODOS = {**EX, 5: ('2024041600', '2024050100', '2024040100'), 6: ('2024040100', '2024041600', '2024031600')}
 VARIANTES = {'v15 (envío 0.50791)': V15,
              'v16 = v15 + 3 del día': V16,
@@ -29,6 +30,10 @@ d = load(); t = d['ttr']; h = hour(t)
 
 
 def miembro(D, n, g, ev, cl, asd):
+    if n == 'clim':      # la climatología del train como miembro (el jurado puede "no creerle a nadie")
+        return cl[h[ev]].astype(np.float32)
+    if n == 'gfs_bil':   # el GFS interpolado tal cual
+        return interp(d['Xtr'][ev], d)
     if n == 'mos_h_t60':
         return cl[h[ev]] + np.load(f'{D}/tab_mos_t60{g}_tr.npy')[ev].astype(np.float32).transpose(0, 2, 3, 1) * asd
     if n == 'st_full_e2':
