@@ -6,7 +6,7 @@
 
 ## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v20 = 0,51170 (puesto 17 de 70 el 5-dic)**, desde 0,50622 (v10a). Ver §15–§20.
+**Mejor envío: v22 = 0,51203 (puesto 20 de 70 el 6-dic)**, desde 0,50622 (v10a). Ver §15–§21.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -19,7 +19,10 @@
 | v17 | v16 − `ext_eof_ncl10` + especialista de la noche + jurado de 8 semanas | 0,51088 | ✅ |
 | v18 | v17 + `fu_dil_dayf` + `st_full_valle` + jurado de ~10 semanas | 0,51147 | ✅ |
 | v19 | v18 + `res_bgfs_vw2_dayf` + `ext_linc_gfd` (ruta del viento) | 0,51158 | ≈ |
-| **v20** | v19 + 2 ResUNet del día con memoria lenta (`--roll 24,72,168`) | **0,51170** | ≈ |
+| v20 | v19 + 2 ResUNet del día con memoria lenta (`--roll 24,72,168`) | 0,51170 | ≈ |
+| v21 | v20 + memoria de 14 días | 0,51086 | ❌ |
+| promedio | media de v18, v19, v20 y v21 | 0,51176 | ≈ |
+| **v22** | v20 + **súper red** (todo lo que funcionó en una ResUNet) | **0,51203** | ✅ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -427,3 +430,38 @@ Receta: `--roll 24,72,168` sobre las recetas de `res_bgfs_dayf` y `res_bgfs_dayf
 Las últimas 3 versiones transfieren cada vez menos al LB público: v18 ½ (+0,0006), v19 ⅙ (+0,0001), v20 ⅒ (+0,0001).
 Diferencias de 0,0001 están dentro del ruido del LB público; si las ganancias del backtest (parejas, 4/4) son reales,
 deberían notarse más en el LB privado.
+
+**Memoria lenta, 2.ª y 3.ª tanda** (`bt_memoria3.sh`, `bt_memoria4.sh`), contra la v20 (0,4550):
+
+| Miembro | Total | Gana |
+|---|---|---|
+| `res_bgfs_vw_dayf_roll` (especialista en viento + memoria) | +0,0003 | 2/4 |
+| `res_bgfs_roll` (ResUNet sin día + memoria) | −0,0001 | 1/4 |
+| `res_bgfs_dayf_roll14` (memoria de 24 h, 3, 7 y **14 días**) | +0,0008 | 3/4 |
+| `res_bgfs_dayf_noche_roll14` | +0,0004 | 4/4 |
+| `res_bgfs_dayf_roll30` (hasta 30 días) | −0,0001 | 2/4 |
+| **par 14 días (día + noche)** | **+0,0011** | **4/4** (+0,0001 / +0,0020 / +0,0018 / +0,0005) |
+
+La memoria funciona solo combinada con el día completo, y su punto óptimo es **14 días** (30 ya mete ruido).
+Candidato **v21** = v20 + el par de 14 días (`--roll 24,72,168,336`).
+
+**v21 en Kaggle (5-dic, ref 59395599): 0,51086 (−0,0008 frente a la v20)**, aunque el backtest decía +0,0011 (4/4).
+Es la primera versión elegida con los 4 exámenes que baja en Kaggle. Lectura: (1) después de más de 40 pruebas contra los
+mismos 4 exámenes, elegir siempre a la ganadora infla su medida (el mismo problema de las 2 semanas de junio, a otra
+escala); (2) el ruido del LB público es del orden de ±0,001, así que no puede confirmar mejoras de ese tamaño.
+**Se deja de agregar miembros. Modelo final: v20 (0,51170).** v21 no se usa.
+
+## 21. Ideas arriesgadas: poda, promedio y súper red (5 y 6-dic)
+
+Con los exámenes "gastados" (v21), solo se prueban cambios estructurales o que salen gratis.
+
+- **Poda del jurado** (`TOP=k` en `arma_v17.py`; control en los exámenes, quitando miembros elegidos solo con los
+  otros exámenes): 8 miembros −0,0047, 10 −0,0027, 12 −0,0009, 15 +0,0004 (4/4). Los miembros "débiles" aportan
+  diversidad. No se envió.
+- **Promedio de versiones** (v18, v19, v20, v21): LB **0,51176** (+0,00006 sobre la v20). Igual en la práctica.
+- **Súper red** (`bt_super.sh`): una ResUNet con todo lo que funcionó: `--base gfs --day full --roll 24,72,168,336
+  --fine fis,ini,valle --width 48 --epochs 35`. Sola es la red más fuerte (examen 1: 0,418 frente a 0,410). Como
+  miembro de la v20: **+0,0006, 4/4** (+0,0004 / +0,0004 / +0,0011 / +0,0004). El jurado le da un 8 % del peso.
+- **v22** = v20 + súper red: **LB 0,51203** (+0,0003 sobre la v20; ref 59446035), puesto 20 (el resto subió durante
+  la noche del 5 al 6-dic). Receta: `bt_super.sh` (exámenes 1–5 y versiones finales) →
+  `POOL="1 2 3 4 5" NOMBRE=p0_v22 python arma_v17.py <extras de la v20> super_s0`.

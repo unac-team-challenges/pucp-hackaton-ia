@@ -28,6 +28,7 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 
 | Idea | Resultado | Por qué falló |
 |---|---|---|
+| **Podar el jurado** a 8, 10 o 12 miembros (§21) | −0,0047 / −0,0027 / −0,0009 | Los miembros "débiles" aportan diversidad. |
 | Otro shrink (0 o 0,6), pesos iguales, un solo peso para todas las horas (§14) | Todos pierden | El jurado por hora y variable con shrink 0,3 es el óptimo. |
 | **Un juego de pesos por franja de altura** (2, 3 o 4 zonas) (§16) | −0,0004 / −0,0006 / −0,0007 | Partir el mapa le quita datos a cada juego de pesos, y el jurado aprende ruido. |
 | Jurado por **tipo de día** (2 o 3 tipos según el viento medio del GFS) y horas vecinas que comparten pesos (4 o 5 grupos) (§20) | −0,0011 / −0,0010 · −0,0003 / −0,0002 | Partir los datos le quita información a cada juego de pesos; juntar horas mezcla comportamientos distintos. |
@@ -58,6 +59,8 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | Idea | Resultado | Por qué falló |
 |---|---|---|
 | Peso a lo reciente (τ) en ridge, análogos y EOF (§11) | Ridge τ 60/30: no mejora. `analog_t30`: +0,0004 | Lo viejo no estorba: más datos ganan a datos más recientes. |
+| **v21: memoria de 14 días** (`res_bgfs_dayf_roll14` + `res_bgfs_dayf_noche_roll14`) (§20) | Backtest +0,0011 (4/4), **Kaggle −0,0008** | Probable sobreajuste a los exámenes tras más de 40 pruebas, y/o ruido del LB público. |
+| Memoria lenta sin día completo (`res_bgfs_roll`), en la especialista en viento (`res_bgfs_vw_dayf_roll`) y de 30 días (`res_bgfs_dayf_roll30`) (§20) | −0,0001 / +0,0003 (2/4) / −0,0001 | La memoria solo suma junto con el día completo, y hasta 14 días. |
 | Memoria lenta en la ridge (`ext_linc_gf3m`, `gf3m7`: medias del GFS de 24 h, 3 y 7 días) (§20) | 0,0000 / −0,0001 | La memoria solo les sirve a las ResUNet que corrigen al GFS (v20). |
 | GFS crudo y climatología como miembros del jurado (§20) | +0,0004 (irregular) / −0,0015 | Lo que aportan ya lo traen los otros miembros. |
 | **Análogos del día** (`DIA=1`: buscar días con un GFS parecido de 00 a 21 UTC) (§18) | −0,0003 | Probable causa: con ~100 días de train hay pocos días "parecidos" de verdad. |
@@ -98,6 +101,10 @@ subió apenas +0,0001 en Kaggle y lo confirma.
 ---
 
 ## Lecciones (para no volver a caer)
+
+0. **Los exámenes también se gastan.** La v21 ganaba +0,0011 en los 4 exámenes y bajó −0,0008 en Kaggle. Después de
+   más de 40 pruebas contra los mismos exámenes, mejoras de +0,001 ya no son confiables. Para seguir habría que
+   usar exámenes nuevos que nunca se hayan mirado.
 
 1. **Medir con 2 semanas engaña.** Así se eligieron la v13 y la v14, y las dos bajaron en Kaggle. Con 4 exámenes, todo
    lo que se eligió subió.
