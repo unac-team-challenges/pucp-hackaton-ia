@@ -3,6 +3,8 @@
 Uso: python envio.py NOMBRE DESTINO      (p. ej. python envio.py p0_seguro tigers_p0_seguro)
 - Toma out/NOMBRE.npz['test'] (horas 3-horarias llenas; las demás en cero y el sample no las pide).
 - Recorta RH a [0, 100] y cada píxel/variable al rango visto en train (como envio_v1.py).
+  SIN_RANGO=1: solo RH a [0, 100]. El recorte al rango del train pierde en 3/4 exámenes (−0,0011): la estación seca
+  y fría se sale del rango de feb–jun (plan_mejora_gpu.md §24).
 - Verifica ids y orden contra sample_submission (write_submission) y que ninguna fila pedida quede en cero.
 NO sube nada a Kaggle: eso lo decide el usuario.
 """
@@ -18,7 +20,7 @@ assert (np.abs(P[m3]).sum((1, 2, 3)) > 0).all(), 'hay horas 3-horarias del test 
 P[..., 0] = np.clip(P[..., 0], 0, 100)
 lo, hi = d['Ytr'].min(0), d['Ytr'].max(0)
 print('fracción recortada al rango de train por píxel (RH,T,U,V):', ((P[m3] < lo) | (P[m3] > hi)).mean((0, 1, 2)).round(5))
-P = np.clip(P, lo, hi)
+if os.environ.get('SIN_RANGO') != '1': P = np.clip(P, lo, hi)
 os.makedirs(SUBMITS, exist_ok=True); path = f'{SUBMITS}/{dst}.csv'
 sub = write_submission(P, tte, path)
 with zipfile.ZipFile(path + '.zip', 'w', zipfile.ZIP_DEFLATED) as z: z.write(path, f'{dst}.csv')

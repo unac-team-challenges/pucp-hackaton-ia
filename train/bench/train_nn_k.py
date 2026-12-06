@@ -47,6 +47,9 @@ p.add_argument('--day', default='', choices=['', 'causal', 'full'],
 p.add_argument('--ncl', type=float, default=0, help='NCL (investigacion/30 §11): objetivo (1+λ)·Y − λ·M, M = anomalía OOF de la mezcla estadística (--nclm); 0 = apagado')
 p.add_argument('--nclm', default='ext_tab_stk', help='tabla de M en out/ (formato tab_*): con TRN_END usa {nclm}_gMMDD; normal y --todo usan la sin sufijo')
 p.add_argument('--drop', type=float, default=0)
+p.add_argument('--noise', type=float, default=0, help='ruido gaussiano (en desvíos) sumado al GFS normalizado al entrenar')
+p.add_argument('--bag', default='', help='bagging "i/n": entrena sin los días con (n.º de día %% n) == i')
+p.add_argument('--attn', action='store_true', help='UNet: atención global en el cuello (9x5 = 45 posiciones: cada punto ve todo el mapa); solo con 1 semilla')
 p.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
 p.add_argument('--bf16', action='store_true', help='autocast bf16 en forward; pérdida, pesos y AdamW en fp32')
 p.add_argument('--compile', nargs='?', const='default', default='', help="torch.compile; opcional el modo, p.ej. max-autotune-no-cudagraphs")
@@ -197,6 +200,20 @@ class RBlock(nn.Module):
     def forward(self, x): return F.silu(self.b(x) + self.skip(x))
 
 
+class Attn(nn.Module):   # bloque transformer en el cuello; arranca como identidad (salidas en cero)
+    def __init__(self, c, heads=4):
+        super().__init__()
+        self.pos = nn.Parameter(torch.zeros(1, 45, c)); self.n1, self.n2 = nn.LayerNorm(c), nn.LayerNorm(c)
+        self.mha = nn.MultiheadAttention(c, heads, dropout=a.drop, batch_first=True)
+        self.ff = nn.Sequential(nn.Linear(c, 2 * c), nn.GELU(), nn.Linear(2 * c, c))
+        for m in (self.mha.out_proj, self.ff[2]): nn.init.zeros_(m.weight); nn.init.zeros_(m.bias)
+
+    def forward(self, x):
+        B, C, H, W = x.shape; s = x.flatten(2).transpose(1, 2) + self.pos
+        q = self.n1(s); s = s + self.mha(q, q, q, need_weights=False)[0]; s = s + self.ff(self.n2(s))
+        return s.transpose(1, 2).reshape(B, C, H, W)
+
+
 class UNet(nn.Module):
     def __init__(self, k, w=32):
         bl = RBlock if a.arch == 'resunet' else block
@@ -209,6 +226,7 @@ class UNet(nn.Module):
         self.u1, self.d1 = ct(4 * w, 2 * w), bl(k, 4 * w, 2 * w)
         self.u0, self.d0 = ct(2 * w, w), bl(k, 2 * w, w)
         self.out = cv(k, w, 4, 1)
+        if a.attn: assert k == 1 or len(SEEDS) == 1, '--attn: solo con 1 semilla'; self.att = Attn(8 * w)
 
     def forward(self, x, h, dy, fz=None):
         B, k = h.shape
@@ -221,6 +239,7 @@ class UNet(nn.Module):
         z = F.pad(fl(torch.cat(z, 2)), (0, 5, 0, 2), mode='replicate')
         e0 = self.e0(z); e1 = self.e1(F.max_pool2d(e0, 2)); e2 = self.e2(F.max_pool2d(e1, 2))
         b = self.bt(F.max_pool2d(e2, 2))
+        if a.attn: b = self.att(b)
         y = self.d2(cat(self.u2(b), e2))
         y = self.d1(cat(self.u1(y), e1))
         y = self.d0(cat(self.u0(y), e0))
@@ -254,6 +273,8 @@ def predict(X, H, D, Fz=None, bs=128):   # misma entrada para las K semillas -> 
 
 itr = np.where(trn | (val if a.todo else False))[0]; iev = np.where(ev)[0]
 if a.limit: itr = itr[:a.limit]
+if a.bag:   # bagging: fuera 1 de cada n días (distinto para cada i)
+    bi, bn = map(int, a.bag.split('/')); itr = itr[np.unique([x[:8] for x in d['ttr'][itr]], return_inverse=True)[1] % bn != bi]
 
 if a.check:   # red agrupada == K redes sueltas (salida y gradientes) en un lote real
     b = torch.as_tensor(np.stack([itr[:4]] * K, 1), device=dev)
@@ -285,7 +306,9 @@ for ep in range(a.epochs):
         y = (Ytr_t[b] - CLIM[h]) / ASD - (base_anom(fz) if fz is not None else 0)
         if a.ncl: y = y + a.ncl * ((Ytr_t[b] - CLIM[h]) / ASD - MNCL[b].float())
         sw = SW[b] / SW[b].mean(0)
-        with amp(): pr = fwd(Xtr_t[b], h, D_tr[b], fz)
+        xb = Xtr_t[b]
+        if a.noise: xb = xb + a.noise * torch.randn_like(xb)
+        with amp(): pr = fwd(xb, h, D_tr[b], fz)
         mse_v = (((pr.float() - y) ** 2).mean((2, 3)) * sw[..., None]).mean(0)   # (K,4)
         loss = (((torch.sqrt(mse_v + 1e-8) / CM) * wv).mean(-1) if a.metric else (mse_v * wv).mean(-1)).sum()
         opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); sched.step()
