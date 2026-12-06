@@ -23,6 +23,7 @@
 | v21 | v20 + memoria de 14 días | 0,51086 | ❌ |
 | promedio | media de v18, v19, v20 y v21 | 0,51176 | ≈ |
 | **v22** | v20 + **súper red** (todo lo que funcionó en una ResUNet) | **0,51203** | ✅ |
+| v23 | v22 + súper red especialista en viento | 0,51192 | ≈ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -465,3 +466,7 @@ Con los exámenes "gastados" (v21), solo se prueban cambios estructurales o que 
 - **v22** = v20 + súper red: **LB 0,51203** (+0,0003 sobre la v20; ref 59446035), puesto 20 (el resto subió durante
   la noche del 5 al 6-dic). Receta: `bt_super.sh` (exámenes 1–5 y versiones finales) →
   `POOL="1 2 3 4 5" NOMBRE=p0_v22 python arma_v17.py <extras de la v20> super_s0`.
+- **Súper red especializada** (`bt_super2.sh`, contra la v22 = 0,4556): `super_noche` (`--hfocus 0,3,6,9,12`) −0,0000
+  (1/4); `super_vw` (`--vw 0.5,0.5,1.5,1.5`) **+0,0005 (4/4)**; las dos +0,0004 (3/4).
+- **v23** = v22 + `super_vw`: **LB 0,51192** (−0,0001 frente a la v22; ref 59447502). Igual, dentro del ruido.
+  **La v22 queda como final.** La línea de la súper red también se agotó: las especializaciones no suman.

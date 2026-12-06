@@ -60,6 +60,7 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 |---|---|---|
 | Peso a lo reciente (τ) en ridge, análogos y EOF (§11) | Ridge τ 60/30: no mejora. `analog_t30`: +0,0004 | Lo viejo no estorba: más datos ganan a datos más recientes. |
 | **v21: memoria de 14 días** (`res_bgfs_dayf_roll14` + `res_bgfs_dayf_noche_roll14`) (§20) | Backtest +0,0011 (4/4), **Kaggle −0,0008** | Probable sobreajuste a los exámenes tras más de 40 pruebas, y/o ruido del LB público. |
+| **v23: súper red especialista en viento** (`super_vw`) y de la noche (`super_noche`) (§21) | Backtest +0,0005 (4/4), **Kaggle −0,0001** / −0,0000 (1/4) | La súper red ya ve el día completo y el viento: especializarla no suma. |
 | Memoria lenta sin día completo (`res_bgfs_roll`), en la especialista en viento (`res_bgfs_vw_dayf_roll`) y de 30 días (`res_bgfs_dayf_roll30`) (§20) | −0,0001 / +0,0003 (2/4) / −0,0001 | La memoria solo suma junto con el día completo, y hasta 14 días. |
 | Memoria lenta en la ridge (`ext_linc_gf3m`, `gf3m7`: medias del GFS de 24 h, 3 y 7 días) (§20) | 0,0000 / −0,0001 | La memoria solo les sirve a las ResUNet que corrigen al GFS (v20). |
 | GFS crudo y climatología como miembros del jurado (§20) | +0,0004 (irregular) / −0,0015 | Lo que aportan ya lo traen los otros miembros. |

@@ -1,12 +1,12 @@
 """¿Qué miembros entran con el jurado de varias semanas? Para cada variante: pesos de los otros exámenes -> examen k
-(como la v17 en el test), en los 4 exámenes. Diferencia contra la v20. Uso: python bt_miembros.py extra1 [extra2 ...]
+(como la v17 en el test), en los 4 exámenes. Diferencia contra la v22. Uso: python bt_miembros.py extra1 [extra2 ...]
 POOL="1 2 3 4 5 6": exámenes de donde aprende el jurado (se califica siempre en 1-4).
 REGIMEN=n: un juego de pesos por tipo de día (n cuantiles del viento medio diario del GFS).
 HORAS="0;3,6;9,12;15,18;21": horas que comparten pesos (por defecto cada hora 3-horaria sola).
 ZONAS=n: un juego de pesos por franja de altura (n cuantiles del DEM) en vez de uno para todo el mapa."""
 import os, sys, numpy as np
 from scipy.optimize import nnls
-from bt_eval import EX, EX_TODOS, V20 as V16, miembro, p14, score, d, t, h, climatology
+from bt_eval import EX, EX_TODOS, V22 as V16, miembro, p14, score, d, t, h, climatology
 
 EXTRAS = sys.argv[1:]
 POOL = [int(x) for x in os.environ.get('POOL', '1 2 3 4').split()]
@@ -52,7 +52,7 @@ def loeo(mem):
     return np.array(out)
 
 
-ref = loeo(V16); print(f"{f'v20 (jurado {"".join(map(str, POOL))}, {NZ} zona/s, {NG} tipo/s de día, {len(HG)} grupos de horas)':34s}" + ' '.join(f'{x:.4f}' for x in ref) + f'  prom {ref.mean():.4f}')
+ref = loeo(V16); print(f"{f'v22 (jurado {"".join(map(str, POOL))}, {NZ} zona/s, {NG} tipo/s de día, {len(HG)} grupos de horas)':34s}" + ' '.join(f'{x:.4f}' for x in ref) + f'  prom {ref.mean():.4f}')
 for var in [[x] for x in EXTRAS] + ([EXTRAS] if len(EXTRAS) > 1 else []):
     r = loeo(V16 + var) - ref
     print(f"{'+ ' + ' + '.join(var):34s}" + ' '.join(f'{x:+.4f}' for x in r) + f'  prom {r.mean():+.4f}  gana {(r > 0).sum()}/4')
