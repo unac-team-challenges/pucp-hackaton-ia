@@ -4,7 +4,8 @@ Antes los pesos salían de 2 semanas (16-30 jun). En bt_jurado.py, aprender de 6
 Sin ext_eof_ncl10 (no está en los exámenes; quitarlo cuesta −0,0003 en la val de junio).
 POOL="1 2 3 4 5": exámenes de donde aprende el jurado (v18: 1-5, ~10 semanas; el 6 empeora, bt_miembros.py).
 Guarda out/$NOMBRE.npz (p0_v17 por defecto; después: post_p14.py y envio.py).
-Uso: BENCH_OUT=<out con los _todo> [POOL=..] [NOMBRE=..] python arma_v17.py [extra ...]"""
+TOP=k: poda; se queda con los k miembros de más peso medio y reajusta el jurado solo con ellos.
+Uso: BENCH_OUT=<out con los _todo> [POOL=..] [NOMBRE=..] [TOP=..] python arma_v17.py [extra ...]"""
 import os, sys
 import numpy as np
 from scipy.optimize import nnls
@@ -23,13 +24,25 @@ for k in POOL:
     ev = (t >= vs) & (t < ve) & (h % 3 == 0); trn = t < te
     cl = climatology(d['Ytr'][trn], t[trn]); asd = (d['Ytr'][trn] - cl[h[trn]]).std((0, 1, 2))
     E.append((np.stack([miembro(D, n, g, ev, cl, asd) for n in MEM]), d['Ytr'][ev].astype(np.float32), h[ev]))
-M = len(MEM); W = {}
-for v in range(4):
-    for hh in range(0, 24, 3):
-        A = np.concatenate([V[..., v][:, hv == hh].reshape(M, -1).T for V, Y, hv in E])
-        y = np.concatenate([Y[..., v][hv == hh].reshape(-1) for V, Y, hv in E])
-        w, _ = nnls(A.astype(np.float64), y.astype(np.float64))
-        W[(hh, v)] = 0.7 * (w / w.sum() if w.sum() > 0 else np.ones(M) / M) + 0.3 / M
+
+
+def jurado(E):
+    M = len(E[0][0]); W = {}
+    for v in range(4):
+        for hh in range(0, 24, 3):
+            A = np.concatenate([V[..., v][:, hv == hh].reshape(M, -1).T for V, Y, hv in E])
+            y = np.concatenate([Y[..., v][hv == hh].reshape(-1) for V, Y, hv in E])
+            w, _ = nnls(A.astype(np.float64), y.astype(np.float64))
+            W[(hh, v)] = 0.7 * (w / w.sum() if w.sum() > 0 else np.ones(M) / M) + 0.3 / M
+    return W
+
+
+W = jurado(E)
+TOP = int(os.environ.get('TOP', 0))
+if TOP:   # poda: los TOP miembros de más peso medio, y el jurado de nuevo solo con ellos
+    keep = np.sort(np.argsort(-np.mean([W[x] for x in W], 0))[:TOP])
+    print('fuera:', ', '.join(BAN[i] for i in range(len(BAN)) if i not in keep))
+    MEM, BAN = [MEM[i] for i in keep], [BAN[i] for i in keep]; E = [(V[keep], Y, hv) for V, Y, hv in E]; W = jurado(E)
 B = Banco(BAN, test=True)
 save_preds(NOMBRE, B.apply(W, B.V, B.hv), B.apply(W, B.T, B.hte, np.zeros(B.T.shape[1:], np.float32)))
 pm = np.mean([W[x] for x in W], 0)
