@@ -17,6 +17,7 @@ V17 = V16 + ['res_bgfs_dayf_noche_s0']
 V18 = V17 + ['fu_dil_dayf_s0', 'st_full_valle_s0']
 V19 = V18 + ['res_bgfs_vw2_dayf_s0', 'ext_linc_gfd']
 V20 = V19 + ['res_bgfs_dayf_roll_s0', 'res_bgfs_dayf_noche_roll_s0']
+V22 = V20 + ['super_s0']
 EX_TODOS = {**EX, 5: ('2024041600', '2024050100', '2024040100'), 6: ('2024040100', '2024041600', '2024031600')}
 VARIANTES = {'v15 (envío 0.50791)': V15,
              'v16 = v15 + 3 del día': V16,
