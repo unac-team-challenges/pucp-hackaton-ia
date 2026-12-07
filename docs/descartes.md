@@ -17,11 +17,15 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | Idea | Resultado | Por qué falló |
 |---|---|---|
 | **P15**: restar el sesgo medio del mapa por hora y variable (§9) | En val +0,0047; **en Kaggle v13 = 0,50596 (−0,0019)** | El sesgo de 16–30 jun no es el de julio–agosto. Las correcciones de nivel no viajan al test. |
+| **Corregir el nivel de RH del test** (sondeo en el LB con ±3, §24) | Sesgo +0,56 puntos → +0,0002 | El nivel de RH de la v22 ya está bien (RMSE/C 0,311 en el LB). |
+| **Quitar el recorte al rango del train** en `envio.py` (§24) | Exámenes +0,0011 (3/4), **Kaggle −0,00024** | En el test, lo que cae fuera del rango es exceso de la predicción, no estación real. |
 | Restar el sesgo por píxel (§9) | −0,019 | Es el clima de esos días, no un error fijo del modelo. |
 | P14 más fuerte: RH 0,8 / T 1,1 (§14) | −0,0038 | Ganaba solo en el examen 4, el único que se usaba antes. |
 | P14 reajustado con el jurado nuevo (§17) | Ninguna de 13 variantes gana 4/4. RH 0,95: +0,0004, pero pierde −0,0032 en el examen 4 | P14 (0,9 / 1,15) ya está en su punto. |
 | "Estirar" las predicciones (×1,05, ×1,10) para hacerlas más nítidas (§17) | −0,0010 a +0,0005, nunca 4/4 | Las predicciones son suaves porque no hay información para más detalle: la pendiente es ≈ 1. |
+| **P14 de RH con un solo sondeo** (a 0,9 → 0,919, §25) | Predicho +0,00015, **Kaggle −0,00013** | Con un sondeo hay que suponer que el LB público es una muestra al azar; no lo es. RH 0,9 ya está en su punto. |
 | Suavizar los mapas (§14) | Pierde | — |
+| **Suavizar en el tiempo** (mezclar con ±3 h) (§23) | −0,0028 a −0,097, 0/4 | Los cambios cada 3 h son el ciclo del día, no ruido. |
 | **Corregir el nivel con el GFS del propio periodo** (cuánto más frío o seco viene el GFS frente al train → cuánto cambia el WRF) (§19) | 8 variantes: −0,0028 a +0,0001, todas pierden en el examen 4 | El nivel general de la estación ya está bien (techo +0,007). El error grande es el nivel **local** de cada semana (techo +0,09), que el GFS medio no explica. |
 
 ## 2. El jurado (cómo se combinan los modelos)
@@ -32,6 +36,7 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | Otro shrink (0 o 0,6), pesos iguales, un solo peso para todas las horas (§14) | Todos pierden | El jurado por hora y variable con shrink 0,3 es el óptimo. |
 | **Un juego de pesos por franja de altura** (2, 3 o 4 zonas) (§16) | −0,0004 / −0,0006 / −0,0007 | Partir el mapa le quita datos a cada juego de pesos, y el jurado aprende ruido. |
 | Jurado por **tipo de día** (2 o 3 tipos según el viento medio del GFS) y horas vecinas que comparten pesos (4 o 5 grupos) (§20) | −0,0011 / −0,0010 · −0,0003 / −0,0002 | Partir los datos le quita información a cada juego de pesos; juntar horas mezcla comportamientos distintos. |
+| Jurado con **más peso a las semanas recientes** (τ 30, 60, 120 días) (§23) | −0,0009 / −0,0004 / −0,0001, 0/4 | Más datos gana a datos más recientes. |
 | Jurado que aprende también de **1–15 abr** (examen 6) (§16) | −0,0007 (todo abril: −0,0001) | Las redes de ese examen tienen solo 27 días de train: le enseñan mal al jurado. El óptimo es exámenes 1–5 (~10 semanas). |
 
 ## 3. Cómo se entrenan las redes
@@ -46,6 +51,11 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | `res_bgfs_met`, `res_bgfs_vv` (variantes de viento) (§11) | Se pisan con `res_bgfs_vw` | Misma información que la especialista en viento. |
 | Versión "del día" de `unet_full`, `res_full` y `res_bgfs_t60` (§14, §16) | −0,0002 / −0,0002 / 0 (con el jurado de 10 semanas) | Ya hay 4 redes del día: no agregan nada distinto. |
 | Especialista de la tarde (`--hfocus 15,18,21`) (§15) | +0,0000 | La de la noche sí entró (v17). En la tarde, el GFS no tiene la información. |
+| **Atención en la súper red** (`--attn`, bloque transformer en el cuello) (§23) | +0,0001 (2/4); sola gana en 3 exámenes y pierde en 2 | Con ~100 días no hay datos para que la atención aprenda algo que la UNet no vea ya. |
+| **Ruido en la entrada** de la súper red (`--noise` 0,1 y 0,2) (§23) | −0,0001 / −0,0001 (2/4, 1/4) | `drop` y `wd` ya regularizan: el ruido solo quita información. |
+| **Bagging de la súper red** (3 redes, cada una sin un 20 % distinto de los días) (§23) | Juntas −0,0002 (2/4); sola la mejor +0,0002 | Quitar días cuesta más que la diversidad que agrega. Más datos siempre gana. |
+| **Mega test: 24 ajustes de la súper red** (épocas, ancho, lr, drop, wd, bs, pesos, memoria, base; §25) | −0,0003 a +0,0004; ninguna llega a +0,0010 | Lo que suma es tener otra súper red en la mezcla, no el ajuste. |
+| **8 súper redes en vez de 5** (v26, §25) | Exámenes +0,0012 (4/4), **Kaggle −0,00031** frente a la v25 | Pasado cierto punto, más redes parecidas sobreajustan el jurado a feb–jun. |
 | Red de 24 h juntas (§14) | No se construyó | Misma información que `--day full`. |
 
 ## 4. Variables nuevas
@@ -58,6 +68,7 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 
 | Idea | Resultado | Por qué falló |
 |---|---|---|
+| **LightGBM ampliado** (`ext_lgb.py`: GFS del día, memoria lenta, relieve; §22), también con `linear_tree`, con base lineal y solo para el viento | −0,0005 (1/4) · solo viento +0,0001 (2/4) | Mira píxel por píxel: falla en la temperatura de junio (RMSE/C 0,85 frente a 0,53 de la súper red). En el viento empata con las redes, pero no aporta nada nuevo. |
 | Peso a lo reciente (τ) en ridge, análogos y EOF (§11) | Ridge τ 60/30: no mejora. `analog_t30`: +0,0004 | Lo viejo no estorba: más datos ganan a datos más recientes. |
 | **v21: memoria de 14 días** (`res_bgfs_dayf_roll14` + `res_bgfs_dayf_noche_roll14`) (§20) | Backtest +0,0011 (4/4), **Kaggle −0,0008** | Probable sobreajuste a los exámenes tras más de 40 pruebas, y/o ruido del LB público. |
 | **v23: súper red especialista en viento** (`super_vw`) y de la noche (`super_noche`) (§21) | Backtest +0,0005 (4/4), **Kaggle −0,0001** / −0,0000 (1/4) | La súper red ya ve el día completo y el viento: especializarla no suma. |

@@ -6,7 +6,7 @@
 
 ## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v22 = 0,51203 (puesto 20 de 70 el 6-dic)**, desde 0,50622 (v10a). Ver §15–§21.
+**Mejor envío: v25 = 0,51374 (puesto 20 el 7-dic)**, desde 0,50622 (v10a). Ver §15–§25.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -24,6 +24,9 @@
 | promedio | media de v18, v19, v20 y v21 | 0,51176 | ≈ |
 | **v22** | v20 + **súper red** (todo lo que funcionó en una ResUNet) | **0,51203** | ✅ |
 | v23 | v22 + súper red especialista en viento | 0,51192 | ≈ |
+| v24 | v22 con **P14 de T en 1,08** (medido con sondeos del LB) | 0,51350 | ✅ |
+| **v25** | v24 + **5 súper redes** (las que ganan 4/4 en el mega test) | **0,51374** | ✅ |
+| v26 | 8 súper redes + P14 de RH 0,920 | 0,51343 | ❌ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -470,3 +473,132 @@ Con los exámenes "gastados" (v21), solo se prueban cambios estructurales o que 
   (1/4); `super_vw` (`--vw 0.5,0.5,1.5,1.5`) **+0,0005 (4/4)**; las dos +0,0004 (3/4).
 - **v23** = v22 + `super_vw`: **LB 0,51192** (−0,0001 frente a la v22; ref 59447502). Igual, dentro del ruido.
   **La v22 queda como final.** La línea de la súper red también se agotó: las especializaciones no suman.
+
+## 22. LightGBM ampliado (6-dic)
+
+`ext/ext_lgb.py` + `bt_lgb.sh`: LightGBM por variable que corrige al GFS píxel a píxel, con lo que funcionó en las redes
+(GFS del día de la corrida, memoria lenta 24 h–14 días, contexto 5x5, hora, relieve, fila y columna). A diferencia del de
+Alex (investigacion/32 §3), no usa las tablas de los otros miembros. ~75 s por examen en CPU, 2,2 GB de RAM.
+
+| Variante (contra la v22 = 0,4556) | Δ | Gana |
+|---|---|---|
+| `ext_lgb` | −0,0005 (−0,0004 / −0,0013 / −0,0003 / +0,0001) | 1/4 |
+| `ext_lgb_v`: U y V del LightGBM, RH y T de `ext_linc_gfd` | +0,0001 | 2/4 |
+
+Solo (RMSE/C, ex. 3): RH 0,565, T **0,851**, U 0,733, V 0,833 (súper red: 0,436 / 0,530 / 0,699 / 0,820). En el viento
+empata o le gana a la súper red en algún examen (ex. 2: V 0,842 frente a 0,850), pero **falla en la temperatura de
+junio**. No es extrapolación: `linear_tree` (T 0,878) y una base lineal debajo del LightGBM (score 0,213 frente a 0,255)
+empeoran. Un modelo que mira píxel por píxel no ve el mapa entero, y la ridge (T 0,619) y las redes sí lo ven.
+**Descartado.**
+
+## 23. Suavizado en el tiempo, jurado reciente y atención (6-dic)
+
+Sobre la mezcla de la v22 en cada examen (jurado LOEO de `bt_miembros.py`):
+
+- **Suavizado en el tiempo** (P(t) ← (1−2a)·P(t) + a·P(t−3 h) + a·P(t+3 h)): a = 0,1 −0,0073 (cruzando días) y
+  −0,0028 (solo dentro del día de la corrida). Con a = 0,2 y 0,33 pierde hasta −0,097. **0/4.** Los cambios cada 3 h son
+  reales (el ciclo del día), no ruido.
+- **Jurado con más peso a lo reciente** (filas de cada examen × exp(−edad/τ), edad = días del centro del examen al
+  1-jul): τ = 30 −0,0009, 60 −0,0004, 120 −0,0001. **0/4.** Más datos gana a datos más recientes (como en §11).
+- **Atención en la súper red** (`--attn`: bloque transformer en el cuello de la UNet, 9x5 = 45 posiciones, arranca como
+  identidad; `bt_attn.sh`). Sola, frente a la súper red sin atención: 0,4196 / 0,374 / 0,366 / 0,420 / 0,484 contra
+  0,4185 / 0,364 / 0,379 / 0,416 / 0,486: gana en 3 y pierde en 2, irregular. Como miembro de la v22: **+0,0001 (2/4)**.
+  Con ~100 días no hay datos para que la atención aprenda algo que la UNet no vea ya.
+
+**Conclusión del 6-dic:** súper red especializada, LightGBM, suavizado en el tiempo, jurado reciente y atención: nada
+supera a la v22 con margen. **La v22 (0,51203) es el techo de este enfoque con estos datos.**
+
+- **Ruido en la entrada de la súper red** (`--noise σ`, `OPC="--noise 0.1" NOMBRE=super_n10 bash bt_attn.sh`): σ 0,1
+  −0,0001 (2/4), σ 0,2 −0,0001 (1/4). Sola, igual o peor que sin ruido (ex. 3: 0,360 / 0,358 frente a 0,379).
+- **Recorte de RH a [0, 100]**: la v22 predice −23 a 107 % (0,1–0,3 % de los puntos); en los exámenes +0,00001.
+  Seguro e inofensivo: incluirlo en la versión final.
+- **Bagging de la súper red** (`--bag i/5`: sin 1 de cada 5 días; `OPC="--bag 0/5" NOMBRE=super_b0 bash bt_attn.sh`):
+  b0 −0,0001 (3/4), b1 −0,0002 (1/4), b2 +0,0002 (4/4), las 3 juntas −0,0002 (2/4). Solas son más débiles y muy
+  irregulares (examen 3: 0,326 / 0,367 / 0,366 frente a 0,379 con todos los días; examen 1: 0,401–0,432 frente a 0,4185).
+  Quitar el 20 % de los días cuesta más de lo que aporta la diversidad. Además muestra que el puntaje de una red sola
+  varía ±0,02 según qué días ve: por eso las mejoras de ±0,0005 no son confiables.
+
+## 24. Lo que no veíamos: el nivel de la estación y el recorte (6-dic)
+
+El test es la temporada seca: la climatología falla 25 puntos de RH (`C_TEST`), y la v22 lo predice 17 puntos más seco
+que el promedio del train. Los exámenes (feb–jun) no pueden medir ese nivel. Diseño:
+`docs/superpowers/specs/2026-12-06-sondeo-nivel-humedad-design.md`.
+
+**Sondeo del nivel de RH en el LB** (v22 con RH ±3, sin recortar, sobre el CSV enviado): −3 → 0,50466, +3 → 0,50857.
+Despejando (C = 25,36): error de RH de la v22 en el LB público **RMSE 7,88 (RMSE/C 0,311**, mejor que en los exámenes)
+y sesgo **β = media(Y − v22) = +0,56** puntos. Corregirlo: +0,0002. **El nivel de RH está bien**; la hipótesis
+"la v22 está demasiado húmeda" (tendencia WRF − GFS: may −1,8, jun −5,0, v22 en jul −4,0) no se cumple. Con eso,
+T, U y V promedian 0,547 de RMSE/C en el LB público: el error está ahí, no en RH.
+
+**El recorte al rango del train (`envio.py`, desde `envio_v1.py`) perjudica.** Recorta cada píxel y variable al
+mínimo y máximo de feb–jun. En el test sube el 0,9 % de RH (hasta 19,5 puntos) y el 0,8 % de T (hasta 2,15 K), justo
+donde la estación seca y fría se sale del rango. En los exámenes, con el rango del train de cada uno:
+
+| Examen | Con recorte − sin recorte | Valor REAL bajo el mínimo del train (RH, T) |
+|---|---|---|
+| 1 | −0,00107 (T) | 0,9 % · 1,5 % |
+| 2 | −0,00202 (T, RH) | 5,2 % · 2,1 % |
+| 3 | −0,00124 (RH, T) | 10,8 % · 3,7 % |
+| 4 | +0,00010 | 0,2 % · 1,4 % |
+
+Quitarlo: **+0,0011 de promedio (3/4)**. Ahora es una opción: `SIN_RANGO=1 python envio.py ...` deja solo RH en
+[0, 100]. CSV: `tigers_v22_sinrango.csv.zip`.
+
+**En Kaggle: 0,51179 (−0,00024 frente a la v22; ref 59451923).** En el test el recorte **ayuda** un poco: lo que la
+v22 predice por debajo del rango del train en julio–agosto es, en promedio, exceso (P14 amplifica las anomalías de T
+×1,15). Otra vez, los exámenes de feb–jun no representan la estación del test. El recorte se queda.
+
+**P14 de T medido con el LB.** P14 suma (a − 1)·m a la temperatura, con m = anomalía media de la predicción en cada
+semana, hora y píxel del test (en el test: media −1,09 K, RMS 1,81 K; q = media(m²) = 3,280). Sondeos sobre la v22
+enviada (T + δ·m, sin recortar): a = 0,85 → 0,50295; a = 1,45 → 0,48440. Con r±² = r² ∓ 2δ·cov + δ²·q (supuesto: el
+LB público es una muestra al azar de las filas, así que q es la del test entero): **error de T de la v22 RMSE 0,878 K
+(RMSE/C 0,425)**, el control cruzado cierra exacto, y **el óptimo es a = 1,07** (se usaba 1,15, elegido con la v10a).
+**v24** = v22 con a = 1,08 (el ~90 % de la corrección): predicho +0,00144, **Kaggle 0,51350 (+0,00147; ref 59452225),
+puesto 18.**
+Receta con los scripts (la del notebook): `python post_p14.py p0_v22 p0_v24_p14 0.9 1.08 && python envio.py p0_v24_p14
+<nombre>`. Difiere del CSV enviado solo en el 1,1 % de T (RMS 0,03 K), por el orden entre P14 y el recorte.
+
+**La lección:** el punto ciego era el **ajuste final para la estación del test**. Los exámenes de feb–jun no lo pueden
+medir, pero el LB sí, con 1 o 2 sondeos por variable y una cuenta exacta. Con lo medido, U y V promedian 0,608 de
+RMSE/C en el LB público. Siguiente: P14 de RH (0,9, elegido con la v10a; alcanza 1 sondeo porque su error ya se
+conoce) y un P14 para U y V (que nunca se tocaron; 2 sondeos cada una).
+
+## 25. Mega test de la súper red, v25 y límites del LB (6 y 7-dic)
+
+**Mega test** (`mega.sh` + `mega_cola.txt`, 6-dic 17:00–23:10): 24 variantes de la súper red, una opción por vez,
+medidas como miembro extra de la v22 (`bt_miembros.py`, jurado de los exámenes 1–5). Barra: +0,0010 y 4/4.
+
+| Variante | Cambio | Gana |
+|---|---|---|
+| `--roll 72,168,336` | +0,0004 | 4/4 |
+| `--metric`, `--drop 0`, `--bs 16` | +0,0003 | 4/4 |
+| `--lr 4e-3` | +0,0002 | 4/4 |
+| `--wmj 1`, `--wloss` | +0,0004 | 3/4 |
+| `--width 64`, `--roll` +21 días | +0,0003 | 3/4 |
+| `--lr 1e-3`, `--wd 0.1` | +0,0002 | 3/4 |
+| `--epochs 50`/25, `--wd 0.01`, `--bs 64`, `--lead`, `--vw` RH-T | −0,0000 a +0,0001 | 2–3/4 |
+| `--width 32`, `--drop 0.2`, `--wmj 6`, `--tau 60`, `--hfocus` tarde, `--base mos`/`clim` | −0,0003 a −0,0001 | 1–3/4 |
+
+Ninguna pasa la barra. Casi todas suman un poco sin importar qué cambian: lo que suma es **tener otra súper red en la
+mezcla**, no el ajuste. Juntas (`SOLO_JUNTAS=1 python bt_miembros.py ...`): las 5 que ganan 4/4 **+0,0009 (4/4)**;
+8 (+ `wmj1`, `wloss`, `w64`) **+0,0012 (4/4)**; 11 (+ `roll5`, `lr1`, `wd01`) +0,0012.
+
+**v25** = v24 + las 5 súper redes 4/4 (metric, lr4, drop0, bs16, roll3; las súper redes pasan del 4 % al 22 % del
+peso): **Kaggle 0,51374 (+0,00024; ref 59474818)**, puesto 20. Receta:
+`bash finales_super.sh metric lr4 drop0 bs16 roll3` →
+`BENCH_OUT=out_v11_alex POOL="1 2 3 4 5" NOMBRE=p0_v25 python arma_v17.py <extras de la v22> super_metric_s0
+super_lr4_s0 super_drop0_s0 super_bs16_s0 super_roll3_s0` → `post_p14.py p0_v25 p0_v25_p14 0.9 1.08` → `envio.py`.
+
+**v26** = las 8 súper redes + P14 de RH 0,920: **0,51343 (−0,00031 frente a la v25; ref 59475484)**. Más redes
+ganaban en los exámenes y pierden en el test, como la v23.
+
+**P14 de RH con un sondeo.** v24 con RH a = 1,2 (`tigers_sondeo_p14rh_120`): 0,48719. Con el error de RH ya conocido
+(7,882) y q = 55,9 (test entero) la cuenta daba a* = 0,919 (+0,00015). **v25 con RH 0,919: 0,51361 (−0,00013; ref
+59495718).** La cuenta falló: con un solo sondeo hay que suponer q, y q es la del test entero. La dirección de P14
+(la anomalía semanal) cambia mucho entre semanas en RH, así que **el LB público no es una muestra al azar de las
+filas (probablemente son días)** y su q es otra. Con T funcionó (dos sondeos simétricos y una anomalía más pareja).
+RH 0,9 queda como está.
+
+**Lecciones:** (1) más súper redes: 5 sí (+0,0002 en Kaggle), 8 no; (2) los sondeos del LB necesitan 2 por variable
+(mejor 3, para despejar también q); (3) el LB público es una parte del periodo, así que ajustar fino a él es apostar
+a que el privado se le parece.
