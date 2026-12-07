@@ -17,7 +17,8 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | Idea | Resultado | Por qué falló |
 |---|---|---|
 | **P15**: restar el sesgo medio del mapa por hora y variable (§9) | En val +0,0047; **en Kaggle v13 = 0,50596 (−0,0019)** | El sesgo de 16–30 jun no es el de julio–agosto. Las correcciones de nivel no viajan al test. |
-| **Corregir el nivel de RH del test** (sondeo en el LB con ±3, §24) | Sesgo +0,56 puntos → +0,0002 | El nivel de RH de la v22 ya está bien (RMSE/C 0,311 en el LB). |
+| **Corregir el nivel de RH del test** (sondeo en el LB con ±3, §24) | Sesgo +0,56 puntos → +0,0002 | No falló: no se envió por chico. **Entró en la v31 (§26).** |
+| **P14 de U más débil** (0,85, v27, §26) | **Kaggle −0,00264** | La anomalía semanal de U es real: achicarla pierde. El óptimo es ~1,035 (v31). |
 | **Quitar el recorte al rango del train** en `envio.py` (§24) | Exámenes +0,0011 (3/4), **Kaggle −0,00024** | En el test, lo que cae fuera del rango es exceso de la predicción, no estación real. |
 | Restar el sesgo por píxel (§9) | −0,019 | Es el clima de esos días, no un error fijo del modelo. |
 | P14 más fuerte: RH 0,8 / T 1,1 (§14) | −0,0038 | Ganaba solo en el examen 4, el único que se usaba antes. |
@@ -37,6 +38,7 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | **Un juego de pesos por franja de altura** (2, 3 o 4 zonas) (§16) | −0,0004 / −0,0006 / −0,0007 | Partir el mapa le quita datos a cada juego de pesos, y el jurado aprende ruido. |
 | Jurado por **tipo de día** (2 o 3 tipos según el viento medio del GFS) y horas vecinas que comparten pesos (4 o 5 grupos) (§20) | −0,0011 / −0,0010 · −0,0003 / −0,0002 | Partir los datos le quita información a cada juego de pesos; juntar horas mezcla comportamientos distintos. |
 | Jurado con **más peso a las semanas recientes** (τ 30, 60, 120 días) (§23) | −0,0009 / −0,0004 / −0,0001, 0/4 | Más datos gana a datos más recientes. |
+| **Miembros viejos con el jurado de la v25** (lección 5; 12 candidatos con exámenes hechos, §26) | Ninguno pasa +0,0010. Los mejores, `res_bgfs_dayf_roll14` +0,0004 (3/4) y `res_bgfs_dayf_noche_roll14` +0,0003 (4/4), son los de la v21 | Ya bajaron en Kaggle (v21). Esta vez la lección 5 no se cumplió. |
 | Jurado que aprende también de **1–15 abr** (examen 6) (§16) | −0,0007 (todo abril: −0,0001) | Las redes de ese examen tienen solo 27 días de train: le enseñan mal al jurado. El óptimo es exámenes 1–5 (~10 semanas). |
 
 ## 3. Cómo se entrenan las redes
@@ -121,7 +123,10 @@ subió apenas +0,0001 en Kaggle y lo confirma.
 1. **Medir con 2 semanas engaña.** Así se eligieron la v13 y la v14, y las dos bajaron en Kaggle. Con 4 exámenes, todo
    lo que se eligió subió.
 2. **Las correcciones de "nivel" no viajan.** El sesgo de junio no es el de julio–agosto (P15, P14 más fuerte, sesgo
-   por píxel).
+   por píxel). Vale para niveles **estimados en feb–jun**: los medidos en el propio test con el LB (v24, v28, v29, v31)
+   sí funcionaron en el LB público.
+6. **Los sondeos con constantes son exactos; los de P14 no.** Una constante cambia el error igual en cualquier grupo de
+   filas. P14 cambia distinto cada semana, y el LB público tiene ~10 % menos anomalía semanal que el test entero (§26).
 3. **Lo que no gana en 3–4 de 4 exámenes es ruido**, aunque el promedio sea positivo (10 épocas, P14 0,8/1,1).
 4. **Más capacidad o más semillas no ayudan.** El límite es la información que trae el GFS, no el tamaño de la red.
 5. **Una idea descartada puede volver si cambia el jurado.** `fu_dil_dayf` y `st_full_valle` no entraban con el jurado

@@ -6,7 +6,7 @@
 
 ## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v25 = 0,51374 (puesto 20 el 7-dic)**, desde 0,50622 (v10a). Ver §15–§25.
+**Mejor envío: v31 = 0,51441 (puesto 18 el 7-dic)**, desde 0,50622 (v10a). Ver §15–§26.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -26,7 +26,12 @@
 | v23 | v22 + súper red especialista en viento | 0,51192 | ≈ |
 | v24 | v22 con **P14 de T en 1,08** (medido con sondeos del LB) | 0,51350 | ✅ |
 | **v25** | v24 + **5 súper redes** (las que ganan 4/4 en el mega test) | **0,51374** | ✅ |
+| v25 rh | v25 + P14 de RH 0,919 (1 sondeo) | 0,51361 | ❌ |
 | v26 | 8 súper redes + P14 de RH 0,920 | 0,51343 | ❌ |
+| v27 | v25 + P14 de U 0,85 | 0,51110 | ❌ |
+| v28 | v25 con T −0,055 K | 0,51388 | ✅ |
+| v29 | v25 con T −0,044 K, U y V −0,04 m/s | 0,51404 | ✅ |
+| **v31** | v29 + **P14 de U 1,03** + **RH +0,5** | **0,51441** | ✅ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -551,8 +556,9 @@ v22 predice por debajo del rango del train en julio–agosto es, en promedio, ex
 **P14 de T medido con el LB.** P14 suma (a − 1)·m a la temperatura, con m = anomalía media de la predicción en cada
 semana, hora y píxel del test (en el test: media −1,09 K, RMS 1,81 K; q = media(m²) = 3,280). Sondeos sobre la v22
 enviada (T + δ·m, sin recortar): a = 0,85 → 0,50295; a = 1,45 → 0,48440. Con r±² = r² ∓ 2δ·cov + δ²·q (supuesto: el
-LB público es una muestra al azar de las filas, así que q es la del test entero): **error de T de la v22 RMSE 0,878 K
-(RMSE/C 0,425)**, el control cruzado cierra exacto, y **el óptimo es a = 1,07** (se usaba 1,15, elegido con la v10a).
+LB público es una muestra al azar de las filas, así que q es la del test entero): **error de T de la v22 RMSE 0,878 K** *(corregido en §26: con los 3 envíos de P14 de T se despeja también q; el q del
+público es 0,91 del test entero, el error real es ~0,78 K y el óptimo a = 1,069: el 1,08 se queda)*
+(RMSE/C 0,425), el control cruzado cierra exacto, y **el óptimo es a = 1,07** (se usaba 1,15, elegido con la v10a).
 **v24** = v22 con a = 1,08 (el ~90 % de la corrección): predicho +0,00144, **Kaggle 0,51350 (+0,00147; ref 59452225),
 puesto 18.**
 Receta con los scripts (la del notebook): `python post_p14.py p0_v22 p0_v24_p14 0.9 1.08 && python envio.py p0_v24_p14
@@ -602,3 +608,34 @@ RH 0,9 queda como está.
 **Lecciones:** (1) más súper redes: 5 sí (+0,0002 en Kaggle), 8 no; (2) los sondeos del LB necesitan 2 por variable
 (mejor 3, para despejar también q); (3) el LB público es una parte del periodo, así que ajustar fino a él es apostar
 a que el privado se le parece.
+
+## 26. Ajuste fino con el LB: constantes y P14 de U (7-dic)
+
+Un desplazamiento constante d cambia el error de una variable así: r'² = r² − 2d·sesgo + d². Es **exacto sobre las
+filas públicas**, sean cuales sean; con 2 medidas se despejan el error y el sesgo sin suponer nada. P14, en cambio, mueve
+distinto cada semana y necesita q = media(d²) en el público, que no es la del test entero.
+
+- **T:** sondeo +0,3 K → 0,50524; v28 (−0,055 K) → **0,51388**. Con las dos: error de T de la v25 **0,795 K** (no 0,866),
+  sesgo **−0,044 K** (la v28 se pasó un poco).
+- **Viento:** un solo sondeo con +0,5 m/s en U y V a la vez → 0,49299. Mide solo el movimiento conjunto: el óptimo común
+  es −0,035 a −0,047 m/s, sea cual sea el reparto entre U y V.
+- **v29** = v25 con T −0,044, U y V −0,04: **0,51404** (+0,00016, lo predicho).
+- **v27** (P14 de U 0,85): **0,51110 (−0,00264)**. La anomalía semanal de U es real: achicarla pierde; el óptimo va
+  para el otro lado.
+- **Miembros viejos con el jurado de la v25** (lección 5 de `descartes.md`, `bt_miembros.py`, 12 candidatos): ninguno
+  entra. Los mejores, `res_bgfs_dayf_roll14` +0,0004 (3/4) y `res_bgfs_dayf_noche_roll14` +0,0003 (4/4), son los de la
+  v21, que ya bajó en Kaggle.
+- **El LB público tiene ~10 % menos anomalía semanal que el test entero** (q público / q test: RH 0,875, T 0,91, U
+  ~0,85). Probablemente tiene menos días de la semana más anómala (16–22 jul). Eso explica el fallo de RH 0,919 (§25).
+- **v31** = v29 + P14 de U 1,03 (óptimo ≈ 1,035 con la v27, corregido por la constante de la v29) + **RH +0,5** (sesgo
+  +0,557 medido el 6-dic con sondeos constantes ±3, §24; se había dejado por chico): esperado +0,00027, **Kaggle
+  0,51441 (+0,00037), puesto 18.**
+
+Receta (la del notebook), desde `train/bench` con `BENCH_OUT=out_v11_alex`:
+`python post_p14.py p0_v25 p0_v30_p14 0.9 1.08 1.03 && SESGO="0.5,-0.044,-0.04,-0.04" python envio.py p0_v30_p14
+<nombre>`. `SESGO` suma las constantes después de los recortes (RH vuelve a [0, 100]). Con `post_p14 0.9 1.08` y
+`SESGO="0,-0.044,-0.04,-0.04"` da la v29 idéntica a la enviada.
+
+**Lecciones:** (1) los sondeos con constantes son exactos y conviene hacer 2 por variable para no suponer su error;
+(2) los de P14 necesitan el q del público (~0,9 del test entero); (3) todo esto se ajustó al LB público: en el privado
+su efecto esperado es de unos ±0,0002.
