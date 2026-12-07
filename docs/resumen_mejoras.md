@@ -1,6 +1,6 @@
 # Cómo subimos del puesto ~31 al 17 (3 y 4 de diciembre)
 
-**De 0,50622 a 0,51350 en el LB público** (+0,0073). El detalle de cada prueba está en `plan_mejora_gpu.md`.
+**De 0,50622 a 0,51374 en el LB público** (+0,0075). El detalle de cada prueba está en `plan_mejora_gpu.md`.
 
 | Envío | Qué cambió | LB | Puesto |
 |---|---|---|---|
@@ -13,7 +13,8 @@
 | v19 | + red de viento y ridge del día (el viento norte-sur llegó a su límite) | 0,51158 | 17 |
 | v20 | + 2 redes con memoria lenta (promedios del GFS de 24 h, 3 y 7 días) | 0,51170 | 17 |
 | v22 | + súper red (todo lo que funcionó junto en una sola red) | 0,51203 | 20¹ |
-| **v24** | **Ajuste final de T para la estación del test, medido con el LB** (P14 de T 1,15 → 1,08) | **0,51350** | **18** |
+| v24 | Ajuste final de T para la estación del test, medido con el LB (P14 de T 1,15 → 1,08) | 0,51350 | 18 |
+| **v25** | **+ 5 súper redes con distintos ajustes (más peso a la red más fuerte)** | **0,51374** | **20¹** |
 
 ¹ El puesto bajó porque otros equipos subieron durante la noche del 5 al 6-dic; nuestro puntaje subió.
 

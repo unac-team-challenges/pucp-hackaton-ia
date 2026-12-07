@@ -1,0 +1,28 @@
+# nombre  semilla  opciones extra sobre la súper red (bt_attn.sh; la última aparición de una opción manda)
+super_metric   0 --metric
+super_lr1      0 --lr 1e-3
+super_lr4      0 --lr 4e-3
+super_ep50     0 --epochs 50
+super_ep25     0 --epochs 25
+super_w64      0 --width 64
+super_w32      0 --width 32
+super_drop2    0 --drop 0.2
+super_drop0    0 --drop 0
+super_wd01     0 --wd 0.1
+super_wd001    0 --wd 0.01
+super_wmj1     0 --wmj 1
+super_wmj6     0 --wmj 6
+super_bs16     0 --bs 16
+super_bs64     0 --bs 64
+super_wloss    0 --wloss
+super_lead     0 --lead
+super_tau60    0 --tau 60
+super_rht      0 --vw 1.5,1.5,0.5,0.5
+super_tarde    0 --hfocus 15,18,21
+super_roll5    0 --roll 24,72,168,336,504
+super_roll3    0 --roll 72,168,336
+super_basemos  0 --base mos
+super_basecl   0 --base clim
+super_unet     0 --arch unet
+super_noise05  0 --noise 0.05
+super_attnvw   0 --attn --vw 0.5,0.5,1.5,1.5

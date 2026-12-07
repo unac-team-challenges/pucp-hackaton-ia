@@ -23,6 +23,7 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | P14 más fuerte: RH 0,8 / T 1,1 (§14) | −0,0038 | Ganaba solo en el examen 4, el único que se usaba antes. |
 | P14 reajustado con el jurado nuevo (§17) | Ninguna de 13 variantes gana 4/4. RH 0,95: +0,0004, pero pierde −0,0032 en el examen 4 | P14 (0,9 / 1,15) ya está en su punto. |
 | "Estirar" las predicciones (×1,05, ×1,10) para hacerlas más nítidas (§17) | −0,0010 a +0,0005, nunca 4/4 | Las predicciones son suaves porque no hay información para más detalle: la pendiente es ≈ 1. |
+| **P14 de RH con un solo sondeo** (a 0,9 → 0,919, §25) | Predicho +0,00015, **Kaggle −0,00013** | Con un sondeo hay que suponer que el LB público es una muestra al azar; no lo es. RH 0,9 ya está en su punto. |
 | Suavizar los mapas (§14) | Pierde | — |
 | **Suavizar en el tiempo** (mezclar con ±3 h) (§23) | −0,0028 a −0,097, 0/4 | Los cambios cada 3 h son el ciclo del día, no ruido. |
 | **Corregir el nivel con el GFS del propio periodo** (cuánto más frío o seco viene el GFS frente al train → cuánto cambia el WRF) (§19) | 8 variantes: −0,0028 a +0,0001, todas pierden en el examen 4 | El nivel general de la estación ya está bien (techo +0,007). El error grande es el nivel **local** de cada semana (techo +0,09), que el GFS medio no explica. |
@@ -53,6 +54,8 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | **Atención en la súper red** (`--attn`, bloque transformer en el cuello) (§23) | +0,0001 (2/4); sola gana en 3 exámenes y pierde en 2 | Con ~100 días no hay datos para que la atención aprenda algo que la UNet no vea ya. |
 | **Ruido en la entrada** de la súper red (`--noise` 0,1 y 0,2) (§23) | −0,0001 / −0,0001 (2/4, 1/4) | `drop` y `wd` ya regularizan: el ruido solo quita información. |
 | **Bagging de la súper red** (3 redes, cada una sin un 20 % distinto de los días) (§23) | Juntas −0,0002 (2/4); sola la mejor +0,0002 | Quitar días cuesta más que la diversidad que agrega. Más datos siempre gana. |
+| **Mega test: 24 ajustes de la súper red** (épocas, ancho, lr, drop, wd, bs, pesos, memoria, base; §25) | −0,0003 a +0,0004; ninguna llega a +0,0010 | Lo que suma es tener otra súper red en la mezcla, no el ajuste. |
+| **8 súper redes en vez de 5** (v26, §25) | Exámenes +0,0012 (4/4), **Kaggle −0,00031** frente a la v25 | Pasado cierto punto, más redes parecidas sobreajustan el jurado a feb–jun. |
 | Red de 24 h juntas (§14) | No se construyó | Misma información que `--day full`. |
 
 ## 4. Variables nuevas

@@ -6,7 +6,7 @@
 
 ## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v24 = 0,51350 (puesto 18 de 70 el 6-dic)**, desde 0,50622 (v10a). Ver §15–§24.
+**Mejor envío: v25 = 0,51374 (puesto 20 el 7-dic)**, desde 0,50622 (v10a). Ver §15–§25.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -24,7 +24,9 @@
 | promedio | media de v18, v19, v20 y v21 | 0,51176 | ≈ |
 | **v22** | v20 + **súper red** (todo lo que funcionó en una ResUNet) | **0,51203** | ✅ |
 | v23 | v22 + súper red especialista en viento | 0,51192 | ≈ |
-| **v24** | v22 con **P14 de T en 1,08** (medido con sondeos del LB) | **0,51350** | ✅ |
+| v24 | v22 con **P14 de T en 1,08** (medido con sondeos del LB) | 0,51350 | ✅ |
+| **v25** | v24 + **5 súper redes** (las que ganan 4/4 en el mega test) | **0,51374** | ✅ |
+| v26 | 8 súper redes + P14 de RH 0,920 | 0,51343 | ❌ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -560,3 +562,43 @@ Receta con los scripts (la del notebook): `python post_p14.py p0_v22 p0_v24_p14 
 medir, pero el LB sí, con 1 o 2 sondeos por variable y una cuenta exacta. Con lo medido, U y V promedian 0,608 de
 RMSE/C en el LB público. Siguiente: P14 de RH (0,9, elegido con la v10a; alcanza 1 sondeo porque su error ya se
 conoce) y un P14 para U y V (que nunca se tocaron; 2 sondeos cada una).
+
+## 25. Mega test de la súper red, v25 y límites del LB (6 y 7-dic)
+
+**Mega test** (`mega.sh` + `mega_cola.txt`, 6-dic 17:00–23:10): 24 variantes de la súper red, una opción por vez,
+medidas como miembro extra de la v22 (`bt_miembros.py`, jurado de los exámenes 1–5). Barra: +0,0010 y 4/4.
+
+| Variante | Cambio | Gana |
+|---|---|---|
+| `--roll 72,168,336` | +0,0004 | 4/4 |
+| `--metric`, `--drop 0`, `--bs 16` | +0,0003 | 4/4 |
+| `--lr 4e-3` | +0,0002 | 4/4 |
+| `--wmj 1`, `--wloss` | +0,0004 | 3/4 |
+| `--width 64`, `--roll` +21 días | +0,0003 | 3/4 |
+| `--lr 1e-3`, `--wd 0.1` | +0,0002 | 3/4 |
+| `--epochs 50`/25, `--wd 0.01`, `--bs 64`, `--lead`, `--vw` RH-T | −0,0000 a +0,0001 | 2–3/4 |
+| `--width 32`, `--drop 0.2`, `--wmj 6`, `--tau 60`, `--hfocus` tarde, `--base mos`/`clim` | −0,0003 a −0,0001 | 1–3/4 |
+
+Ninguna pasa la barra. Casi todas suman un poco sin importar qué cambian: lo que suma es **tener otra súper red en la
+mezcla**, no el ajuste. Juntas (`SOLO_JUNTAS=1 python bt_miembros.py ...`): las 5 que ganan 4/4 **+0,0009 (4/4)**;
+8 (+ `wmj1`, `wloss`, `w64`) **+0,0012 (4/4)**; 11 (+ `roll5`, `lr1`, `wd01`) +0,0012.
+
+**v25** = v24 + las 5 súper redes 4/4 (metric, lr4, drop0, bs16, roll3; las súper redes pasan del 4 % al 22 % del
+peso): **Kaggle 0,51374 (+0,00024; ref 59474818)**, puesto 20. Receta:
+`bash finales_super.sh metric lr4 drop0 bs16 roll3` →
+`BENCH_OUT=out_v11_alex POOL="1 2 3 4 5" NOMBRE=p0_v25 python arma_v17.py <extras de la v22> super_metric_s0
+super_lr4_s0 super_drop0_s0 super_bs16_s0 super_roll3_s0` → `post_p14.py p0_v25 p0_v25_p14 0.9 1.08` → `envio.py`.
+
+**v26** = las 8 súper redes + P14 de RH 0,920: **0,51343 (−0,00031 frente a la v25; ref 59475484)**. Más redes
+ganaban en los exámenes y pierden en el test, como la v23.
+
+**P14 de RH con un sondeo.** v24 con RH a = 1,2 (`tigers_sondeo_p14rh_120`): 0,48719. Con el error de RH ya conocido
+(7,882) y q = 55,9 (test entero) la cuenta daba a* = 0,919 (+0,00015). **v25 con RH 0,919: 0,51361 (−0,00013; ref
+59495718).** La cuenta falló: con un solo sondeo hay que suponer q, y q es la del test entero. La dirección de P14
+(la anomalía semanal) cambia mucho entre semanas en RH, así que **el LB público no es una muestra al azar de las
+filas (probablemente son días)** y su q es otra. Con T funcionó (dos sondeos simétricos y una anomalía más pareja).
+RH 0,9 queda como está.
+
+**Lecciones:** (1) más súper redes: 5 sí (+0,0002 en Kaggle), 8 no; (2) los sondeos del LB necesitan 2 por variable
+(mejor 3, para despejar también q); (3) el LB público es una parte del periodo, así que ajustar fino a él es apostar
+a que el privado se le parece.

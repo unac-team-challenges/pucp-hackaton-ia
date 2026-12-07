@@ -1,5 +1,6 @@
 """¿Qué miembros entran con el jurado de varias semanas? Para cada variante: pesos de los otros exámenes -> examen k
 (como la v17 en el test), en los 4 exámenes. Diferencia contra la v22. Uso: python bt_miembros.py extra1 [extra2 ...]
+SOLO_JUNTAS=1: solo la mezcla con todos los extras juntos (sin medirlos de a uno).
 POOL="1 2 3 4 5 6": exámenes de donde aprende el jurado (se califica siempre en 1-4).
 REGIMEN=n: un juego de pesos por tipo de día (n cuantiles del viento medio diario del GFS).
 HORAS="0;3,6;9,12;15,18;21": horas que comparten pesos (por defecto cada hora 3-horaria sola).
@@ -53,6 +54,6 @@ def loeo(mem):
 
 
 ref = loeo(V16); print(f"{f'v22 (jurado {"".join(map(str, POOL))}, {NZ} zona/s, {NG} tipo/s de día, {len(HG)} grupos de horas)':34s}" + ' '.join(f'{x:.4f}' for x in ref) + f'  prom {ref.mean():.4f}')
-for var in [[x] for x in EXTRAS] + ([EXTRAS] if len(EXTRAS) > 1 else []):
+for var in ([] if os.environ.get("SOLO_JUNTAS") else [[x] for x in EXTRAS]) + ([EXTRAS] if len(EXTRAS) > 1 else []):
     r = loeo(V16 + var) - ref
     print(f"{'+ ' + ' + '.join(var):34s}" + ' '.join(f'{x:+.4f}' for x in r) + f'  prom {r.mean():+.4f}  gana {(r > 0).sum()}/4')
