@@ -142,8 +142,8 @@ importancia a mayo y junio.
 | `train/bench/train_nn_k.py` | Lo mismo pero en **GPU**, y varias semillas a la vez |
 | `analogos.py`, `micro_estad.py`, `mos_hora.py`, `ext/ext_f_*.py` | Los miembros estadísticos |
 | `train/bench/ext/ext_arma.py` | El jurado: calcula los pesos y arma la mezcla → `out/p0_v10a.npz` |
-| `train/bench/post_p14.py` | Corrección de humedad (×0,9) y temperatura (×1,15) |
-| `train/bench/envio.py` | Escribe el CSV/zip para Kaggle y revisa el formato |
+| `train/bench/post_p14.py` | Corrección de la anomalía semanal: RH 0,9, T 1,08 y U 1,03 (V opcional) |
+| `train/bench/envio.py` | Escribe el CSV/zip para Kaggle y revisa el formato (`SESGO`: constantes finales por variable) |
 
 ---
 
@@ -241,7 +241,6 @@ Hoy no puede, por 3 motivos:
 Con eso, `predecir()` de `app/ejemplo_producto.py` se reemplaza por la mezcla real: 7 redes + 4 estadísticos + pesos del
 jurado (`models/mezcla_v10a.npz`) + corrección P14.
 
-**Además:** `train/bench/envio.py` tiene un error: usa `os.makedirs` sin `import os`, y va a fallar al escribir el CSV.
 Es un arreglo de una línea.
 
 ---
