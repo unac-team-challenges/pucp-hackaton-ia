@@ -41,3 +41,12 @@ test('desde la página principal se llega a «Cómo funciona»', async ({ page }
   await abrirInicio(page)
   await expect(page.getByRole('link', { name: 'Cómo funciona' })).toHaveAttribute('href', '/como-funciona.html')
 })
+
+test('términos de uso: accesibles y enlazados desde la página', async ({ page }) => {
+  await abrirInicio(page)
+  await page.getByRole('link', { name: 'Términos de uso' }).click()
+  await expect(page.getByRole('heading', { name: 'Términos de uso' })).toBeVisible()
+  await expect(page.getByText('No es un aviso oficial')).toBeVisible()
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
+})

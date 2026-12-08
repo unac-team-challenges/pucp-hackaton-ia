@@ -139,6 +139,10 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
           <a class="underline" href="/como-funciona.html">
             Cómo funciona
           </a>
+          {' · '}
+          <a class="underline" href="/terminos.html">
+            Términos de uso
+          </a>
         </p>
       </footer>
     </main>

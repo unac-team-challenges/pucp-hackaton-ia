@@ -9,7 +9,9 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
-    rollupOptions: { input: { inicio: 'index.html', manual: 'manual.html', como: 'como-funciona.html' } },
+    rollupOptions: {
+      input: { inicio: 'index.html', manual: 'manual.html', como: 'como-funciona.html', terminos: 'terminos.html' },
+    },
   },
   test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
 })
