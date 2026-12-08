@@ -76,6 +76,7 @@ test('con «reducir movimiento»: sin animaciones ni transiciones de vista, y to
     .first()
     .evaluate((e) => getComputedStyle(e).animationDuration)
   expect(dur).toBe('0s')
+  await expect(p.locator('fieldset button').first()).toBeVisible()
   const usadas = await p.evaluate(() => {
     let n = 0
     const original = document.startViewTransition.bind(document)
@@ -95,6 +96,7 @@ test('con «reducir movimiento»: sin animaciones ni transiciones de vista, y to
 
 test('al cambiar de día se usa una transición de vista (si el navegador la tiene)', async ({ page: p }) => {
   await abrir(p)
+  await expect(p.locator('fieldset button').first()).toBeVisible()
   const usadas = await p.evaluate(() => {
     let n = 0
     const original = document.startViewTransition.bind(document)
