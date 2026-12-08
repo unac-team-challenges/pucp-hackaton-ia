@@ -1,0 +1,23 @@
+meta {
+  name: pronostico
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base}}/pronostico.json
+}
+
+tests {
+  test("200 y versión 1", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.version).to.equal("1");
+  });
+  test("10 pueblos con días", function () {
+    expect(Object.keys(res.body.pueblos)).to.have.lengthOf(10);
+    expect(res.body.pueblos.Carhuaz.dias.length).to.be.above(0);
+  });
+  test("atribución presente", function () {
+    expect(res.body.atribucion).to.contain("SENAMHI");
+  });
+}

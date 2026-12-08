@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "fumigo-api-v1",
+  "type": "collection",
+  "defaultEnvironment": "local"
+}
