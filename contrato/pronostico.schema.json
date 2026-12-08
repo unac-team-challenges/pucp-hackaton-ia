@@ -150,6 +150,70 @@
         },
         "total": { "type": "object", "required": ["horas", "acierto_modelo", "acierto_gfs"] }
       }
+    },
+    "ayer": {
+      "description": "«¿Cómo le fue ayer?» (app/ayer.py): en el aeropuerto de Anta, clase observada (METAR) frente a la del modelo y la del GFS crudo, de 6 a 17 h de Lima. Repaso con el GFS de esta corrida, no el pronóstico del día anterior.",
+      "type": "object",
+      "required": ["version", "fecha", "estacion", "horas", "resumen", "fuente", "nota", "generado_utc"],
+      "properties": {
+        "version": { "const": "1" },
+        "fecha": { "type": "string", "format": "date", "description": "Ayer, en hora de Lima" },
+        "estacion": {
+          "type": "object",
+          "required": ["id", "nombre", "alt"],
+          "properties": {
+            "id": { "type": "string" },
+            "nombre": { "type": "string" },
+            "alt": { "type": "number", "description": "m; la regla de la observación usa esta cota, la del modelo y el GFS la de la celda" },
+            "lat": { "type": "number" },
+            "lon": { "type": "number" }
+          }
+        },
+        "horas": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["h", "obs", "modelo", "gfs"],
+            "properties": {
+              "h": { "type": "integer", "minimum": 6, "maximum": 17 },
+              "obs": {
+                "description": "null si no hubo METAR a ±30 min de esa hora",
+                "oneOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "required": ["T", "HR", "v", "d", "clase"],
+                    "properties": {
+                      "T": { "type": "number", "description": "°C" },
+                      "HR": { "type": "number", "minimum": 0, "maximum": 100 },
+                      "v": { "type": "number", "minimum": 0, "description": "km/h" },
+                      "d": { "type": ["integer", "null"], "minimum": 0, "maximum": 359, "description": "de donde viene; null = variable" },
+                      "clase": { "$ref": "#/$defs/clase" }
+                    }
+                  }
+                ]
+              },
+              "modelo": { "$ref": "#/$defs/clase" },
+              "gfs": { "$ref": "#/$defs/clase" }
+            }
+          }
+        },
+        "resumen": {
+          "type": "object",
+          "required": ["n", "acierto_modelo", "acierto_gfs"],
+          "properties": {
+            "n": { "type": "integer", "minimum": 0, "maximum": 12, "description": "horas con METAR" },
+            "acierto_modelo": { "type": "integer", "minimum": 0, "maximum": 12, "description": "de esas n horas, cuántas el modelo dio la misma decisión (verde o no verde)" },
+            "acierto_gfs": { "type": "integer", "minimum": 0, "maximum": 12 },
+            "criterio": { "type": "string" }
+          }
+        },
+        "fuente": { "type": "string" },
+        "nota": { "type": "string" },
+        "generado_utc": { "type": "string", "format": "date-time" }
+      }
     }
   }
 }

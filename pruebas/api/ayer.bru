@@ -1,0 +1,26 @@
+meta {
+  name: ayer
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base}}/ayer.json
+}
+
+tests {
+  // make demo no lo genera (necesita red): ahí vale el 404 del contrato. Con make live, 200 y la forma.
+  test("200 con 12 horas, o 404", function () {
+    expect([200, 404]).to.include(res.getStatus());
+  });
+  test("aciertos dentro de n horas con METAR", function () {
+    if (res.getStatus() !== 200) return;
+    const b = res.body;
+    expect(b.horas).to.have.lengthOf(12);
+    expect(b.estacion.id).to.equal("SPHZ");
+    const n = b.horas.filter((h) => h.obs !== null).length;
+    expect(b.resumen.n).to.equal(n);
+    expect(b.resumen.acierto_modelo).to.be.at.most(n);
+    expect(b.resumen.acierto_gfs).to.be.at.most(n);
+  });
+}

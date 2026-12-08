@@ -61,6 +61,21 @@ def main(api):
     assert len(g['horas']) == 12, f'la grilla no cubre {dia} 6–17 h de Lima'
     (AQUI / 'grilla_normal.json').write_text(json.dumps(g, separators=(',', ':')) + '\n')
     guardar('validacion_estaciones', json.loads((api / 'validacion.json').read_text()))
+    ayer(api)
+
+
+def ayer(api):
+    """ayer_normal y ayer_sin_metar desde el ayer.json de una corrida con red (make live); sin él no se tocan."""
+    if not (api / 'ayer.json').exists():
+        print('sin ayer.json (make demo no lo genera): ayer_* quedan como estaban'); return
+    a = json.loads((api / 'ayer.json').read_text()); a['generado_utc'] = '2026-12-08T14:00:00Z'
+    guardar('ayer_normal', a)
+    a = copy.deepcopy(a)
+    for h in a['horas']:
+        h['obs'] = None
+    a['resumen'].update(n=0, acierto_modelo=0, acierto_gfs=0)
+    a['fuente'] = 'sin METAR: no respondieron aviationweather.gov ni el IEM' + a['fuente'][a['fuente'].index('. Modelo'):]
+    guardar('ayer_sin_metar', a)
 
 
 if __name__ == '__main__':

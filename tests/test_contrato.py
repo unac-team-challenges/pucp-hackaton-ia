@@ -36,6 +36,7 @@ def test_hay_ejemplos_de_cada_estado():
     for e in ('normal', 'sin_ventana', 'todo_rojo', 'fuera_rango', 'viejo', 'muy_viejo', 'parcial'):
         assert f'pronostico_{e}' in nombres
     assert 'grilla_normal' in nombres and 'validacion_estaciones' in nombres
+    assert 'ayer_normal' in nombres and 'ayer_sin_metar' in nombres
 
 
 def test_esquema_rechaza_clase_invalida():

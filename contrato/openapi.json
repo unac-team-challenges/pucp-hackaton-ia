@@ -38,6 +38,15 @@
         "summary": "Comparación con 5 estaciones reales (SENAMHI y aeropuerto de Anta)",
         "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "pronostico.schema.json#/$defs/validacion" } } } } }
       }
+    },
+    "/ayer.json": {
+      "get": {
+        "summary": "¿Cómo le fue ayer? Aeropuerto de Anta (SPHZ): clase observada (METAR) frente a la del modelo y la del GFS crudo, de 6 a 17 h de Lima. Repaso con el GFS de esta corrida, no el pronóstico del día anterior",
+        "responses": {
+          "200": { "description": "OK (resumen.n = 0 si no respondió el METAR)", "content": { "application/json": { "schema": { "$ref": "pronostico.schema.json#/$defs/ayer" } } } },
+          "404": { "description": "Esta corrida no trajo las horas de ayer" }
+        }
+      }
     }
   }
 }
