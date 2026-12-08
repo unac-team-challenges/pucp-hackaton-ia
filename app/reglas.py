@@ -149,6 +149,10 @@ def precalcular(src):
     from pronosticar import cargar_static
     import api
     z = np.load(src, allow_pickle=False); Y, G, t = z['Y'], z['G'], z['times'].astype(str)
+    Xgfs = z['Xgfs'] if 'Xgfs' in z else None
+    if str(z['descargado']):   # se publica desde 24 h antes de la descarga; lo anterior es solo para app/ayer.py
+        k = t >= (datetime.strptime(str(z['descargado']), '%Y%m%d%H') - timedelta(hours=24)).strftime('%Y%m%d%H')
+        Y, G, t, Xgfs = Y[k], G[k], t[k], None if Xgfs is None else Xgfs[k]
     st = cargar_static()
     conf = json.loads((SALIDAS / 'confianza.json').read_text()) if (SALIDAS / 'confianza.json').exists() else {}
     out = armar(Y, G, t, z['fuera'], str(z['descargado']), float(z['segundos']), z['huellas'], st, conf)
@@ -156,7 +160,7 @@ def precalcular(src):
         (SALIDAS / f'{ident(n)}.json').write_text(json.dumps(p, ensure_ascii=False, indent=1))
     (SALIDAS / 'pronostico.json').write_text(json.dumps(out, ensure_ascii=False))
     (SALIDAS / 'pronostico.js').write_text('window.PRONOSTICO = ' + json.dumps(out, ensure_ascii=False) + ';\n')
-    escritos = api.exportar(out, Y, t, st, SALIDAS / 'api', Xgfs=z['Xgfs'] if 'Xgfs' in z else None, G=G)
+    escritos = api.exportar(out, Y, t, st, SALIDAS / 'api', Xgfs=Xgfs, G=G)
     for n, p in out['pueblos'].items():
         print(f"{n:11s} " + ' | '.join(f"{x['fecha'][5:]}: {x['texto']} (GFS {x['texto_gfs']})" for x in p['dias']))
     print('escrito', SALIDAS / 'pronostico.js', 'y', len(escritos), 'archivos en', SALIDAS / 'api' / 'v1')

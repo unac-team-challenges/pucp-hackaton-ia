@@ -5,6 +5,7 @@ api/v1/pueblos/<id>.json     un pueblo
 api/v1/grilla.json           campo 70×35 por hora (clase, viento, T) + viento GFS crudo, para el mapa
 api/v1/validacion.json       comparación con estaciones (app/validacion/resultado_estaciones.json)
 api/v1/openapi.json          descripción OpenAPI (contrato/openapi.json) y el esquema JSON
+api/v1/ayer.json             «¿Cómo le fue ayer?» en SPHZ: lo escribe app/ayer.py (make live), no esta función
 """
 import json
 import shutil

@@ -281,7 +281,7 @@ def pronosticar(X, t, st=None):
     M, tab = miembros(X, t, st, P)
     Y = mezclar(M, t, pesos_subconjunto(np.load(MODELS / 'mezcla_v10a.npz')))
     k = tab['ok'] & (np.arange(len(t)) >= 6)   # con t−2 (redes) y t−6 (eof) dentro de la entrada
-    assert k.any() and k[np.argmax(k):].all(), 'horas sin sus 00 UTC en medio del pronóstico: revisa past_hours=30'
+    assert k.any() and k[np.argmax(k):].all(), 'horas sin sus 00 UTC en medio del pronóstico: revisa past_hours de bajar_gfs.py'
     fuera = ((X < P['Xp01']) | (X > P['Xp99'])).mean((0, 1, 2))
     return Y[k], tab['G'][k].astype(np.float32), t[k], fuera
 

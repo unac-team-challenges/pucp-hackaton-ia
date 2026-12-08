@@ -16,9 +16,10 @@ demo:  ## sin internet: caché GFS de ejemplo -> modelo -> regla de fumigación 
 	$(PY) app/reglas.py
 	@echo "Página lista: file://$(CURDIR)/app/web/index.html"
 
-live:  ## GFS de hoy desde Open-Meteo (72 h), luego lo mismo que demo
+live:  ## GFS de hoy desde Open-Meteo (72 h), luego lo mismo que demo y api/v1/ayer.json (METAR de SPHZ)
 	$(PY) app/bajar_gfs.py app/salidas/gfs_hoy.npz
 	$(MAKE) demo GFS=app/salidas/gfs_hoy.npz
+	$(PY) app/ayer.py app/salidas/pronostico.npz app/salidas/api/v1 || echo "::warning::ayer.json no se generó (el pronóstico sí)"
 
 test:  ## esquema, ejemplos del contrato, motor y API (pytest)
 	$(PY) -m pytest

@@ -1,0 +1,520 @@
+[
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-08T16:00:57.917Z",
+  "obsTime": 1796745600,
+  "reportTime": "2026-12-08T16:00:00.000Z",
+  "temp": 21,
+  "dewp": 11,
+  "wdir": 350,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1027,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 081600Z 35006KT 320V030 9999 FEW050 SCT100 21/11 Q1027 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 5000
+   },
+   {
+    "cover": "SCT",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-08T15:00:41.807Z",
+  "obsTime": 1796742000,
+  "reportTime": "2026-12-08T15:00:00.000Z",
+  "temp": 19,
+  "dewp": 9,
+  "wdir": 10,
+  "wspd": 4,
+  "visib": "6+",
+  "altim": 1028,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 081500Z 01004KT 330V050 9999 FEW050 SCT100 19/09 Q1028 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 5000
+   },
+   {
+    "cover": "SCT",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-08T14:00:38.208Z",
+  "obsTime": 1796738400,
+  "reportTime": "2026-12-08T14:00:00.000Z",
+  "temp": 17,
+  "dewp": 8,
+  "wdir": "VRB",
+  "wspd": 3,
+  "visib": "6+",
+  "altim": 1028,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 081400Z VRB03KT 9999 SCT100 17/08 Q1028 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-08T13:00:27.528Z",
+  "obsTime": 1796734800,
+  "reportTime": "2026-12-08T13:00:00.000Z",
+  "temp": 13,
+  "dewp": 10,
+  "wdir": "VRB",
+  "wspd": 3,
+  "visib": "6+",
+  "altim": 1028,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 081300Z VRB03KT 9999 SCT100 13/10 Q1028 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-08T12:00:17.744Z",
+  "obsTime": 1796731200,
+  "reportTime": "2026-12-08T12:00:00.000Z",
+  "temp": 11,
+  "dewp": 9,
+  "wdir": 190,
+  "wspd": 3,
+  "visib": "6+",
+  "altim": 1028,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 081200Z 19003KT 170V230 9999 SCT050 11/09 Q1028 RMK TN9.7 PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 5000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-08T11:00:33.343Z",
+  "obsTime": 1796727600,
+  "reportTime": "2026-12-08T11:00:00.000Z",
+  "temp": 10,
+  "dewp": 9,
+  "wdir": 190,
+  "wspd": 3,
+  "visib": "6+",
+  "altim": 1027,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 081100Z 19003KT 9999 SCT050 BKN100 10/09 Q1027 RMK EN LA NOCHE PP020",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 5000
+   },
+   {
+    "cover": "BKN",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T21:00:27.299Z",
+  "obsTime": 1796677200,
+  "reportTime": "2026-12-07T21:00:00.000Z",
+  "temp": 18,
+  "dewp": 11,
+  "wdir": 330,
+  "wspd": 17,
+  "visib": "6+",
+  "altim": 1024,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 072100Z 33017KT 9999 SCT050 BKN100 18/11 Q1024 RMK TX24.2 PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 5000
+   },
+   {
+    "cover": "BKN",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T20:00:36.802Z",
+  "obsTime": 1796673600,
+  "reportTime": "2026-12-07T20:00:00.000Z",
+  "temp": 21,
+  "dewp": 12,
+  "wdir": 360,
+  "wspd": 10,
+  "visib": "6+",
+  "altim": 1023,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 072000Z 36010KT 9999 SCT050 BKN100 21/12 Q1023 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 5000
+   },
+   {
+    "cover": "BKN",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T19:00:30.404Z",
+  "obsTime": 1796670000,
+  "reportTime": "2026-12-07T19:00:00.000Z",
+  "temp": 23,
+  "dewp": 11,
+  "wdir": 10,
+  "wspd": 13,
+  "visib": "6+",
+  "altim": 1024,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 071900Z 01013KT 340V040 9999 SCT050 BKN100 23/11 Q1024 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 5000
+   },
+   {
+    "cover": "BKN",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T18:00:38.204Z",
+  "obsTime": 1796666400,
+  "reportTime": "2026-12-07T18:00:00.000Z",
+  "temp": 23,
+  "dewp": 10,
+  "wdir": 10,
+  "wspd": 10,
+  "visib": "6+",
+  "altim": 1025,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 071800Z 01010KT 340V040 9999 FEW050 BKN100 23/10 Q1025 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 5000
+   },
+   {
+    "cover": "BKN",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T17:00:37.025Z",
+  "obsTime": 1796662800,
+  "reportTime": "2026-12-07T17:00:00.000Z",
+  "temp": 23,
+  "dewp": 11,
+  "wdir": 360,
+  "wspd": 12,
+  "visib": "6+",
+  "altim": 1026,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 071700Z 36012KT 9999 FEW050 SCT100 23/11 Q1026 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 5000
+   },
+   {
+    "cover": "SCT",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T16:01:06.960Z",
+  "obsTime": 1796659200,
+  "reportTime": "2026-12-07T16:00:00.000Z",
+  "temp": 21,
+  "dewp": 10,
+  "wdir": 350,
+  "wspd": 11,
+  "visib": "6+",
+  "altim": 1026,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 071600Z 35011KT 330V030 9999 FEW050 SCT100 21/10 Q1026 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "SCT",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 5000
+   },
+   {
+    "cover": "SCT",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T15:12:03.557Z",
+  "obsTime": 1796655600,
+  "reportTime": "2026-12-07T15:00:00.000Z",
+  "temp": 19,
+  "dewp": 11,
+  "wdir": 360,
+  "wspd": 8,
+  "visib": "6+",
+  "altim": 1027,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 071500Z 36008KT 9999 FEW040 BKN100 19/11 Q1027 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "FEW",
+    "base": 4000
+   },
+   {
+    "cover": "BKN",
+    "base": 10000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T14:00:30.626Z",
+  "obsTime": 1796652000,
+  "reportTime": "2026-12-07T14:00:00.000Z",
+  "temp": 17,
+  "dewp": 13,
+  "wdir": 360,
+  "wspd": 6,
+  "visib": "6+",
+  "altim": 1028,
+  "qcField": 0,
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 071400Z 36006KT 9999 SCT020 BKN080 17/13 Q1028 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "SCT",
+    "base": 2000
+   },
+   {
+    "cover": "BKN",
+    "base": 8000
+   }
+  ],
+  "fltCat": "VFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T13:00:32.774Z",
+  "obsTime": 1796648400,
+  "reportTime": "2026-12-07T13:00:00.000Z",
+  "temp": 14,
+  "dewp": 12,
+  "wdir": 340,
+  "wspd": 4,
+  "visib": 2.98,
+  "altim": 1028,
+  "qcField": 0,
+  "wxString": "BR",
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 071300Z 34004KT 4800 BR BKN015 BKN070 14/12 Q1028 RMK PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 1500
+   },
+   {
+    "cover": "BKN",
+    "base": 7000
+   }
+  ],
+  "fltCat": "IFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T12:00:32.881Z",
+  "obsTime": 1796644800,
+  "reportTime": "2026-12-07T12:00:00.000Z",
+  "temp": 13,
+  "dewp": 12,
+  "wdir": "VRB",
+  "wspd": 2,
+  "visib": 2.98,
+  "altim": 1027,
+  "qcField": 0,
+  "wxString": "BR",
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 071200Z VRB02KT 4800 BR BKN015 BKN070 13/12 Q1027 RMK TN12.1 PP000",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 1500
+   },
+   {
+    "cover": "BKN",
+    "base": 7000
+   }
+  ],
+  "fltCat": "IFR"
+ },
+ {
+  "icaoId": "SPHZ",
+  "receiptTime": "2026-12-07T11:00:25.241Z",
+  "obsTime": 1796641200,
+  "reportTime": "2026-12-07T11:00:00.000Z",
+  "temp": 13,
+  "dewp": 11,
+  "wdir": "VRB",
+  "wspd": 1,
+  "visib": 3.73,
+  "altim": 1026,
+  "qcField": 0,
+  "wxString": "BCFG",
+  "metarType": "METAR",
+  "rawOb": "METAR SPHZ 071100Z VRB01KT 6000 BCFG BKN015 BKN070 13/11 Q1026 RMK EN LA NOCHE PP266",
+  "lat": -9.347,
+  "lon": -77.598,
+  "elev": 2760,
+  "name": "Anta/Huaraz, AN, PE",
+  "cover": "BKN",
+  "clouds": [
+   {
+    "cover": "BKN",
+    "base": 1500
+   },
+   {
+    "cover": "BKN",
+    "base": 7000
+   }
+  ],
+  "fltCat": "MVFR"
+ }
+]

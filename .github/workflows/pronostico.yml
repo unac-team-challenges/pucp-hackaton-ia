@@ -37,6 +37,7 @@ jobs:
         run: |
           python -m pytest tests/test_contrato.py -q
           python -c "import json,sys; sys.path.insert(0,'tests'); from test_contrato import errores; e=errores('pronostico', json.load(open('app/salidas/api/v1/pronostico.json'))); assert not e, e[:5]"
+          if [ -f app/salidas/api/v1/ayer.json ]; then python -c "import json,sys; sys.path.insert(0,'tests'); from test_contrato import errores; e=errores('ayer', json.load(open('app/salidas/api/v1/ayer.json'))); assert not e, e[:5]"; else echo "::warning::sin ayer.json en esta corrida"; fi
       - uses: actions/attest-build-provenance@v4
         with:
           subject-path: app/salidas/api/v1/**/*.json

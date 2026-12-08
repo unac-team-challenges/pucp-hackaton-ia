@@ -3,6 +3,7 @@ data/*
 !data/README.md
 *.npz
 *.csv
+!tests/datos/*.csv
 !models/*.npz
 !app/datos_demo/*.npz
 
