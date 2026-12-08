@@ -74,8 +74,8 @@ export function diaDe(p: Pueblo, ahora: Date): Dia | null {
 
 export async function cargar(url = '/api/v1/pronostico.json'): Promise<Pronostico> {
   const r = await fetch(url, { cache: 'no-cache' })
-  if (!r.ok) throw new Error(`No se pudo leer el pronóstico (${r.status})`)
-  const p = (await r.json()) as Pronostico
-  if (p.version !== '1') throw new Error(`Versión de contrato no soportada: ${p.version}`)
+  if (!r.ok) throw new Error(`El pronóstico no está disponible ahora (error ${r.status}). Prueba en unos minutos.`)
+  const p = (await r.json().catch(() => null)) as Pronostico | null
+  if (p?.version !== '1') throw new Error('El pronóstico llegó dañado o en un formato que esta página no conoce.')
   return p
 }

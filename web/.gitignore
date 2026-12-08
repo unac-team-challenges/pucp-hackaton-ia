@@ -1,3 +1,5 @@
 node_modules/
 dist/
 public/api/
+e2e/.resultados/
+e2e/.informe/

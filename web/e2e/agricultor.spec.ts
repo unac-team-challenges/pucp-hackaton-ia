@@ -1,0 +1,67 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { abrir } from './apoyo'
+
+const ANCHOS = [320, 390, 768, 1440] as const
+
+for (const ancho of ANCHOS) {
+  test(`se lee en ${ancho} px sin scroll horizontal`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 900 })
+    await abrir(page)
+    await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.screenshot({ path: `e2e/capturas/agricultor_${ancho}.png`, fullPage: true })
+  })
+}
+
+for (const esquema of ['light', 'dark'] as const) {
+  test(`sin fallas de accesibilidad WCAG AA (${esquema})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: esquema })
+    await abrir(page, 'normal', '/?pueblo=carhuaz', false) // con la guía abierta
+    await expect(page.getByRole('dialog')).toBeVisible()
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
+    await page.screenshot({ path: `e2e/capturas/guia_${esquema}.png` })
+  })
+}
+
+test('estados: sin ventana, muy viejo y caído', async ({ page }) => {
+  await abrir(page, 'sin_ventana')
+  await expect(page.getByText('✕ Hoy no hay hora buena')).toBeVisible()
+  await abrir(page, 'muy_viejo')
+  await expect(page.getByRole('alert')).toContainText('no lo uses')
+  await expect(page.getByRole('list')).toHaveCount(0)
+  await abrir(page, 'caido')
+  await expect(page.getByRole('alert')).toContainText('503')
+})
+
+test('con teclado: cambiar de pueblo y de día, y el enlace se puede compartir', async ({ page }) => {
+  await abrir(page)
+  await page.getByLabel('Pueblo').focus()
+  await page.keyboard.press('ArrowDown') // Carhuaz → Yungay
+  await expect(page).toHaveURL(/pueblo=yungay/)
+  const manana = page.getByRole('button', { name: /miércoles 9/i })
+  await manana.focus()
+  await page.keyboard.press('Enter')
+  await expect(manana).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('la cinta se oye hora por hora', async ({ page }) => {
+  await abrir(page)
+  const horas = page.getByRole('list', { name: 'Nuestro pronóstico' }).getByRole('listitem')
+  await expect(horas).toHaveCount(12)
+  await expect(horas.first()).toHaveAttribute('aria-label', /^6 de la mañana: /)
+})
+
+test.describe('con service worker', () => {
+  test.use({ serviceWorkers: 'allow' })
+  test('sin señal: la página y el último pronóstico siguen ahí', async ({ page, context }) => {
+    await abrir(page)
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await page.reload() // ahora el service worker controla la página y guarda el pronóstico
+    await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
+    await context.setOffline(true)
+    await page.reload()
+    await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
+  })
+})

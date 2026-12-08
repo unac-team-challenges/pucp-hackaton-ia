@@ -42,4 +42,12 @@ describe('App', () => {
     render(<App ahora={AHORA} />)
     expect((await screen.findByRole('alert')).textContent).toMatch(/503/)
   })
+  it('respuesta que no es JSON: mensaje entendible', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('<!doctype html>')),
+    )
+    render(<App ahora={AHORA} />)
+    expect((await screen.findByRole('alert')).textContent).toMatch(/dañado/)
+  })
 })

@@ -10,17 +10,21 @@
     "test": "vitest run",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "api:local": "rm -rf public/api && mkdir -p public/api && cp -r ../app/salidas/api/v1 public/api/v1"
+    "api:local": "rm -rf public/api && mkdir -p public/api && cp -r ../app/salidas/api/v1 public/api/v1",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@preact/signals": "2.11.4",
     "preact": "11.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
     "@preact/preset-vite": "2.10.6",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/preact": "3.2.6",
+    "@types/node": "24.19.4",
     "jsdom": "31.0.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
