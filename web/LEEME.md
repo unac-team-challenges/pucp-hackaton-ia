@@ -9,6 +9,8 @@ pnpm api:local      # copia ../app/salidas/api/v1 a public/api/v1 (antes: make d
 pnpm dev            # http://127.0.0.1:5173
 pnpm test           # Vitest con los ejemplos del contrato, reloj fijo 2026-12-08T15:00:00Z
 pnpm lint && pnpm build
+pnpm e2e           # Playwright + axe (build + preview en 4173; capturas en e2e/capturas)
+pnpm preview & pnpm lighthouse   # 8-dic: rendimiento 100, accesibilidad 100, buenas prácticas 100, SEO 100
 ```
 
 - `src/lib/contrato.ts`: tipos del contrato y reglas de lectura (frescura: ≤ 8 h fresco, ≤ 24 h viejo, más = sin veredicto).
