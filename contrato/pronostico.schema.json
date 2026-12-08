@@ -105,6 +105,7 @@
             "properties": {
               "t": { "$ref": "#/$defs/hora_utc" },
               "clase": { "type": "string", "pattern": "^[012]{2450}$" },
+              "clase_gfs": { "type": "string", "pattern": "^[012]{2450}$", "description": "Opcional: la misma regla sobre el GFS interpolado a 3 km (comparador del mapa)." },
               "u": { "type": "array", "items": { "type": "integer" }, "minItems": 2450, "maxItems": 2450 },
               "v": { "type": "array", "items": { "type": "integer" }, "minItems": 2450, "maxItems": 2450 },
               "T": { "type": "array", "items": { "type": "integer" }, "minItems": 2450, "maxItems": 2450 }
