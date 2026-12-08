@@ -3,6 +3,7 @@ import { useEffect } from 'preact/hooks'
 import { Cinta } from './componentes/Cinta'
 import { Dias } from './componentes/Dias'
 import { abrirGuia, Guia } from './componentes/Guia'
+import { Mapa } from './componentes/Mapa'
 import { BotonTema } from './componentes/Tema'
 import { Veredicto } from './componentes/Veredicto'
 import { cargar, diaDe, estado, type Pronostico } from './lib/contrato'
@@ -12,6 +13,7 @@ export const pronostico = signal<Pronostico | null>(null)
 export const error = signal<string | null>(null)
 export const pueblo = signal('huaraz')
 export const fecha = signal('') // '' = hoy (o el siguiente publicado)
+export const verMapa = signal(false) // grilla.json pesa ~800 KB comprimido: solo si lo piden
 
 function elegirPueblo(id: string) {
   pueblo.value = id
@@ -106,7 +108,23 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
             <p class="mt-2 text-cuidado">Hoy el clima sale de lo que el modelo conoce: tómalo con más cuidado.</p>
           )}
         </div>
-        {e.frescura !== 'muy_viejo' && dia && <Cinta dia={dia} />}
+        {e.frescura !== 'muy_viejo' && dia && (
+          <div>
+            <Cinta dia={dia} />
+            {pb &&
+              (verMapa.value ? (
+                <Mapa pueblo={pb} fecha={dia.fecha} />
+              ) : (
+                <button
+                  type="button"
+                  class="mt-4 min-h-12 rounded-md border border-surco px-3"
+                  onClick={() => (verMapa.value = true)}
+                >
+                  Ver el mapa y el viento
+                </button>
+              ))}
+          </div>
+        )}
       </div>
       <footer class="mt-10 border-t border-surco pt-3 text-sm text-tinta-2">
         <p>Actualizado hace {e.horas} h.</p>

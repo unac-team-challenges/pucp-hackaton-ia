@@ -53,7 +53,12 @@ def main(api):
 
     guardar('pueblo_carhuaz', base['pueblos']['Carhuaz'])
     g = json.loads((api / 'grilla.json').read_text())
-    g['horas'] = g['horas'][:13]; g['gfs']['horas'] = g['gfs']['horas'][:13]   # 13 horas para que el ejemplo pese poco
+    # Solo las 12 horas de fumigación (6–17 de Lima = 11–22 UTC) del primer día publicado, para que el ejemplo pese poco
+    dia = base['pueblos']['Carhuaz']['dias'][0]['fecha'].replace('-', '')
+    quedan = {f'{dia}{h:02d}' for h in range(11, 23)}
+    g['horas'] = [h for h in g['horas'] if h['t'] in quedan]
+    g['gfs']['horas'] = [h for h in g['gfs']['horas'] if h['t'] in quedan]
+    assert len(g['horas']) == 12, f'la grilla no cubre {dia} 6–17 h de Lima'
     (AQUI / 'grilla_normal.json').write_text(json.dumps(g, separators=(',', ':')) + '\n')
     guardar('validacion_estaciones', json.loads((api / 'validacion.json').read_text()))
 
