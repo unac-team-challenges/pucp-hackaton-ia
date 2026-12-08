@@ -1,14 +1,24 @@
 // Sin señal en la chacra: la página se guarda al instalar; el pronóstico va primero a la red y, si no hay, al último guardado.
 // shortcut: un solo caché que no poda assets viejos; subir la versión si crece demasiado (cada build cambia los hashes).
 const CACHE = 'fumigo-v4'
+// Nombres de /assets/ que cita un texto: /assets/x.css en el HTML, url(/assets/x.woff2) en el CSS, import(`./x.js`) en el JS.
+const citados = (t) => (t.match(/(?:\/assets\/|\.\/)[\w.-]+\.(?:js|css|woff2)/g) || []).map((x) => `/assets/${x.split('/').pop()}`)
 self.addEventListener('install', (e) => {
   const paginas = ['/', '/manual.html', '/como-funciona.html', '/terminos.html', '/estado.html', '/afiche.html']
   e.waitUntil(
     caches.open(CACHE).then(async (c) => {
       await c.addAll([...paginas, '/manual.pdf', '/manifest.webmanifest', '/icono.svg'])
-      // los JS y CSS que enlaza cada página: sin ellos, una página no visitada abre en blanco sin señal
-      const html = await Promise.all(paginas.map((p) => c.match(p).then((r) => r.text())))
-      await c.addAll([...new Set(html.flatMap((t) => t.match(/\/assets\/[\w.-]+\.(?:js|css)/g) || []))])
+      // Lo que enlaza cada página y, a su vez, sus CSS y JS (fuentes, trozos de import()): sin esto, una página no
+      // visitada abre en blanco sin señal. allSettled: un recurso que falle no deja al service worker sin instalar.
+      const leer = (u) => c.match(u).then((r) => (r ? r.text() : ''))
+      const vistos = new Set()
+      let nuevos = (await Promise.all(paginas.map(leer))).flatMap(citados)
+      while (nuevos.length) {
+        nuevos = [...new Set(nuevos)].filter((u) => !vistos.has(u))
+        for (const u of nuevos) vistos.add(u)
+        await Promise.allSettled(nuevos.map((u) => c.add(u)))
+        nuevos = (await Promise.all(nuevos.filter((u) => !u.endsWith('.woff2')).map(leer))).flatMap(citados)
+      }
     }),
   )
   self.skipWaiting()
@@ -28,8 +38,9 @@ self.addEventListener('fetch', (e) => {
     return r
   }
   if (u.pathname.startsWith('/api/') || e.request.mode === 'navigate') {
-    // ignoreSearch: /afiche.html?pueblo=yungay usa el afiche guardado (el pueblo lo lee la página de la URL)
-    const guardado = () => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('/'))
+    // ignoreSearch solo al navegar: /afiche.html?pueblo=yungay usa el afiche guardado (el pueblo sale de la URL)
+    const guardado = () =>
+      caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' }).then((r) => r || caches.match('/'))
     // un 5xx también usa lo guardado: mejor el último pronóstico que «no disponible»
     e.respondWith(fetch(e.request).then((r) => (r.status >= 500 ? guardado().then((g) => g || r) : guardar(r))).catch(guardado))
   } else {

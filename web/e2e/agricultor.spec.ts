@@ -75,6 +75,20 @@ test.describe('con service worker', () => {
     await context.setOffline(true)
     await page.goto('/afiche.html?pueblo=yungay')
     await expect(page.getByRole('heading', { name: '¿A qué hora fumigar en Yungay?' })).toBeVisible()
+    await expect(page.locator('main svg')).toBeVisible() // el QR viene de un import() perezoso
+  })
+  test('al instalar se guardan también las fuentes y los trozos perezosos (antes de que la página los pida)', async ({
+    page,
+  }) => {
+    await abrir(page)
+    // la primera carga no pasa por el service worker: lo guardado hasta aquí es solo lo del install
+    const urls = await page.evaluate(async () => {
+      await navigator.serviceWorker.ready
+      const c = await caches.open((await caches.keys())[0] as string)
+      return (await c.keys()).map((r) => new URL(r.url).pathname)
+    })
+    expect(urls.filter((u) => u.endsWith('.woff2'))).toHaveLength(2)
+    expect(urls.some((u) => /^\/assets\/dist-[\w-]+\.js$/.test(u))).toBe(true) // uqr, pedido con import() desde qr-*.js
   })
 })
 
