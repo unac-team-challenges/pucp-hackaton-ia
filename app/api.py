@@ -27,7 +27,8 @@ def _escribir(ruta, doc):
     return ruta
 
 
-def grilla(Y, t, st, Xgfs=None):
+def grilla(Y, t, st, Xgfs=None, G=None):
+    """G (GFS interpolado a 3 km) es opcional: con él cada hora lleva clase_gfs para el comparador del mapa."""
     dem = st['dem'].astype(np.float64)
     horas = []
     for n, k in enumerate(t):
@@ -35,6 +36,8 @@ def grilla(Y, t, st, Xgfs=None):
         horas.append(dict(t=str(k), clase=''.join(map(str, c.ravel().tolist())),
                           u=np.rint(Y[n, ..., 2] * 10).astype(int).ravel().tolist(), v=np.rint(Y[n, ..., 3] * 10).astype(int).ravel().tolist(),
                           T=np.rint((Y[n, ..., 1] - 273.15) * 10).astype(int).ravel().tolist()))
+        if G is not None:   # misma regla y misma cota que el `cg` de los pueblos
+            horas[-1]['clase_gfs'] = ''.join(map(str, reglas.clase(G[n], dem).ravel().tolist()))
     gfs: dict = dict(filas=17, columnas=13, lat=LATS_GFS, lon=LONS_GFS, horas=[])
     if Xgfs is None or len(Xgfs) != len(t):
         warnings.warn('sin GFS crudo de las horas publicadas: grilla.gfs.horas va vacío (el comparador del mapa no se dibuja)')
@@ -61,12 +64,12 @@ def validacion():
                 total=dict(horas=n, acierto_modelo=round(hm / n, 1), acierto_gfs=round(hg / n, 1)))
 
 
-def exportar(out, Y, t, st, destino, Xgfs=None):
+def exportar(out, Y, t, st, destino, Xgfs=None, G=None):
     """Escribe api/v1 bajo `destino`. Devuelve la lista de archivos escritos."""
     v1 = Path(destino) / 'v1'
     hechos = [_escribir(v1 / 'pronostico.json', out)]
     hechos += [_escribir(v1 / 'pueblos' / f"{p['id']}.json", p) for p in out['pueblos'].values()]
-    hechos.append(_escribir(v1 / 'grilla.json', grilla(Y, t, st, Xgfs)))
+    hechos.append(_escribir(v1 / 'grilla.json', grilla(Y, t, st, Xgfs, G)))
     hechos.append(_escribir(v1 / 'validacion.json', validacion()))
     for f in ('openapi.json', 'pronostico.schema.json'):   # la descripción y el esquema viajan con los datos
         shutil.copyfile(RAIZ / 'contrato' / f, v1 / f); hechos.append(v1 / f)

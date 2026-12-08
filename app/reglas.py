@@ -156,7 +156,7 @@ def precalcular(src):
         (SALIDAS / f'{ident(n)}.json').write_text(json.dumps(p, ensure_ascii=False, indent=1))
     (SALIDAS / 'pronostico.json').write_text(json.dumps(out, ensure_ascii=False))
     (SALIDAS / 'pronostico.js').write_text('window.PRONOSTICO = ' + json.dumps(out, ensure_ascii=False) + ';\n')
-    escritos = api.exportar(out, Y, t, st, SALIDAS / 'api', Xgfs=z['Xgfs'] if 'Xgfs' in z else None)
+    escritos = api.exportar(out, Y, t, st, SALIDAS / 'api', Xgfs=z['Xgfs'] if 'Xgfs' in z else None, G=G)
     for n, p in out['pueblos'].items():
         print(f"{n:11s} " + ' | '.join(f"{x['fecha'][5:]}: {x['texto']} (GFS {x['texto_gfs']})" for x in p['dias']))
     print('escrito', SALIDAS / 'pronostico.js', 'y', len(escritos), 'archivos en', SALIDAS / 'api' / 'v1')

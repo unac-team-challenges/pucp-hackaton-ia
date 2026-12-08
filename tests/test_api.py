@@ -13,7 +13,7 @@ from test_contrato import errores  # noqa: E402
 
 
 @pytest.fixture(scope='module')
-def api(tmp_path_factory):
+def corrida(tmp_path_factory):
     """Corre el motor sobre el caché GFS de ejemplo una sola vez y publica la API en un directorio temporal."""
     import torch
     import api as A
@@ -22,11 +22,17 @@ def api(tmp_path_factory):
     torch.set_num_threads(2)
     z = np.load(RAIZ / 'app' / 'datos_demo' / 'gfs_demo.npz')
     Y, G, t, fuera = pronosticar(z['X'], z['times'].astype(str))
-    out = reglas.armar(Y, G, t, fuera, descargado='', segundos=1.0, huellas=['x'], st=cargar_static())
+    st = cargar_static()
+    out = reglas.armar(Y, G, t, fuera, descargado='', segundos=1.0, huellas=['x'], st=st)
     destino = tmp_path_factory.mktemp('api')
     tt = z['times'].astype(str)
-    A.exportar(out, Y, t, cargar_static(), destino, Xgfs=z['X'][np.isin(tt, t)])
-    return destino / 'v1'
+    A.exportar(out, Y, t, st, destino, Xgfs=z['X'][np.isin(tt, t)], G=G)
+    return dict(v1=destino / 'v1', G=G, st=st)
+
+
+@pytest.fixture(scope='module')
+def api(corrida):
+    return corrida['v1']
 
 
 def test_archivos(api):
@@ -78,3 +84,23 @@ def test_contrato_rechaza_fecha_invalida():
     doc = json.loads((RAIZ / 'contrato' / 'ejemplos' / 'pronostico_normal.json').read_text())
     doc['generado_utc'] = 'ayer'
     assert errores('pronostico', doc)
+
+
+def test_grilla_clase_gfs(corrida):
+    """El mapa compara clases del modelo y del GFS en la misma grilla: clase_gfs = regla sobre el GFS a 3 km, con la cota."""
+    import reglas
+    g = json.loads((corrida['v1'] / 'grilla.json').read_text())
+    dem = corrida['st']['dem'].astype(np.float64)
+    G = corrida['G']
+    assert all(len(h['clase_gfs']) == 2450 and set(h['clase_gfs']) <= set('012') for h in g['horas'])
+    h0 = g['horas'][0]
+    assert h0['clase_gfs'] == ''.join(map(str, reglas.clase(G[0], dem).ravel().tolist()))
+    assert h0['clase_gfs'] != h0['clase'], 'si son idénticas el comparador no muestra nada: revisar que G sea el GFS'
+
+
+def test_grilla_sin_G_no_trae_clase_gfs(corrida):
+    """Compatibilidad: sin G, la grilla es la de siempre y sigue cumpliendo el contrato."""
+    import api as A
+    Y = np.zeros((1, 70, 35, 4)); Y[..., 1] = 288.0; Y[..., 0] = 60.0
+    g = A.grilla(Y, ['2026120815'], corrida['st'])
+    assert 'clase_gfs' not in g['horas'][0]
