@@ -1,8 +1,13 @@
 // Sin señal en la chacra: la página se guarda al instalar; el pronóstico va primero a la red y, si no hay, al último guardado.
 // shortcut: un solo caché que no poda assets viejos; subir la versión si crece demasiado (cada build cambia los hashes).
-const CACHE = 'fumigo-v4'
+const CACHE = 'fumigo-v5'
 // Nombres de /assets/ que cita un texto: /assets/x.css en el HTML, url(/assets/x.woff2) en el CSS, import(`./x.js`) en el JS.
-const citados = (t) => (t.match(/(?:\/assets\/|\.\/)[\w.-]+\.(?:js|css|woff2)/g) || []).map((x) => `/assets/${x.split('/').pop()}`)
+// Sin el relieve 3D (three) ni el mapa real (Leaflet): ~190 KB comprimidos que se bajan solo si alguien los abre.
+const PESADOS = /^\/assets\/(Relieve3D|MapaReal)-/
+const citados = (t) =>
+  (t.match(/(?:\/assets\/|\.\/)[\w.-]+\.(?:js|css|woff2)/g) || [])
+    .map((x) => `/assets/${x.split('/').pop()}`)
+    .filter((u) => !PESADOS.test(u))
 self.addEventListener('install', (e) => {
   const paginas = ['/', '/manual.html', '/como-funciona.html', '/terminos.html', '/estado.html', '/afiche.html']
   e.waitUntil(

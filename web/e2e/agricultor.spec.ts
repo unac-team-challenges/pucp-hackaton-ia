@@ -89,6 +89,8 @@ test.describe('con service worker', () => {
     })
     expect(urls.filter((u) => u.endsWith('.woff2'))).toHaveLength(2)
     expect(urls.some((u) => /^\/assets\/dist-[\w-]+\.js$/.test(u))).toBe(true) // uqr, pedido con import() desde qr-*.js
+    // el relieve 3D (three) y el mapa real (Leaflet) pesan ~190 KB comprimidos: solo se bajan si alguien los abre
+    expect(urls.filter((u) => /\/(Relieve3D|MapaReal)-/.test(u))).toEqual([])
   })
 })
 
