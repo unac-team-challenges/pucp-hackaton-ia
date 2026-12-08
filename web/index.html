@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="¿A qué hora fumigo hoy? Pronóstico experimental a 3 km para el Callejón de Huaylas y Conchucos." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icono.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#2E6B3F" />
+    <!-- Tema antes de pintar, sin destello -->
+    <script>
+      try {
+        var t = localStorage.getItem('tema')
+        if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.tema = t
+      } catch (e) {}
+    </script>
     <title>¿A qué hora fumigo hoy?</title>
   </head>
   <body>

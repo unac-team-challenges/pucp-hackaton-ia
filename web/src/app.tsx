@@ -1,17 +1,37 @@
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
+import { Cinta } from './componentes/Cinta'
+import { Dias } from './componentes/Dias'
+import { abrirGuia, Guia } from './componentes/Guia'
+import { BotonTema } from './componentes/Tema'
+import { Veredicto } from './componentes/Veredicto'
 import { cargar, diaDe, estado, type Pronostico } from './lib/contrato'
 
-// Estado global mínimo (04_stack: solo pueblo y día; sin router).
+// Estado global mínimo (04_stack: solo pueblo y día; sin router). El pueblo viaja en ?pueblo=carhuaz para compartir.
 export const pronostico = signal<Pronostico | null>(null)
 export const error = signal<string | null>(null)
-export const pueblo = signal('Huaraz')
+export const pueblo = signal('huaraz')
+export const fecha = signal('') // '' = hoy (o el siguiente publicado)
+
+function elegirPueblo(id: string) {
+  pueblo.value = id
+  fecha.value = ''
+  const u = new URL(location.href)
+  u.searchParams.set('pueblo', id)
+  history.replaceState(null, '', u)
+}
 
 export function App({ ahora = new Date() }: { ahora?: Date }) {
   useEffect(() => {
+    const id = new URLSearchParams(location.search).get('pueblo')
+    if (id) pueblo.value = id
     cargar().then(
-      (p) => (pronostico.value = p),
-      (e: Error) => (error.value = e.message),
+      (p) => {
+        pronostico.value = p
+      },
+      (e: Error) => {
+        error.value = e.message
+      },
     )
   }, [])
 
@@ -29,38 +49,62 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
       </main>
     )
 
-  const pb = p.pueblos[pueblo.value]
-  const dia = pb ? diaDe(pb, ahora) : null
+  const pueblos = Object.values(p.pueblos)
+  const pb = pueblos.find((x) => x.id === pueblo.value) ?? pueblos[0]
   const e = estado(p, ahora)
+  const hoy = pb ? diaDe(pb, ahora) : null
+  const dia = pb?.dias.find((d) => d.fecha === fecha.value) ?? hoy
   return (
-    <main class="mx-auto max-w-xl p-4">
-      <h1 class="text-2xl font-bold">¿A qué hora fumigo hoy?</h1>
-      <label class="mt-4 block">
-        Pueblo{' '}
-        <select
-          class="min-h-12 rounded border border-surco bg-suelo px-2"
-          value={pueblo.value}
-          onChange={(ev) => (pueblo.value = (ev.target as HTMLSelectElement).value)}
-        >
-          {Object.keys(p.pueblos).map((n) => (
-            <option key={n}>{n}</option>
-          ))}
-        </select>
-      </label>
-      {e.frescura === 'muy_viejo' ? (
-        <p class="mt-4 text-no" role="alert">
-          El pronóstico tiene {e.horas} h: no lo uses para decidir hoy.
-        </p>
-      ) : (
-        <p class={`mt-4 text-xl font-bold ${dia?.ventana ? 'text-fumiga' : 'text-no'}`}>
-          {dia ? (dia.ventana ? `✔ Fumiga ${dia.texto}` : '✕ Hoy no hay hora buena') : 'Sin datos para este pueblo'}
-        </p>
-      )}
-      {e.frescura === 'viejo' && <p class="text-cuidado">Pronóstico de hace {e.horas} h.</p>}
-      {e.fueraRango && (
-        <p class="text-cuidado">Hoy el clima sale de lo que el modelo conoce: tómalo con más cuidado.</p>
-      )}
-      <p class="mt-8 text-sm text-tinta-2">{p.atribucion}</p>
+    <main class="mx-auto max-w-5xl p-4">
+      <header class="flex items-center justify-between gap-2">
+        <h1 class="text-xl font-bold">¿A qué hora fumigo hoy?</h1>
+        <div class="flex gap-2">
+          <button type="button" class="min-h-12 rounded-md border border-surco px-3 text-sm" onClick={abrirGuia}>
+            ¿Cómo se lee?
+          </button>
+          <BotonTema />
+        </div>
+      </header>
+      <Guia />
+      <div class="lg:grid lg:grid-cols-2 lg:gap-8">
+        <div>
+          <label class="mt-4 flex items-center gap-2">
+            Pueblo
+            <select
+              class="min-h-12 flex-1 rounded-md border border-surco bg-suelo px-2"
+              value={pb?.id}
+              onChange={(ev) => elegirPueblo((ev.target as HTMLSelectElement).value)}
+            >
+              {pueblos.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+          {pb && pb.dias.length > 0 && (
+            <Dias dias={pb.dias} elegido={dia?.fecha ?? ''} elegir={(f) => (fecha.value = f)} />
+          )}
+          {e.frescura === 'muy_viejo' ? (
+            <p class="mt-4 text-xl font-bold text-no" role="alert">
+              El pronóstico tiene {e.horas} h: no lo uses para decidir hoy.
+            </p>
+          ) : dia && pb ? (
+            <Veredicto dia={dia} pueblo={pb} />
+          ) : (
+            <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
+          )}
+          {e.frescura === 'viejo' && <p class="mt-2 text-cuidado">Ojo: este pronóstico es de hace {e.horas} h.</p>}
+          {e.fueraRango && (
+            <p class="mt-2 text-cuidado">Hoy el clima sale de lo que el modelo conoce: tómalo con más cuidado.</p>
+          )}
+        </div>
+        {e.frescura !== 'muy_viejo' && dia && <Cinta dia={dia} />}
+      </div>
+      <footer class="mt-10 border-t border-surco pt-3 text-sm text-tinta-2">
+        <p>Actualizado hace {e.horas} h.</p>
+        <p>{p.atribucion}</p>
+      </footer>
     </main>
   )
 }

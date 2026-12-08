@@ -1,0 +1,11 @@
+{
+  "name": "¿A qué hora fumigo hoy?",
+  "short_name": "Fumigo",
+  "description": "Pronóstico experimental a 3 km de las horas buenas para fumigar en el Callejón de Huaylas y Conchucos.",
+  "lang": "es-PE",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3EDE2",
+  "theme_color": "#2E6B3F",
+  "icons": [{ "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

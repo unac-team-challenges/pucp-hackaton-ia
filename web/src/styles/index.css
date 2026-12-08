@@ -39,3 +39,16 @@
     }
   }
 }
+
+/* Tema elegido a mano: light-dark() sigue a color-scheme. */
+[data-tema="claro"] {
+  color-scheme: light;
+}
+[data-tema="oscuro"] {
+  color-scheme: dark;
+}
+
+/* ✕ también se distingue sin color (deuteranopia, 05 §3). */
+@utility trama {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(0 0 0 / 0.18) 5px 7px);
+}

@@ -46,8 +46,8 @@ export interface Pronostico {
 }
 
 export type Frescura = 'fresco' | 'viejo' | 'muy_viejo'
-// El cron corre cada 6 h: más de 8 h es una corrida perdida; más de 24 h ya no sirve para decidir hoy.
-const FRESCO_H = 8
+// El cron corre cada 6 h: más de 12 h son dos corridas perdidas; más de 24 h ya no sirve para decidir hoy.
+const FRESCO_H = 12 // 11_funcionalidades/02 #5: aviso desde 12 h
 const VIEJO_H = 24
 // El train es de junio: en diciembre ~16 % de T cae fuera de p1–p99 sin que el modelo falle (corrida real del 8-dic). Avisar desde 25 %.
 const FUERA_RANGO = 0.25 // fracción de la entrada GFS fuera del p1–p99 del entrenamiento
