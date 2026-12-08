@@ -8,6 +8,7 @@ api/v1/openapi.json          descripción OpenAPI (contrato/openapi.json) y el e
 """
 import json
 import shutil
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +36,9 @@ def grilla(Y, t, st, Xgfs=None):
                           u=np.rint(Y[n, ..., 2] * 10).astype(int).ravel().tolist(), v=np.rint(Y[n, ..., 3] * 10).astype(int).ravel().tolist(),
                           T=np.rint((Y[n, ..., 1] - 273.15) * 10).astype(int).ravel().tolist()))
     gfs: dict = dict(filas=17, columnas=13, lat=LATS_GFS, lon=LONS_GFS, horas=[])
-    if Xgfs is not None and len(Xgfs) == len(t):
+    if Xgfs is None or len(Xgfs) != len(t):
+        warnings.warn('sin GFS crudo de las horas publicadas: grilla.gfs.horas va vacío (el comparador del mapa no se dibuja)')
+    else:
         gfs['horas'] = [dict(t=str(k), u=np.rint(Xgfs[n, ..., 2] * 10).astype(int).ravel().tolist(),
                              v=np.rint(Xgfs[n, ..., 3] * 10).astype(int).ravel().tolist()) for n, k in enumerate(t)]
     return dict(version='1', filas=70, columnas=35, lat=np.round(st['wlat'], 4).tolist(), lon=np.round(st['wlon'], 4).tolist(),
@@ -48,6 +51,8 @@ def validacion():
     est, hm, hg, n = [], 0.0, 0.0, 0
     for nombre, x in r.items():
         b = x['B_jul24_mar25']
+        if 'modelo' not in b:   # comparar() no evalúa con menos de 10 horas
+            continue
         est.append(dict(nombre=nombre, horas=b['n'], acierto_modelo=b['modelo']['acierto_IC'], acierto_gfs=b['gfs']['acierto_IC'],
                         precision_verde_modelo=(b['modelo']['precision_verde'] or [None])[0], precision_verde_gfs=(b['gfs']['precision_verde'] or [None])[0]))
         n += b['n']; hm += b['n'] * b['modelo']['acierto_IC'][0]; hg += b['n'] * b['gfs']['acierto_IC'][0]

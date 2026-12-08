@@ -27,8 +27,10 @@ ejemplos:  ## regenera contrato/ejemplos desde la última corrida
 	$(PY) contrato/generar_ejemplos.py app/salidas/api/v1
 
 bruno:  ## Bruno contra api/v1 servida en local (necesita make demo antes)
-	@$(PY) -m http.server 8765 -b 127.0.0.1 -d app/salidas/api >/dev/null 2>&1 & pid=$$!; sleep 1; \
-	cd pruebas/api && pnpm dlx @usebruno/cli@4.4.0 run --env local --reporter-junit resultados.xml; rc=$$?; kill $$pid; exit $$rc
+	@$(PY) -m http.server 8765 -b 127.0.0.1 -d app/salidas/api >/dev/null 2>&1 & pid=$$!; trap "kill $$pid 2>/dev/null" EXIT INT TERM; \
+	for i in 1 2 3 4 5 6 7 8 9 10; do curl -sf -o /dev/null http://127.0.0.1:8765/v1/pronostico.json && break; sleep 0.5; done; \
+	kill -0 $$pid 2>/dev/null || { echo "no arrancó el servidor en 8765 (¿puerto ocupado?)"; exit 1; }; \
+	cd pruebas/api && pnpm dlx @usebruno/cli@4.4.0 run --env local --reporter-junit resultados.xml
 
 IMAGEN ?= localhost/fumigo-motor:dev
 imagen:  ## imagen Podman del motor (infra/Containerfile)

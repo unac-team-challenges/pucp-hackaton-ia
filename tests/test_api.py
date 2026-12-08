@@ -64,3 +64,17 @@ def test_ventana_dentro_del_dia(api):
 
 def test_grilla_tamano_razonable(api):
     assert (api / 'grilla.json').stat().st_size < 4_000_000
+
+
+def test_direccion_del_viento():
+    """Grados de donde viene: viento del norte (V<0) = 0, del este (U<0) = 90, del sur = 180, del oeste = 270."""
+    import reglas
+    P = np.zeros((4, 4))
+    P[0, 3] = -5; P[1, 2] = -5; P[2, 3] = 5; P[3, 2] = 5
+    assert reglas.direccion(P).tolist() == [0, 90, 180, 270]
+
+
+def test_contrato_rechaza_fecha_invalida():
+    doc = json.loads((RAIZ / 'contrato' / 'ejemplos' / 'pronostico_normal.json').read_text())
+    doc['generado_utc'] = 'ayer'
+    assert errores('pronostico', doc)
