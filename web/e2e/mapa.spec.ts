@@ -31,6 +31,12 @@ for (const movimiento of ['no-preference', 'reduce'] as const) {
     expect(pintados).toEqual([true, true, true])
     const r = await new AxeBuilder({ page }).include('#t-mapa').withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(r.violations).toEqual([])
+    if (movimiento === 'no-preference') {
+      const pausar = page.getByRole('button', { name: 'Pausar el viento' })
+      await pausar.click()
+      await expect(page.getByRole('button', { name: 'Mover el viento' })).toHaveAttribute('aria-pressed', 'true')
+      await page.getByRole('button', { name: 'Mover el viento' }).click()
+    }
     await page.waitForTimeout(1500) // deja correr las partículas para la captura
     await page.locator('section[aria-labelledby="t-mapa"]').screenshot({ path: `e2e/capturas/mapa_${movimiento}.png` })
   })

@@ -33,3 +33,9 @@ describe('viento de la grilla del contrato', () => {
     expect(b && Math.abs(b[0]) < 40).toBe(true)
   })
 })
+
+describe('bordes', () => {
+  it('eje de un punto: null, no NaN', () => {
+    expect(bilineal([5], [0, 1], [1, 2], 5, 0.5)).toBeNull()
+  })
+})

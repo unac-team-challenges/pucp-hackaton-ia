@@ -1,11 +1,12 @@
 import { signal } from '@preact/signals'
+import { guardar, leerGuardado } from '../lib/guardado'
 
 export type Tema = 'sistema' | 'claro' | 'oscuro'
 const ORDEN: Tema[] = ['sistema', 'claro', 'oscuro']
 const NOMBRE: Record<Tema, string> = { sistema: 'Tema: del teléfono', claro: 'Tema: claro', oscuro: 'Tema: oscuro' }
 
 const leer = (): Tema => {
-  const t = typeof localStorage !== 'undefined' ? localStorage.getItem('tema') : null
+  const t = leerGuardado('tema')
   return t === 'claro' || t === 'oscuro' ? t : 'sistema'
 }
 export const tema = signal<Tema>(leer())
@@ -14,10 +15,10 @@ export const tema = signal<Tema>(leer())
 export function aplicarTema(t: Tema) {
   tema.value = t
   if (t === 'sistema') {
-    localStorage.removeItem('tema')
+    guardar('tema', null)
     delete document.documentElement.dataset.tema
   } else {
-    localStorage.setItem('tema', t)
+    guardar('tema', t)
     document.documentElement.dataset.tema = t
   }
 }

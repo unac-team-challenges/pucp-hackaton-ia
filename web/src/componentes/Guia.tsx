@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals'
+import { guardar, leerGuardado } from '../lib/guardado'
 
 const PASOS = [
   ['Elige tu pueblo', 'Arriba eliges el pueblo y el día. El pronóstico es para la zona del pueblo (celda de 3 km).'],
@@ -13,7 +14,7 @@ const PASOS = [
 ] as const
 
 const CLAVE = 'guia-vista'
-export const guiaAbierta = signal(typeof localStorage !== 'undefined' && !localStorage.getItem(CLAVE))
+export const guiaAbierta = signal(!leerGuardado(CLAVE))
 const paso = signal(0)
 
 export function abrirGuia() {
@@ -26,7 +27,7 @@ export function Guia() {
   const [titulo, texto] = PASOS[paso.value] ?? PASOS[0]
   const ultimo = paso.value === PASOS.length - 1
   const cerrar = () => {
-    localStorage.setItem(CLAVE, '1')
+    guardar(CLAVE, '1')
     guiaAbierta.value = false
   }
   return (

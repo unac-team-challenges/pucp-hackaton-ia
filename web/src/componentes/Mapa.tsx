@@ -1,7 +1,12 @@
+import { signal } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Pueblo } from '../lib/contrato'
 import { etiquetaHora, SIGNIFICADO } from '../lib/texto'
 import { type Grilla, horaDe, type Muestra, muestreadores } from '../lib/viento'
+import { tema } from './Tema'
+
+// WCAG 2.2.2: la animación se puede pausar.
+const pausa = signal(false)
 
 const color = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim()
 const utcDe = (fecha: string, h: number) => {
@@ -83,14 +88,16 @@ function animarViento(cv: HTMLCanvasElement, g: Grilla, muestra: Muestra) {
   const ps = Array.from({ length: 900 }, nuevo)
   const paso = 0.0009 // grados por (m/s · cuadro): exagera la velocidad para que se vea en 3 s
   let id = 0,
-    visible = true
+    visible = false,
+    activo = true
   const io = new IntersectionObserver(([e]) => {
+    const antes = visible
     visible = !!e?.isIntersecting
-    if (visible) id = requestAnimationFrame(cuadro)
+    if (visible && !antes && activo) id = requestAnimationFrame(cuadro)
   })
   io.observe(cv)
   function cuadro() {
-    if (!c || !visible) return
+    if (!c || !visible || !activo || pausa.value) return
     c.globalAlpha = 0.12
     c.fillStyle = fondo
     c.fillRect(0, 0, cv.width, cv.height)
@@ -115,8 +122,12 @@ function animarViento(cv: HTMLCanvasElement, g: Grilla, muestra: Muestra) {
     c.globalAlpha = 1
     id = requestAnimationFrame(cuadro)
   }
-  id = requestAnimationFrame(cuadro)
+  const quitar = pausa.subscribe((p) => {
+    if (!p && visible && activo) id = requestAnimationFrame(cuadro)
+  })
   return () => {
+    activo = false
+    quitar()
     cancelAnimationFrame(id)
     io.disconnect()
   }
@@ -143,7 +154,8 @@ export function Mapa({ pueblo, fecha, url = '/api/v1/grilla.json' }: { pueblo: P
     return () => {
       for (const f of fin) if (f) f()
     }
-  }, [g, k, pueblo])
+    // tema: los colores del lienzo se leen de los tokens, hay que redibujar al cambiarlo
+  }, [g, k, pueblo, tema.value])
 
   if (fallo) return <p class="mt-4">No se pudo cargar el mapa ahora.</p>
   if (!g)
@@ -171,6 +183,14 @@ export function Mapa({ pueblo, fecha, url = '/api/v1/grilla.json' }: { pueblo: P
           aria-label="Hora del mapa"
         />
       </label>
+      <button
+        type="button"
+        class="mt-2 min-h-12 rounded-md border border-surco px-3 text-sm"
+        aria-pressed={pausa.value}
+        onClick={() => (pausa.value = !pausa.value)}
+      >
+        {pausa.value ? 'Mover el viento' : 'Pausar el viento'}
+      </button>
       {k < 0 ? (
         <p class="mt-2">No hay datos del mapa para esa hora.</p>
       ) : (

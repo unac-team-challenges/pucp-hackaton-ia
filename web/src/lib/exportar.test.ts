@@ -36,3 +36,20 @@ describe('archivos', () => {
     expect(tsv(P).split('\n')[0]).toBe('pueblo\tfecha\tnuestro_modelo\tglobal_gfs\tmotivo')
   })
 })
+
+describe('ics robusto', () => {
+  it('escapa comas y punto y coma y pliega líneas largas a 75 octetos', () => {
+    const raro = { ...C, nombre: 'San Luis, Áncash; Perú' }
+    const s =
+      ics(
+        raro,
+        {
+          ...D,
+          motivo: 'viento de 20 km/h: el producto se va a otra parcela, y más texto largo para forzar el plegado',
+        },
+        new Date(),
+      ) ?? ''
+    expect(s).toContain(String.raw`SUMMARY:Fumigar en San Luis\, Áncash\; Perú`)
+    for (const l of s.split('\r\n')) expect(new TextEncoder().encode(l).length).toBeLessThanOrEqual(75)
+  })
+})

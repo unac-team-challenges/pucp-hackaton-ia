@@ -31,6 +31,8 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
     if (id) pueblo.value = id
     cargar().then(
       (p) => {
+        // ?pueblo= desconocido: se ignora para que la URL no diga un pueblo y la página muestre otro
+        if (!Object.values(p.pueblos).some((x) => x.id === pueblo.value)) pueblo.value = 'huaraz'
         pronostico.value = p
       },
       (e: Error) => {

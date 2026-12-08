@@ -1,7 +1,8 @@
 // Sin señal en la chacra: la página se guarda al instalar; el pronóstico va primero a la red y, si no hay, al último guardado.
-const CACHE = 'fumigo-v1'
+// shortcut: un solo caché que no poda assets viejos; subir la versión si crece demasiado (cada build cambia los hashes).
+const CACHE = 'fumigo-v2'
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest', '/icono.svg'])))
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manual.html', '/como-funciona.html', '/manual.pdf', '/manifest.webmanifest', '/icono.svg'])))
   self.skipWaiting()
 })
 self.addEventListener('activate', (e) => {
@@ -19,7 +20,9 @@ self.addEventListener('fetch', (e) => {
     return r
   }
   if (u.pathname.startsWith('/api/') || e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(guardar).catch(() => caches.match(e.request).then((r) => r || caches.match('/'))))
+    const guardado = () => caches.match(e.request).then((r) => r || caches.match('/'))
+    // un 5xx también usa lo guardado: mejor el último pronóstico que «no disponible»
+    e.respondWith(fetch(e.request).then((r) => (r.status >= 500 ? guardado().then((g) => g || r) : guardar(r))).catch(guardado))
   } else {
     e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then(guardar)))
   }

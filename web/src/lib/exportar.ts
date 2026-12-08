@@ -20,6 +20,23 @@ const utc = (fecha: string, h: number) => {
   return t.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
 }
 
+// RFC 5545 §3.3.11 (escapar \ ; , y saltos) y §3.1 (líneas de 75 octetos como máximo, continuación con espacio).
+const texto = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n')
+function plegar(linea: string) {
+  const b = new TextEncoder().encode(linea)
+  if (b.length <= 75) return linea
+  const partes: string[] = []
+  let actual = ''
+  for (const ch of linea) {
+    if (new TextEncoder().encode(actual + ch).length > (partes.length ? 74 : 75)) {
+      partes.push(actual)
+      actual = ''
+    }
+    actual += ch
+  }
+  return [...partes, actual].join('\r\n ')
+}
+
 /** Evento de calendario (RFC 5545) con la ventana y un aviso 30 min antes; null si no hay ventana. */
 export function ics(p: Pueblo, d: Dia, ahora: Date): string | null {
   if (!d.ventana) return null
@@ -32,17 +49,19 @@ export function ics(p: Pueblo, d: Dia, ahora: Date): string | null {
     `DTSTAMP:${ahora.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
     `DTSTART:${utc(d.fecha, d.ventana[0])}`,
     `DTEND:${utc(d.fecha, d.ventana[1])}`,
-    `SUMMARY:Fumigar en ${p.nombre}`,
-    'DESCRIPTION:Pronóstico experimental (no oficial).',
+    `SUMMARY:Fumigar en ${texto(p.nombre)}`,
+    `DESCRIPTION:${texto(d.motivo ? `Después: ${d.motivo}. Pronóstico experimental (no oficial).` : 'Pronóstico experimental (no oficial).')}`,
     'BEGIN:VALARM',
     'TRIGGER:-PT30M',
     'ACTION:DISPLAY',
-    `DESCRIPTION:Fumigar en ${p.nombre}`,
+    `DESCRIPTION:Fumigar en ${texto(p.nombre)}`,
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
     '',
-  ].join('\r\n')
+  ]
+    .map(plegar)
+    .join('\r\n')
 }
 
 function filas(p: Pronostico) {
@@ -62,7 +81,8 @@ const celda = (s: string) => (/[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : 
 /** CSV para Excel en español: BOM UTF-8 (tildes) y separador «;». */
 export const csv = (p: Pronostico) => `﻿${[CAB, ...filas(p)].map((f) => f.map(celda).join(';')).join('\r\n')}\r\n`
 /** TSV para pegar directo en una hoja de cálculo. */
-export const tsv = (p: Pronostico) => [CAB, ...filas(p)].map((f) => f.join('\t')).join('\n')
+export const tsv = (p: Pronostico) =>
+  [CAB, ...filas(p)].map((f) => f.map((c) => c.replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n')
 
 export function bajar(nombre: string, texto: string, tipo: string) {
   const a = document.createElement('a')

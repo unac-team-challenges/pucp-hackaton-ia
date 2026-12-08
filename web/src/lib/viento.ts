@@ -18,6 +18,7 @@ export type Muestra = (lat: number, lon: number) => [number, number] | null
 
 /** Posición fraccional de x en un eje regular (creciente o decreciente); null si cae fuera. */
 function pos(eje: number[], x: number) {
+  if (eje.length < 2 || eje[0] === eje[eje.length - 1]) return null
   const a = eje[0] as number,
     b = eje[eje.length - 1] as number
   const f = ((x - a) / (b - a)) * (eje.length - 1)

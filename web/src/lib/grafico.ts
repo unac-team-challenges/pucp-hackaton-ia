@@ -37,7 +37,7 @@ export function svgPesas(f: Fila[], ancho = 560) {
     arriba = 28
   const min = 40,
     max = 80 // % en el eje: el cero no aporta y las diferencias son de 10–25 puntos
-  const x = (p: number) => izq + ((p - min) / (max - min)) * (ancho - izq - der)
+  const x = (p: number) => izq + ((Math.min(max, Math.max(min, p)) - min) / (max - min)) * (ancho - izq - der) // fuera del eje: al borde
   const h = arriba + f.length * alto + 8
   const marcas = [40, 50, 60, 70, 80]
     .map(

@@ -87,3 +87,21 @@ test('acciones: texto para radio al portapapeles, calendario y tabla de pueblos 
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
 })
+
+test('con el almacenamiento bloqueado la página igual funciona', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('bloqueado', 'SecurityError')
+      },
+    })
+  })
+  await abrir(page, 'normal', '/?pueblo=carhuaz', false)
+  await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
+  await page.getByRole('button', { name: /^Tema/ }).click() // no rompe aunque no pueda guardar
+})
+
+test('pueblo desconocido en el enlace: muestra Huaraz', async ({ page }) => {
+  await abrir(page, 'normal', '/?pueblo=lima')
+  await expect(page.getByLabel('Pueblo')).toHaveValue('huaraz')
+})
