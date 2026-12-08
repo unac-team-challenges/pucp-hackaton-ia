@@ -1,9 +1,11 @@
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
+import { Acciones } from './componentes/Acciones'
 import { Cinta } from './componentes/Cinta'
 import { Dias } from './componentes/Dias'
 import { abrirGuia, Guia } from './componentes/Guia'
 import { Mapa } from './componentes/Mapa'
+import { Tablero } from './componentes/Tablero'
 import { BotonTema } from './componentes/Tema'
 import { Veredicto } from './componentes/Veredicto'
 import { cargar, diaDe, estado, type Pronostico } from './lib/contrato'
@@ -126,6 +128,8 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
           </div>
         )}
       </div>
+      {e.frescura !== 'muy_viejo' && dia && pb && <Acciones pueblo={pb} dia={dia} ahora={ahora} />}
+      <Tablero p={p} />
       <footer class="mt-10 border-t border-surco pt-3 text-sm text-tinta-2">
         <p>Actualizado hace {e.horas} h.</p>
         <p>{p.atribucion}</p>

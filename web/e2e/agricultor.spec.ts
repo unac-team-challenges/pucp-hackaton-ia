@@ -65,3 +65,25 @@ test.describe('con service worker', () => {
     await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
   })
 })
+
+test('acciones: texto para radio al portapapeles, calendario y tabla de pueblos en CSV', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await abrir(page)
+  await page.getByRole('button', { name: 'Texto para radio' }).click()
+  await expect(page.getByRole('status').first()).toHaveText('Texto para radio copiado.')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Para Carhuaz, este martes 8/)
+  const [ics] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Agregar al calendario' }).click(),
+  ])
+  expect(ics.suggestedFilename()).toBe('fumigar-carhuaz-2026-12-08.ics')
+  await page.getByText('Todos los pueblos (para técnicos)').click()
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(11)
+  const [hoja] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Bajar CSV' }).click(),
+  ])
+  expect(hoja.suggestedFilename()).toBe('fumigo-pueblos.csv')
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
+})
