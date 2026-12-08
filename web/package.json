@@ -1,0 +1,30 @@
+{
+  "name": "fumigo-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "api:local": "rm -rf public/api && mkdir -p public/api && cp -r ../app/salidas/api/v1 public/api/v1"
+  },
+  "dependencies": {
+    "@preact/signals": "2.11.4",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@preact/preset-vite": "2.10.6",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/preact": "3.2.6",
+    "jsdom": "31.0.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,13 @@
+/* Tokens de 10_stack_y_despliegue/05 §3. Hex de referencia (contraste medido) en el comentario; valor en OKLCH. */
+:root {
+  color-scheme: light dark;
+  --suelo: light-dark(oklch(94.8% 0.016 83), oklch(18.8% 0.009 85)); /* #F3EDE2 / #15130F */
+  --tinta: light-dark(oklch(21.9% 0.008 85), oklch(93.9% 0.02 85)); /* #1C1A16 / #F1EADC */
+  --tinta-2: light-dark(oklch(38.8% 0.027 90), oklch(75.9% 0.031 88)); /* #4A4434 / #B9B09B */
+  --surco: light-dark(oklch(85.7% 0.028 84), oklch(31.9% 0.015 85)); /* #D9CFBC / #36322A */
+  --fumiga: light-dark(oklch(47.5% 0.095 150), oklch(73.8% 0.116 152)); /* #2E6B3F / #6FBF85 */
+  --cuidado: light-dark(oklch(50.8% 0.108 73), oklch(78.2% 0.13 83)); /* #8A5A00 / #E0B04A */
+  --no: light-dark(oklch(48.6% 0.15 33), oklch(73.7% 0.131 35)); /* #A3341F / #F08A70 */
+  --global: light-dark(oklch(62.1% 0.022 88), oklch(57.1% 0.021 86)); /* #8C8678 / #7D776A */
+  --hielo: light-dark(oklch(46.0% 0.071 236), oklch(78.9% 0.07 232)); /* #2C5E7A / #8CC3E0 */
+}

@@ -1,0 +1,62 @@
+"""Arma contrato/ejemplos/ (fixtures de la web) a partir de una API real: python contrato/generar_ejemplos.py app/salidas/api/v1
+
+Hora de referencia de los ejemplos: AHORA = 2026-12-08T15:00:00Z (10:00 en Lima). La web debe fijar ese reloj en sus pruebas.
+"""
+import copy
+import json
+import sys
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent / 'ejemplos'
+AHORA = '2026-12-08T15:00:00Z'
+
+
+def guardar(nombre, doc):
+    (AQUI / f'{nombre}.json').write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n')
+
+
+def horas(doc):
+    return (h for p in doc['pueblos'].values() for d in p['dias'] for h in d['horas'])
+
+
+def sin_ventanas(doc, motivo):
+    for p in doc['pueblos'].values():
+        for d in p['dias']:
+            d.update(ventana=None, texto='sin hora buena', motivo=motivo)
+
+
+def main(api):
+    api = Path(api); AQUI.mkdir(exist_ok=True)
+    base = json.loads((api / 'pronostico.json').read_text())
+    base.update(generado_utc='2026-12-08T14:00:00Z', descargado_utc='2026120813')   # 1 h antes de AHORA
+    guardar('pronostico_normal', base)
+
+    d = copy.deepcopy(base)
+    for h in horas(d):
+        h['c'] = 1 if h['c'] == 0 else h['c']
+    sin_ventanas(d, 'viento de 18 km/h: el producto se va a otra parcela'); guardar('pronostico_sin_ventana', d)
+
+    d = copy.deepcopy(base)
+    for h in horas(d):
+        h['c'] = 2
+    sin_ventanas(d, 'viento de 25 km/h: el producto se va a otra parcela'); guardar('pronostico_todo_rojo', d)
+
+    d = copy.deepcopy(base); d['fuera_rango'] = {'RH': 0.31, 'T': 0.12, 'U': 0.0, 'V': 0.02}; guardar('pronostico_fuera_rango', d)
+    d = copy.deepcopy(base); d.update(generado_utc='2026-12-08T01:00:00Z', descargado_utc='2026120800'); guardar('pronostico_viejo', d)   # 14 h
+    d = copy.deepcopy(base); d.update(generado_utc='2026-12-07T05:00:00Z', descargado_utc='2026120704'); guardar('pronostico_muy_viejo', d)   # 34 h
+
+    d = copy.deepcopy(base)   # parcial: un solo día en todos y un pueblo sin días
+    for p in d['pueblos'].values():
+        p['dias'] = p['dias'][:1]
+    next(iter(d['pueblos'].values()))['dias'] = []
+    guardar('pronostico_parcial', d)
+
+    guardar('pueblo_carhuaz', base['pueblos']['Carhuaz'])
+    g = json.loads((api / 'grilla.json').read_text())
+    g['horas'] = g['horas'][:13]; g['gfs']['horas'] = g['gfs']['horas'][:13]   # 13 horas para que el ejemplo pese poco
+    (AQUI / 'grilla_normal.json').write_text(json.dumps(g, separators=(',', ':')) + '\n')
+    guardar('validacion_estaciones', json.loads((api / 'validacion.json').read_text()))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else 'app/salidas/api/v1')

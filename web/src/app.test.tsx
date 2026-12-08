@@ -1,0 +1,44 @@
+import { cleanup, render, screen } from '@testing-library/preact'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import muyViejo from '../../contrato/ejemplos/pronostico_muy_viejo.json'
+import normal from '../../contrato/ejemplos/pronostico_normal.json'
+import sinVentana from '../../contrato/ejemplos/pronostico_sin_ventana.json'
+import { App, error, pronostico } from './app'
+
+const AHORA = new Date('2026-12-08T15:00:00Z')
+const con = (doc: unknown) =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify(doc))),
+  )
+
+describe('App', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    pronostico.value = null
+    error.value = null
+  })
+  it('muestra la ventana de hoy', async () => {
+    con(normal)
+    render(<App ahora={AHORA} />)
+    expect(await screen.findByText(/✔ Fumiga de \d+:00 a \d+:00/)).toBeTruthy()
+  })
+  it('sin ventana', async () => {
+    con(sinVentana)
+    render(<App ahora={AHORA} />)
+    expect(await screen.findByText('✕ Hoy no hay hora buena')).toBeTruthy()
+  })
+  it('muy viejo: no da veredicto', async () => {
+    con(muyViejo)
+    render(<App ahora={AHORA} />)
+    expect((await screen.findByRole('alert')).textContent).toMatch(/no lo uses/)
+  })
+  it('error de red visible', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 503 })),
+    )
+    render(<App ahora={AHORA} />)
+    expect((await screen.findByRole('alert')).textContent).toMatch(/503/)
+  })
+})

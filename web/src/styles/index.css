@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Utilidades de Tailwind sobre los tokens semánticos: bg-suelo, text-tinta, text-fumiga, border-surco… */
+@theme inline {
+  --color-suelo: var(--suelo);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-surco: var(--surco);
+  --color-fumiga: var(--fumiga);
+  --color-cuidado: var(--cuidado);
+  --color-no: var(--no);
+  --color-global: var(--global);
+  --color-hielo: var(--hielo);
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --dur-0: 0ms;
+  --dur-1: 150ms;
+  --dur-2: 300ms;
+}
+
+@layer base {
+  html {
+    font-size: 112.5%; /* 18 px: se lee al sol y hay usuarios mayores (05 §4) */
+    font-variant-numeric: tabular-nums;
+  }
+  body {
+    @apply bg-suelo text-tinta font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--hielo);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0ms !important;
+      transition-duration: 0ms !important;
+    }
+  }
+}
