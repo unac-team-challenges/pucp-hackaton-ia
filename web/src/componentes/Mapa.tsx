@@ -452,7 +452,7 @@ export function Mapa({
           ).map(([v, t]) => (
             <label
               key={v}
-              class={`flex min-h-12 cursor-pointer items-center rounded-md border px-3 text-sm has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-hielo ${vista === v ? 'border-tinta bg-tinta text-suelo' : 'border-surco'}`}
+              class={`flex min-h-12 cursor-pointer items-center rounded-full border bg-suelo px-4 font-bold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-hielo ${vista === v ? 'border-tinta bg-tinta text-suelo' : 'border-surco'}`}
             >
               <input
                 type="radio"
@@ -478,7 +478,7 @@ export function Mapa({
             aria-controls={`${id}-panel`}
             tabIndex={capa === c ? 0 : -1}
             onClick={() => elegirCapa(c)}
-            class={`min-h-12 rounded-md border px-3 text-sm ${capa === c ? 'border-tinta bg-tinta text-suelo' : 'border-surco'}`}
+            class={`min-h-12 rounded-full border bg-suelo px-4 font-bold ${capa === c ? 'border-tinta bg-tinta text-suelo' : 'border-surco'}`}
           >
             {t}
           </button>
@@ -562,7 +562,7 @@ export function Mapa({
       </p>
       <button
         type="button"
-        class="mt-2 min-h-12 rounded-md border border-surco px-3 text-sm"
+        class="mt-2 min-h-12 rounded-full border border-surco bg-suelo px-4 font-bold"
         aria-pressed={pausa.value}
         onClick={() => (pausa.value = !pausa.value)}
       >
