@@ -1,0 +1,33 @@
+@reference "../styles/index.css";
+
+/* El afiche siempre en claro: se imprime, y la tinta clara sobre papel blanco no se lee. */
+:root {
+  color-scheme: light;
+}
+.afiche {
+  max-width: 190mm;
+}
+@layer components {
+  .celda {
+    @apply flex items-center justify-center rounded-[2px] font-bold text-suelo;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .no-imprimir {
+    display: none;
+  }
+  html {
+    font-size: 15px;
+  }
+  .afiche section {
+    break-inside: avoid;
+  }
+}

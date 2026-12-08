@@ -2,7 +2,7 @@
 // shortcut: un solo caché que no poda assets viejos; subir la versión si crece demasiado (cada build cambia los hashes).
 const CACHE = 'fumigo-v3'
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manual.html', '/como-funciona.html', '/terminos.html', '/estado.html', '/manual.pdf', '/manifest.webmanifest', '/icono.svg'])))
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manual.html', '/como-funciona.html', '/terminos.html', '/estado.html', '/afiche.html', '/manual.pdf', '/manifest.webmanifest', '/icono.svg'])))
   self.skipWaiting()
 })
 self.addEventListener('activate', (e) => {

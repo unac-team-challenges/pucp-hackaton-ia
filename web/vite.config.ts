@@ -16,6 +16,7 @@ export default defineConfig({
         como: 'como-funciona.html',
         terminos: 'terminos.html',
         estado: 'estado.html',
+        afiche: 'afiche.html',
       },
     },
   },

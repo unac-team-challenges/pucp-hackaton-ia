@@ -1,14 +1,21 @@
-import { useState } from 'preact/hooks'
+import { useRef, useState } from 'preact/hooks'
 import type { Dia, Pueblo } from '../lib/contrato'
 import { instalacion, leer, voz } from '../lib/dispositivo'
 import { bajar, ics, textoCorto, textoRadio } from '../lib/exportar'
+import { enlacePueblo, qrSvg } from '../lib/qr'
 
 const BOTON = 'min-h-12 rounded-md border border-surco px-3 text-sm'
 
 /** Compartir, copiar, texto para radio y calendario (11_funcionalidades/14 §2, panel Veredicto). */
 export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; dia: Dia; ahora?: Date }) {
   const [aviso, setAviso] = useState('')
-  const enlace = () => `${location.origin}/?pueblo=${pueblo.id}`
+  const [qr, setQr] = useState('')
+  const dialogo = useRef<HTMLDialogElement>(null)
+  const enlace = () => enlacePueblo(location.origin, pueblo.id)
+  const verQr = async () => {
+    setQr(await qrSvg(enlace()))
+    dialogo.current?.showModal()
+  }
   const copiar = async (t: string, que: string) => {
     try {
       await navigator.clipboard.writeText(t)
@@ -42,6 +49,12 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
         <button type="button" class={BOTON} onClick={() => copiar(textoRadio(pueblo, dia), 'Texto para radio')}>
           Texto para radio
         </button>
+        <button type="button" class={BOTON} onClick={verQr}>
+          Código QR
+        </button>
+        <a class={`${BOTON} leading-[3rem]`} href={`/afiche.html?pueblo=${encodeURIComponent(pueblo.id)}`}>
+          Afiche para imprimir
+        </a>
         {evento && (
           <button
             type="button"
@@ -67,6 +80,25 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
       <p role="status" class="mt-1 min-h-6 text-sm text-tinta-2">
         {aviso}
       </p>
+      <dialog
+        ref={dialogo}
+        aria-labelledby="t-qr"
+        class="m-auto max-w-[min(22rem,92vw)] rounded-md border border-surco bg-suelo p-4 text-tinta backdrop:bg-black/50"
+      >
+        <h2 id="t-qr" class="font-bold">
+          {pueblo.nombre}: escanéalo con otro teléfono
+        </h2>
+        {/* SVG de uqr con nuestra propia URL: no lleva texto de terceros */}
+        <div class="mt-3 bg-white p-2" role="img" aria-label={`Código QR que abre ${enlace()}`}>
+          <div aria-hidden="true" class="[&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} />
+        </div>
+        <p class="mt-2 text-sm break-all text-tinta-2">{enlace()}</p>
+        <form method="dialog" class="mt-3">
+          <button type="submit" class="min-h-12 w-full rounded-md border border-surco px-3">
+            Cerrar
+          </button>
+        </form>
+      </dialog>
     </div>
   )
 }
