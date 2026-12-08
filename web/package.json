@@ -12,6 +12,8 @@
     "format": "biome check --write .",
     "api:local": "rm -rf public/api && mkdir -p public/api && cp -r ../app/salidas/api/v1 public/api/v1",
     "e2e": "playwright test",
+    "visual": "sh e2e/visual.sh",
+    "visual:base": "sh e2e/visual.sh --update-snapshots",
     "lighthouse": "CHROME_PATH=$(ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | head -1) pnpm dlx lighthouse@13.7.0 http://127.0.0.1:4173/?pueblo=carhuaz --quiet --chrome-flags='--headless=new' --only-categories=performance,accessibility,best-practices,seo --output=html --output-path=e2e/.informe/lighthouse.html",
     "manual": "GENERAR_MANUAL=1 playwright test e2e/manual.spec.ts -g 'genera'",
     "integracion": "rm -rf public/api && mkdir -p public/api && cp -r ../../producto_mvp/app/salidas/api/v1 public/api/v1 2>/dev/null || cp -r ../app/salidas/api/v1 public/api/v1; INTEGRACION=1 playwright test e2e/integracion.spec.ts; s=$?; rm -rf public/api; exit $s"

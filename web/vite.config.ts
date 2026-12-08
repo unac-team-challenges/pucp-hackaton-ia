@@ -17,6 +17,7 @@ export default defineConfig({
         terminos: 'terminos.html',
         estado: 'estado.html',
         afiche: 'afiche.html',
+        lab: 'lab.html', // laboratorio visual: noindex, sin enlace ni precache
       },
     },
   },

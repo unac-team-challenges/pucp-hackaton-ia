@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
 import { Acciones } from './componentes/Acciones'
+import { Avisos } from './componentes/Avisos'
 import { Ciencia } from './componentes/Ciencia'
 import { Cinta } from './componentes/Cinta'
 import { Dias } from './componentes/Dias'
@@ -147,19 +148,13 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
             </select>
           </label>
           {pb && pb.dias.length > 0 && <Dias dias={pb.dias} elegido={dia?.fecha ?? ''} elegir={elegirFecha} />}
-          {e.frescura === 'muy_viejo' ? (
-            <p class="mt-4 text-xl font-bold text-no" role="alert">
-              El pronóstico tiene {e.horas} h: no lo uses para decidir hoy.
-            </p>
-          ) : dia && pb ? (
-            <Veredicto dia={dia} pueblo={pb} hoy={horaLima(ahora).fecha} elegir={elegirFecha} />
-          ) : (
-            <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
-          )}
-          {e.frescura === 'viejo' && <p class="mt-2 text-cuidado">Ojo: este pronóstico es de hace {e.horas} h.</p>}
-          {e.fueraRango && (
-            <p class="mt-2 text-cuidado">Hoy el clima sale de lo que el modelo conoce: tómalo con más cuidado.</p>
-          )}
+          <Avisos e={e}>
+            {dia && pb ? (
+              <Veredicto dia={dia} pueblo={pb} hoy={horaLima(ahora).fecha} elegir={elegirFecha} />
+            ) : (
+              <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
+            )}
+          </Avisos>
         </div>
         {e.frescura !== 'muy_viejo' && dia && (
           <div>
