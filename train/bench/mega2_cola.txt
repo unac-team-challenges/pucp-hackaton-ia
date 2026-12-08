@@ -1,0 +1,14 @@
+# nombre  semilla  opciones extra sobre la súper red (bt_attn.sh; la última aparición de una opción manda)
+# Mega test 2: cambios ESTRUCTURALES (arquitectura, entradas, combinación), no ajustes de una opción.
+super_combo       0 --metric --lr 4e-3 --drop 0 --bs 16 --roll 72,168,336
+super_dil         0 --arch starter --dil
+super_st          0 --arch starter
+super_unet        0 --arch unet
+super_stfilm      0 --arch starter --film
+super_win12       0 --win -12,-9,-6,-3,-2,-1,0
+super_fmos        0 --fine fis,ini,valle,mos
+super_seed1       1 --epochs 35
+super_dil_combo   0 --arch starter --dil --metric --lr 4e-3 --drop 0 --bs 16 --roll 72,168,336
+super_st_combo    0 --arch starter --metric --lr 4e-3 --drop 0 --bs 16 --roll 72,168,336
+super_unet_combo  0 --arch unet --metric --lr 4e-3 --drop 0 --bs 16 --roll 72,168,336
+super_dilfilm     0 --arch starter --dil --film
