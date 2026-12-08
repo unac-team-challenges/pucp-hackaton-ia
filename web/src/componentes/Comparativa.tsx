@@ -175,7 +175,7 @@ export function Comparativa({ p }: { p: Pronostico }) {
       <h3 class="mt-8 text-lg font-bold">Sin datos frente a con datos</h3>
       <ul class="mt-3 grid gap-3 lg:grid-cols-2">
         {R.map((r) => (
-          <li key={r.que} class="rounded-2xl border border-surco bg-suelo p-4">
+          <li key={r.que} class="levanta rounded-2xl border border-surco bg-suelo p-4">
             <p class="font-bold">{r.que}</p>
             <div class="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
               <p>

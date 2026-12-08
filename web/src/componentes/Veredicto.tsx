@@ -70,7 +70,7 @@ export function Veredicto({
       {otro && otro.motivo !== 'ninguno' && (
         <button
           type="button"
-          class="boton mt-4 min-h-12 rounded-full border-2 border-white/70 bg-white/10 px-5 text-left font-bold text-white backdrop-blur-sm hover:bg-white/20"
+          class="boton mt-4 min-h-11 rounded-full border-2 border-white/70 bg-white/10 px-5 text-left font-bold text-white backdrop-blur-sm hover:bg-white/20"
           onClick={() => elegir(otro.fecha)}
         >
           {otro.motivo === 'no_hoy' ? 'El ' : 'Más tiempo el '}

@@ -4,24 +4,49 @@ import { porQue } from './consejos'
 import type { Pronostico } from './contrato'
 import { etiquetaHora, fechaCorta, SIGNIFICADO } from './texto'
 
-export type Respuesta = { texto: string; fuente?: string; sugerir?: string[] }
+/** ir: sección de la página a la que lleva la respuesta; ya = el asistente baja solo hasta allí. */
+export type Respuesta = {
+  texto: string
+  fuente?: string
+  sugerir?: string[]
+  ir?: { id: string; nombre: string; ya?: boolean }
+}
 export type Contexto = { p: Pronostico; pueblo: string; fecha: string; hoy: string }
 
-export const SUGERENCIAS = [
-  '¿A qué hora fumigo hoy?',
-  '¿Y mañana?',
-  '¿Cuál es el mejor día?',
-  '¿Por qué no a las 3?',
-  '¿Qué es ΔT?',
-  '¿Cuánto puedo confiar?',
-  '¿Y en Yungay?',
-  '¿Va a llover?',
+/** Preguntas sugeridas, agrupadas por lo que resuelven. */
+export const GRUPOS: [string, string[]][] = [
+  ['¿Cuándo?', ['¿A qué hora fumigo hoy?', '¿Y mañana?', '¿Cuál es el mejor día?', '¿Y en Yungay?']],
+  ['¿Por qué?', ['¿Por qué no a las 3?', '¿Qué es ΔT?', '¿Cuánto puedo confiar?', '¿Va a llover?']],
+  ['Llévame a…', ['Llévame al mapa', 'Comparar pueblos', 'Ver las fuentes']],
+]
+export const SUGERENCIAS = GRUPOS.flatMap(([, q]) => q)
+
+// palabras que piden ir a una parte de la página, y a cuál
+const LUGARES: [string[], string, string][] = [
+  [['mapa', 'relieve', '3d', 'satelite'], 't-zona', 'el mapa'],
+  [['comparar', 'pueblos', 'tabla', 'csv', 'excel', 'informe', 'pdf'], 't-comparar', 'la tabla de pueblos'],
+  [['fuente', 'estudio', 'referencia'], 't-fuentes', 'las fuentes'],
+  [['grafico', '3 dias', 'tres dias', 'tendencia'], 't-tendencia', 'los 3 días'],
+  [['hora por hora', 'cinta'], 't-cinta', 'hora por hora'],
+  [['consejo', 'recomend'], 't-consejos', 'los consejos'],
+  [['compart', 'whatsapp', 'radio', 'qr', 'calendario', 'afiche', 'imprim'], 't-acciones', 'compartir'],
+  [['senamhi', 'senasa', 'conect', 'api'], 't-conecta', 'Conéctalo'],
+  [['pregunta', 'faq', 'dudas'], 't-preguntas', 'las preguntas frecuentes'],
+  [['como lo saben', 'como lo sabemos', 'paper', 'kaggle', 'estacion'], 't-ciencia', 'cómo lo sabemos'],
+  [['arriba', 'inicio', 'portada'], 't-hoy', 'el inicio'],
 ]
 const limpio = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/δ|∆/g, 'delta ')
 const tiene = (q: string, ...p: string[]) => p.some((x) => q.includes(x))
 
 export function responder(pregunta: string, ctx: Contexto): Respuesta {
   const q = limpio(pregunta)
+  // «llévame al mapa», «dónde está la tabla», «ver las fuentes»: baja hasta esa parte
+  if (tiene(q, 'llevame', 'ir a', 'ir al', 'vamos', 'donde esta', 'donde veo', 'muestrame', 'ver ', 'abre', 'ensen')) {
+    const l = LUGARES.find(([p]) => tiene(q, ...p))
+    if (l) return { texto: `Te llevo a ${l[2]}.`, ir: { id: l[1], nombre: l[2], ya: true } }
+  }
+  const lugar = LUGARES.find(([p]) => p.some((x) => q === x || q === `${x}s`))
+  if (lugar) return { texto: `Te llevo a ${lugar[2]}.`, ir: { id: lugar[1], nombre: lugar[2], ya: true } }
   const pueblos = Object.values(ctx.p.pueblos)
   const otro = pueblos.find((x) => q.includes(limpio(x.nombre)))
   const pb = otro ?? pueblos.find((x) => x.id === ctx.pueblo)
@@ -47,6 +72,7 @@ export function responder(pregunta: string, ctx: Contexto): Respuesta {
       texto:
         'Nuestro modelo no pronostica lluvia. Una lluvia poco después de fumigar le quita eficacia al producto: mira los avisos del SENAMHI antes de salir.',
       fuente: 'tofoli',
+      ir: { id: 't-conecta', nombre: 'los avisos del SENAMHI' },
     }
   if (tiene(q, 'rancha', 'tizon', 'hongo'))
     return {
@@ -92,6 +118,7 @@ export function responder(pregunta: string, ctx: Contexto): Respuesta {
       texto: m?.ventana
         ? `En ${pb.nombre}, el mejor de los 3 días es el ${fechaCorta(m.fecha)}, ${m.texto}.`
         : `En ${pb.nombre} ningún día de los 3 tiene hora buena.`,
+      ir: { id: 't-tendencia', nombre: 'los 3 días' },
     }
   }
   if (pide !== null) return { texto: `En ${pb.nombre}, ${frase(d)}.` }
@@ -101,11 +128,12 @@ export function responder(pregunta: string, ctx: Contexto): Respuesta {
     return {
       texto: `En ${pb.nombre} el viento llega a ${max} km/h${fuerte ? `; desde las ${fuerte.h} pasa de 15 km/h y el producto se va a otra parcela` : ', sin pasar de 15 km/h'}.`,
       fuente: 'senasa',
+      ir: { id: 't-cinta', nombre: 'el viento hora por hora' },
     }
   }
   if (otro || tiene(q, 'hoy', 'ahora', 'hora', 'fumig', 'cuando'))
     return d
       ? { texto: `En ${pb.nombre}, ${frase(d)}. ${d.motivo ? `${d.motivo}.` : ''}`.trim() }
       : { texto: `Todavía no hay pronóstico para ${pb.nombre}.` }
-  return { texto: 'No entendí. Prueba con una de estas preguntas:', sugerir: SUGERENCIAS.slice(0, 5) }
+  return { texto: 'No entendí. Prueba con una de estas preguntas:', sugerir: SUGERENCIAS.slice(0, 4) }
 }

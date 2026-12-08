@@ -48,4 +48,10 @@ describe('responder', () => {
     expect(r.texto).toMatch(/No entendí/)
     expect(r.sugerir?.length).toBeGreaterThan(2)
   })
+  it('lleva a una parte de la página cuando se le pide', () => {
+    expect(responder('llévame al mapa', ctx).ir).toEqual({ id: 't-zona', nombre: 'el mapa', ya: true })
+    expect(responder('¿dónde está la tabla?', ctx).ir?.id).toBe('t-comparar')
+    expect(responder('fuentes', ctx).ir?.id).toBe('t-fuentes')
+    expect(responder('¿por qué no a las 3?', ctx).ir).toBeUndefined()
+  })
 })

@@ -12,17 +12,17 @@
         if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.tema = t
       } catch (e) {}
     </script>
-    <link rel="icon" href="/icono.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icono.svg?v=2" type="image/svg+xml" />
     <title>Manual · ¿A qué hora fumigo hoy?</title>
     <script type="module" src="/src/manual/manual.ts"></script>
   </head>
   <body>
-    <main class="manual mx-auto max-w-3xl p-4">
+    <main class="manual mx-auto max-w-6xl p-4">
       <header class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="text-2xl font-bold">Manual de uso</h1>
         <nav class="flex gap-2 print:hidden">
-          <a class="min-h-12 rounded-md border border-surco px-3 leading-[3rem]" href="/">Volver a la página</a>
-          <a class="min-h-12 rounded-md bg-tinta px-3 leading-[3rem] text-suelo" href="/manual.pdf" download>Bajar en PDF</a>
+          <a class="boton min-h-10 rounded-full border border-surco px-4 text-sm leading-10" href="/">Volver a la página</a>
+          <a class="boton min-h-10 rounded-full bg-tinta px-4 text-sm leading-10 text-suelo" href="/manual.pdf" download>Bajar en PDF</a>
         </nav>
       </header>
       <p class="mt-2 text-tinta-2">
@@ -30,6 +30,8 @@
         los detalles técnicos.
       </p>
 
+      <nav id="indice-manual" aria-label="Partes del manual" class="indice sticky top-2 z-30 my-4 rounded-full border border-surco p-1.5 print:hidden"></nav>
+      <div class="manual-grid">
       <section aria-labelledby="m-que">
         <h2 id="m-que">1. Qué hace la página</h2>
         <p>
@@ -199,7 +201,7 @@
         <h2 id="m-glosario">10. Glosario (para técnicos)</h2>
         <dl>
           <dt>Regla de la hora buena</dt>
-          <dd>Verde si ΔT está entre 2 y 8 °C y el viento entre 3 y 15 km/h. Ámbar si ΔT ≤ 10 °C y viento ≤ 20 km/h. Rojo lo demás. Se evalúa de 6 a 17 h de Lima.</dd>
+          <dd>Fumiga (azul) si ΔT está entre 2 y 8 °C y el viento entre 3 y 15 km/h. Con cuidado (dorado) si ΔT ≤ 10 °C y viento ≤ 20 km/h. No fumigues (granito rayado) lo demás. Se evalúa de 6 a 17 h de Lima.</dd>
           <dt>ΔT</dt>
           <dd>Temperatura menos temperatura de bulbo húmedo, corregida por la presión de la altitud. Mide qué tan rápido se evapora la gota.</dd>
           <dt>Pronóstico global (GFS)</dt>
@@ -218,6 +220,7 @@
           <dd><code>/api/v1/pronostico.json</code> y <code>/api/v1/openapi.json</code>. Uso no comercial (CC BY 4.0).</dd>
         </dl>
       </section>
+      </div>
     </main>
   </body>
 </html>

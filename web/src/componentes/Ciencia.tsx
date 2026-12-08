@@ -92,7 +92,7 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
             }
           >
             <a
-              class="boton inline-flex min-h-12 items-center rounded-md border border-tinta px-3 font-bold"
+              class="boton inline-flex min-h-11 items-center rounded-md border border-tinta px-3 font-bold"
               href={PAPER.url}
               target="_blank"
               rel="noopener"

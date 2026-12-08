@@ -31,11 +31,7 @@
   body {
     @apply text-tinta font-sans antialiased;
     /* El fondo toma el color de la hora elegida (verde, ámbar o rojo) y cambia con suavidad al elegir otra. */
-    background:
-      radial-gradient(70rem 40rem at 15% -8rem, color-mix(in oklab, var(--tono) 22%, transparent), transparent 70%),
-      radial-gradient(60rem 36rem at 100% 30%, color-mix(in oklab, var(--hielo) 9%, transparent), transparent 70%),
-      var(--suelo);
-    background-attachment: fixed;
+    background: var(--suelo);
     transition: --tono 700ms ease;
   }
   :focus-visible {
@@ -147,6 +143,8 @@
     transition:
       background-color var(--dur-1),
       border-color var(--dur-1),
+      translate var(--dur-1),
+      box-shadow var(--dur-1),
       scale var(--dur-1);
   }
   .boton:active {
@@ -154,7 +152,26 @@
   }
   @media (hover: hover) {
     .boton:hover {
-      border-color: var(--tinta-2);
+      border-color: var(--fumiga);
+      translate: 0 -2px;
+      box-shadow: 0 8px 18px -10px color-mix(in oklab, var(--fumiga) 70%, transparent);
+    }
+    summary:hover {
+      color: var(--fumiga);
+    }
+    tbody tr:hover {
+      background: color-mix(in oklab, var(--fumiga) 10%, transparent);
+    }
+    .levanta {
+      transition:
+        translate var(--dur-1),
+        border-color var(--dur-1),
+        box-shadow var(--dur-1);
+    }
+    .levanta:hover {
+      translate: 0 -3px;
+      border-color: color-mix(in oklab, var(--fumiga) 60%, var(--surco));
+      box-shadow: 0 14px 30px -18px color-mix(in oklab, var(--tinta) 60%, transparent);
     }
   }
 
@@ -496,5 +513,126 @@ html[data-listo] #carga {
     content: " (" attr(href) ")";
     font-size: 0.75em;
     word-break: break-all;
+  }
+}
+
+/* ── Capas: un solo fondo vivo (cielo de la hora + cordillera) y el contenido encima, cada bloque con su fondo ── */
+@property --fondo-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2668b8;
+}
+@property --fondo-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a0cef2;
+}
+:root {
+  transition:
+    --fondo-a 900ms ease,
+    --fondo-b 900ms ease;
+}
+.fondo-cielo {
+  background: linear-gradient(var(--fondo-a), var(--fondo-b));
+  opacity: 0.55;
+}
+.fondo {
+  background: var(--suelo);
+}
+.fondo-sol {
+  background: radial-gradient(
+    circle,
+    #ffe08a 0 22%,
+    color-mix(in oklab, #ffc94a 45%, transparent) 30%,
+    transparent 68%
+  );
+  opacity: 0.6;
+  transition:
+    left 900ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fondo-monte.lejos {
+  fill: color-mix(in oklab, var(--monte-lejos) 70%, var(--suelo));
+}
+.fondo-monte.cerca {
+  fill: color-mix(in oklab, var(--monte-cerca) 75%, var(--suelo));
+}
+.fondo-monte .nieve {
+  fill: var(--nieve);
+  opacity: 0.8;
+}
+[data-tema="oscuro"] .fondo-cielo {
+  opacity: 0.32;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .fondo-cielo {
+    opacity: 0.32;
+  }
+}
+/* al bajar, la cordillera sube despacio: la lejana menos que la cercana (profundidad) */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fondo-monte {
+      animation: subir linear both;
+      animation-timeline: scroll(root);
+    }
+    .fondo-monte.lejos {
+      --desde: 14vh;
+    }
+    .fondo-monte.cerca {
+      --desde: 26vh;
+    }
+    .fondo-cielo {
+      animation: atardecer linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes subir {
+  from {
+    translate: 0 var(--desde);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes atardecer {
+  to {
+    filter: saturate(1.25) hue-rotate(-12deg);
+  }
+}
+.capa {
+  position: relative;
+  border: 1px solid color-mix(in oklab, var(--surco) 80%, transparent);
+  border-radius: 1.75rem;
+  background: color-mix(in oklab, var(--suelo) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  padding: clamp(1rem, 2.6vw, 2rem);
+  box-shadow: 0 24px 48px -36px rgb(0 0 0 / 0.55);
+}
+.capa .revelar {
+  animation: none !important;
+}
+.indice {
+  background: color-mix(in oklab, var(--suelo) 72%, transparent);
+  box-shadow: 0 10px 30px -20px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(12px);
+}
+.sin-barra {
+  scrollbar-width: none;
+}
+.sin-barra::-webkit-scrollbar {
+  display: none;
+}
+[id^="t-"] {
+  scroll-margin-top: 4.5rem;
+}
+@media print {
+  .capa {
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    background: none;
+    padding: 0;
   }
 }

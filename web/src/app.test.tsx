@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/preact'
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import muyViejo from '../../contrato/ejemplos/pronostico_muy_viejo.json'
 import normal from '../../contrato/ejemplos/pronostico_normal.json'
@@ -34,6 +34,19 @@ describe('App', () => {
     vi.advanceTimersByTime(60_000)
     expect(await screen.findByText('Empieza en 59 min')).toBeTruthy()
     vi.useRealTimers()
+  })
+  it('al cambiar de día se conserva la hora elegida', async () => {
+    localStorage.setItem('guia-vista', '1') // sin la guía de la primera visita encima
+    Element.prototype.scrollIntoView ??= () => {}
+    con(normal)
+    render(<App ahora={AHORA} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^3 de la tarde: .*Ver el detalle/ }))
+    const dias = screen.getByRole('group', { name: 'Día' })
+    const otro = [...dias.querySelectorAll('button')].find((b) => b.getAttribute('aria-pressed') === 'false')
+    if (!otro) throw new Error('no hay otro día')
+    fireEvent.click(otro)
+    await new Promise((r) => setTimeout(r, 0))
+    expect(screen.getByRole('button', { name: /^3 de la tarde: .*Ver el detalle/, pressed: true })).toBeTruthy()
   })
   it('sin ventana', async () => {
     con(sinVentana)

@@ -16,7 +16,7 @@ export function Consejos({ dias, fecha, hoy }: { dias: Dia[]; fecha: string; hoy
       </h2>
       <ul class="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {c.map((x) => (
-          <li key={x.id} class="flex gap-3 rounded-2xl border border-surco bg-suelo p-3">
+          <li key={x.id} class="flex gap-3 levanta rounded-2xl border border-surco bg-suelo p-3">
             <span
               aria-hidden="true"
               class={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold text-suelo ${COLOR[x.tono]}`}

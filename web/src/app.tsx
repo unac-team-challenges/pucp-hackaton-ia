@@ -4,6 +4,7 @@ import { Acciones } from './componentes/Acciones'
 import { Asistente } from './componentes/Asistente'
 import { Avisos } from './componentes/Avisos'
 import { SelloAyer } from './componentes/Ayer'
+import { Fondo, Indice } from './componentes/Capas'
 import { Cielo } from './componentes/Cielo'
 import { Ciencia } from './componentes/Ciencia'
 import { Cinta, DetalleHora } from './componentes/Cinta'
@@ -21,6 +22,7 @@ import { BotonTema } from './componentes/Tema'
 import { Tendencia } from './componentes/Tendencia'
 import { Confianza, Veredicto } from './componentes/Veredicto'
 import { cargarAyer } from './lib/ayer'
+import { cielo } from './lib/cielo'
 import { cargar, type Dia, diaDe, estado, horaLima, type Pronostico, proximaCorrida } from './lib/contrato'
 
 // Estado global mínimo (04_stack: solo pueblo y día; sin router). El pueblo viaja en ?pueblo=carhuaz para compartir.
@@ -53,10 +55,10 @@ function conTransicion(cambio: () => void) {
     await new Promise((r) => setTimeout(r)) // Preact pinta el cambio de la señal en la siguiente vuelta
   })
 }
+// la hora elegida se conserva al cambiar de día o de pueblo: comparar las 10 de hoy con las 10 de mañana
 const elegirFecha = (f: string) =>
   conTransicion(() => {
     fecha.value = f
-    horaSel.value = null
   })
 
 /** Hora que se muestra al abrir: la de ahora si el día es hoy y es de día; si no, el inicio de la ventana; si no, 6. */
@@ -70,7 +72,6 @@ function elegirPueblo(id: string) {
   conTransicion(() => {
     pueblo.value = id
     fecha.value = ''
-    horaSel.value = null
   })
   const u = new URL(location.href)
   u.searchParams.set('pueblo', id)
@@ -152,8 +153,12 @@ export function App({ ahora: fija }: { ahora?: Date }) {
   const hx = dia?.horas.find((x) => x.h === hora)
   // el fondo de la página toma el color de la hora elegida
   useEffect(() => {
-    document.documentElement.style.setProperty('--tono', hx ? TONO[hx.c] : 'var(--hielo)')
-  }, [hx?.c])
+    const raiz = document.documentElement.style
+    raiz.setProperty('--tono', hx ? TONO[hx.c] : 'var(--hielo)')
+    const [a, b] = cielo(hora + 0.5)
+    raiz.setProperty('--fondo-a', a)
+    raiz.setProperty('--fondo-b', b)
+  }, [hx?.c, hora])
 
   if (error.value)
     return (
@@ -174,15 +179,16 @@ export function App({ ahora: fija }: { ahora?: Date }) {
   const vivo = e.frescura !== 'muy_viejo' && dia
   return (
     <main class="mx-auto max-w-6xl px-4 pb-16">
-      <header class="flex items-center justify-between gap-3 py-4">
+      <Fondo hora={hora} />
+      <header class="flex items-center justify-between gap-3 py-3">
         <h1 class="flex items-center gap-3 text-xl font-bold tracking-tight sm:text-2xl">
-          <img src="/icono.svg" alt="" width="44" height="44" class="size-11 drop-shadow-md" />
+          <img src="/icono.svg?v=2" alt="" width="40" height="40" class="size-10 drop-shadow-md" />
           ¿A qué hora fumigo hoy?
         </h1>
         <nav aria-label="Ayuda" class="flex items-center gap-2">
           <button
             type="button"
-            class="boton min-h-12 rounded-full border border-surco bg-suelo px-4 font-bold"
+            class="boton min-h-10 rounded-full border border-surco bg-suelo px-3.5 text-sm font-bold"
             onClick={abrirRecorrido}
           >
             <span class="hidden sm:inline">Guía rápida</span>
@@ -193,13 +199,14 @@ export function App({ ahora: fija }: { ahora?: Date }) {
           </button>
           <a
             href="/manual.html"
-            class="boton hidden min-h-12 rounded-full border border-surco bg-suelo px-4 leading-[3rem] sm:inline-block"
+            class="boton hidden min-h-10 rounded-full border border-surco bg-suelo px-3.5 text-sm leading-10 sm:inline-block"
           >
             Manual
           </a>
           <BotonTema />
         </nav>
       </header>
+      <Indice />
       <Recorrido />
       {pb && <Asistente ctx={{ p, pueblo: pb.id, fecha: dia?.fecha ?? '', hoy: l.fecha }} />}
       <div data-guia="pueblo" class="mb-4 flex flex-wrap items-center gap-3">
@@ -207,7 +214,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
           Pueblo
           <select
             aria-label="Pueblo"
-            class="min-h-12 flex-1 rounded-full border border-surco bg-suelo px-4 font-bold"
+            class="min-h-11 flex-1 rounded-full border border-surco bg-suelo px-4 font-bold"
             value={pb?.id}
             onChange={(ev) => elegirPueblo((ev.target as HTMLSelectElement).value)}
           >
@@ -225,11 +232,13 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         )}
       </div>
       {dia && pb ? (
-        <Cielo dia={dia} hora={hora} elegir={(h) => (horaSel.value = h)} ahora={ahoraH}>
-          <Avisos e={e}>
-            <Veredicto dia={dia} pueblo={pb} hoy={l.fecha} elegir={elegirFecha} ahora={ahora} />
-          </Avisos>
-        </Cielo>
+        <div id="t-hoy" class="ancla">
+          <Cielo dia={dia} hora={hora} elegir={(h) => (horaSel.value = h)} ahora={ahoraH}>
+            <Avisos e={e}>
+              <Veredicto dia={dia} pueblo={pb} hoy={l.fecha} elegir={elegirFecha} ahora={ahora} />
+            </Avisos>
+          </Cielo>
+        </div>
       ) : (
         <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
       )}
@@ -239,16 +248,16 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         </div>
       )}
       {vivo && pb && (
-        <div class="mt-12">
+        <div class="capa mt-10">
           <Consejos dias={pb.dias} fecha={dia.fecha} hoy={l.fecha} />
         </div>
       )}
       {vivo && pb && (
-        <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-          <div class="revelar">
+        <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div class="capa min-w-0">
             <Cinta dia={dia} hora={hora} elegir={(h) => (horaSel.value = h)} />
           </div>
-          <div class="grid content-start gap-10">
+          <div class="capa grid min-w-0 content-start gap-10">
             <div>
               <Confianza pueblo={pb} />
               <SelloAyer />
@@ -258,7 +267,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         </div>
       )}
       {vivo && pb && (
-        <div class="mt-16">
+        <div class="capa mt-6">
           <Tendencia
             dias={pb.dias}
             fecha={dia.fecha}
@@ -277,11 +286,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         </div>
       )}
       {vivo && pb && (
-        <section
-          data-guia="mapa"
-          aria-labelledby="t-zona"
-          class="revelar mt-16 rounded-[2rem] border border-surco bg-suelo-2 p-5 sm:p-8"
-        >
+        <section data-guia="mapa" aria-labelledby="t-zona" class="capa mt-6">
           <h2 id="t-zona" class="text-2xl font-bold tracking-tight">
             Tu zona en el mapa
           </h2>
@@ -301,7 +306,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
             <>
               <button
                 type="button"
-                class="boton mt-5 min-h-14 rounded-full bg-tinta px-7 text-lg font-bold text-suelo"
+                class="boton mt-5 min-h-12 rounded-full bg-tinta px-6 font-bold text-suelo"
                 onClick={abrirMapa}
               >
                 Ver el mapa y el viento
@@ -313,28 +318,28 @@ export function App({ ahora: fija }: { ahora?: Date }) {
           )}
         </section>
       )}
-      <div data-guia="comparar" class="mt-16">
+      <div data-guia="comparar" class="capa mt-6">
         <Comparar p={p} fecha={dia?.fecha ?? ''} elegir={elegirPueblo} />
       </div>
-      <div class="mt-16">
+      <div class="capa mt-6">
         <Ciencia p={p} />
       </div>
-      <div data-guia="importa" class="mt-16">
+      <div data-guia="importa" class="capa mt-6">
         <Importa />
       </div>
-      <div data-guia="comparativa" class="mt-16">
+      <div data-guia="comparativa" class="capa mt-6">
         <Comparativa p={p} />
       </div>
-      <div data-guia="preguntas" class="mt-16">
+      <div data-guia="preguntas" class="capa mt-6">
         <Preguntas p={p} />
       </div>
-      <div data-guia="conecta" class="mt-16">
+      <div data-guia="conecta" class="capa mt-6">
         <Conecta />
       </div>
-      <div data-guia="fuentes" class="mt-16">
+      <div data-guia="fuentes" class="capa mt-6">
         <Fuentes />
       </div>
-      <footer class="revelar mt-16 border-t border-surco pt-4 text-sm text-tinta-2">
+      <footer class="capa mt-6 text-sm text-tinta-2">
         <p>
           Actualizado hace {e.horas} h. El siguiente llega hacia las {proximaCorrida(ahora)}:00.
         </p>

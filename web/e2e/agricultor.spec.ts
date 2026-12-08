@@ -40,7 +40,7 @@ test('con teclado: cambiar de pueblo y de día, y el enlace se puede compartir',
   await page.getByRole('combobox', { name: 'Pueblo' }).focus()
   await page.keyboard.press('ArrowDown') // Carhuaz → Yungay
   await expect(page).toHaveURL(/pueblo=yungay/)
-  const manana = page.getByRole('button', { name: /miércoles 9/i })
+  const manana = page.locator('fieldset').getByRole('button', { name: /miércoles 9/i })
   await manana.focus()
   await page.keyboard.press('Enter')
   await expect(manana).toHaveAttribute('aria-pressed', 'true')

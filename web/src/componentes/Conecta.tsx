@@ -68,7 +68,7 @@ function Tarjeta({ e }: { e: Enlace }) {
         href={e.href}
         target={fuera ? '_blank' : undefined}
         rel={fuera ? 'noopener' : undefined}
-        class="group flex h-full flex-col gap-1 rounded-2xl border border-surco bg-suelo p-4 transition-colors hover:border-hielo"
+        class="group flex h-full flex-col gap-1 levanta rounded-2xl border border-surco bg-suelo p-4 transition-colors hover:border-hielo"
       >
         <span class="text-xs font-bold text-hielo">{e.tipo}</span>
         <span class="font-bold group-hover:underline">

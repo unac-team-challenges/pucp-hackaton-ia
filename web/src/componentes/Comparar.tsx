@@ -5,7 +5,7 @@ import { miles } from '../lib/grafico'
 import { fechaCorta, SIGNIFICADO } from '../lib/texto'
 
 const FONDO = ['bg-fumiga', 'bg-cuidado', 'bg-no trama'] as const
-const BOTON = 'boton min-h-12 rounded-full border border-surco bg-suelo px-4 font-bold'
+const BOTON = 'boton min-h-11 rounded-full border border-surco bg-suelo px-4 font-bold'
 type Orden = 'horas' | 'temprano' | 'viento' | 'nombre'
 const ORDEN: Record<Orden, string> = {
   horas: 'Más horas buenas',
@@ -53,7 +53,7 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
         <label class="grid gap-1 text-sm font-bold">
           Día
           <select
-            class="min-h-12 rounded-full border border-surco bg-suelo px-4 capitalize"
+            class="min-h-11 rounded-full border border-surco bg-suelo px-4 capitalize"
             value={dia}
             onChange={(e) => setDia((e.target as HTMLSelectElement).value)}
           >
@@ -67,7 +67,7 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
         <label class="grid gap-1 text-sm font-bold">
           Mostrar
           <select
-            class="min-h-12 rounded-full border border-surco bg-suelo px-4"
+            class="min-h-11 rounded-full border border-surco bg-suelo px-4"
             value={solo}
             onChange={(e) => setSolo((e.target as HTMLSelectElement).value as typeof solo)}
           >
@@ -79,7 +79,7 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
         <label class="grid gap-1 text-sm font-bold">
           Ordenar por
           <select
-            class="min-h-12 rounded-full border border-surco bg-suelo px-4"
+            class="min-h-11 rounded-full border border-surco bg-suelo px-4"
             value={orden}
             onChange={(e) => setOrden((e.target as HTMLSelectElement).value as Orden)}
           >

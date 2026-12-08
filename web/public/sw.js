@@ -1,6 +1,6 @@
 // Sin señal en la chacra: la página se guarda al instalar; el pronóstico va primero a la red y, si no hay, al último guardado.
 // shortcut: un solo caché que no poda assets viejos; subir la versión si crece demasiado (cada build cambia los hashes).
-const CACHE = 'fumigo-v5'
+const CACHE = 'fumigo-v6'
 // Nombres de /assets/ que cita un texto: /assets/x.css en el HTML, url(/assets/x.woff2) en el CSS, import(`./x.js`) en el JS.
 // Sin el relieve 3D (three) ni el mapa real (Leaflet): ~190 KB comprimidos que se bajan solo si alguien los abre.
 const PESADOS = /^\/assets\/(Relieve3D|MapaReal)-/
@@ -12,7 +12,7 @@ self.addEventListener('install', (e) => {
   const paginas = ['/', '/manual.html', '/como-funciona.html', '/terminos.html', '/estado.html', '/afiche.html']
   e.waitUntil(
     caches.open(CACHE).then(async (c) => {
-      await c.addAll([...paginas, '/manual.pdf', '/manifest.webmanifest', '/icono.svg'])
+      await c.addAll([...paginas, '/manual.pdf', '/manifest.webmanifest', '/icono.svg?v=2'])
       // Lo que enlaza cada página y, a su vez, sus CSS y JS (fuentes, trozos de import()): sin esto, una página no
       // visitada abre en blanco sin señal. allSettled: un recurso que falle no deja al service worker sin instalar.
       const leer = (u) => c.match(u).then((r) => (r ? r.text() : ''))

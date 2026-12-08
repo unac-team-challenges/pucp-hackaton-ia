@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { type Contexto, type Respuesta, responder, SUGERENCIAS } from '../lib/asistente'
+import { type Contexto, GRUPOS, type Respuesta, responder } from '../lib/asistente'
+import { irA } from './Capas'
 import { Cita } from './Cita'
 
 type Turno = { quien: 'yo' | 'app'; r: Respuesta }
@@ -23,8 +24,10 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
   const abierto = asistenteAbierto.value
   const preguntar = (q: string) => {
     if (!q.trim()) return
-    setTurnos((t) => [...t, { quien: 'yo', r: { texto: q } }, { quien: 'app', r: responder(q, ctx) }])
+    const r = responder(q, ctx)
+    setTurnos((t) => [...t, { quien: 'yo', r: { texto: q } }, { quien: 'app', r }])
     setTexto('')
+    if (r.ir?.ya) irA(r.ir.id)
   }
   useEffect(() => {
     lista.current?.lastElementChild?.scrollIntoView({ block: 'nearest' })
@@ -37,7 +40,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
       {abierto && (
         <section
           aria-labelledby="t-asistente"
-          class="flex max-h-[min(34rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-surco bg-suelo shadow-2xl"
+          class="flex max-h-[min(38rem,calc(100dvh-6rem))] w-[min(26rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-surco bg-suelo shadow-2xl"
           onKeyDown={(e) => {
             if (e.key === 'Escape') cerrar()
           }}
@@ -63,7 +66,8 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
           <ol ref={lista} aria-live="polite" class="grid flex-1 content-start gap-2 overflow-y-auto p-3">
             {turnos.length === 0 && (
               <li class="rounded-2xl bg-suelo-2 p-3 text-sm">
-                Hola. Pregunta por la hora buena de hoy, de mañana o de otro pueblo, o por qué una hora no conviene.
+                Hola. Pregunta por la hora buena de hoy, de mañana o de otro pueblo, por qué una hora no conviene, o
+                pídeme que te lleve a una parte de la página.
               </li>
             )}
             {turnos.map((t, i) => (
@@ -74,6 +78,15 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
                 <span class="sr-only">{t.quien === 'yo' ? 'Tú: ' : 'Respuesta: '}</span>
                 {t.r.texto}
                 <Cita id={t.r.fuente} />
+                {t.r.ir && !t.r.ir.ya && (
+                  <button
+                    type="button"
+                    class="boton mt-2 flex min-h-9 items-center gap-1 rounded-full border border-fumiga px-3 text-xs font-bold text-fumiga"
+                    onClick={() => t.r.ir && irA(t.r.ir.id)}
+                  >
+                    Ver {t.r.ir.nombre} ↓
+                  </button>
+                )}
                 {t.r.sugerir && (
                   <span class="mt-2 flex flex-wrap gap-1">
                     {t.r.sugerir.map((s) => (
@@ -91,18 +104,29 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
               </li>
             ))}
           </ol>
-          <div class="flex gap-1.5 overflow-x-auto px-3 pb-2">
-            {SUGERENCIAS.map((s) => (
-              <button
-                type="button"
-                key={s}
-                class="min-h-9 shrink-0 rounded-full border border-surco bg-suelo-2 px-3 text-xs font-bold"
-                onClick={() => preguntar(s)}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+          {/* sugerencias agrupadas: se ven todas al empezar; después, plegadas para dejar sitio a la charla */}
+          <details open={turnos.length === 0} class="border-t border-surco px-3 py-2">
+            <summary class="cursor-pointer text-xs font-bold text-tinta-2">Preguntas sugeridas</summary>
+            <div class="mt-2 grid gap-2">
+              {GRUPOS.map(([titulo, qs]) => (
+                <div key={titulo}>
+                  <p class="text-xs text-tinta-2">{titulo}</p>
+                  <div class="mt-1 flex flex-wrap gap-1.5">
+                    {qs.map((q) => (
+                      <button
+                        type="button"
+                        key={q}
+                        class="boton min-h-8 rounded-full border border-surco bg-suelo-2 px-2.5 text-xs font-bold"
+                        onClick={() => preguntar(q)}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </details>
           <form
             class="flex gap-2 border-t border-surco p-3"
             onSubmit={(e) => {
@@ -120,9 +144,9 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
               onInput={(e) => setTexto((e.target as HTMLInputElement).value)}
               placeholder="Escribe tu pregunta…"
               autocomplete="off"
-              class="min-h-12 min-w-0 flex-1 rounded-full border border-surco bg-suelo px-4"
+              class="min-h-11 min-w-0 flex-1 rounded-full border border-surco bg-suelo px-4"
             />
-            <button type="submit" class="min-h-12 rounded-full bg-fumiga px-4 font-bold text-suelo">
+            <button type="submit" class="min-h-11 rounded-full bg-fumiga px-4 font-bold text-suelo">
               Preguntar
             </button>
           </form>
@@ -132,7 +156,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
         type="button"
         data-guia="asistente"
         aria-expanded={abierto}
-        class="boton flex min-h-14 items-center gap-2 rounded-full bg-tinta px-5 font-bold text-suelo shadow-xl"
+        class="boton flex min-h-11 items-center gap-2 rounded-full bg-tinta px-4 font-bold text-suelo shadow-xl"
         onClick={() => (asistenteAbierto.value = !abierto)}
       >
         <span aria-hidden="true" class="text-lg">

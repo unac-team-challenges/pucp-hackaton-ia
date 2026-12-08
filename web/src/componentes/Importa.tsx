@@ -14,7 +14,7 @@ export function Importa() {
       </p>
       <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {CASOS.map((c) => (
-          <li key={c.fuente} class="rounded-2xl border border-surco bg-suelo p-5">
+          <li key={c.fuente} class="levanta rounded-2xl border border-surco bg-suelo p-5">
             <p class="text-3xl font-bold tracking-tight text-fumiga">{c.cifra}</p>
             <p class="mt-1">
               {c.texto}

@@ -124,7 +124,7 @@ export function MapaReal({
         class="w-full rounded-sm border border-surco"
         style={{ isolation: 'isolate', aspectRatio: '4 / 3' }}
       />
-      <label class="mt-2 flex min-h-12 items-center gap-2 text-sm">
+      <label class="mt-2 flex min-h-11 items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={verCuadros}

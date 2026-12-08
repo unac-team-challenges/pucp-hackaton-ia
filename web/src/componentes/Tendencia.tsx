@@ -6,6 +6,24 @@ const G = 30 // separación entre días (la noche no se pronostica)
 const ANCHO_DIA = (1000 - 2 * G) / 3
 const FONDO = ['bg-fumiga', 'bg-cuidado', 'bg-no trama'] as const
 const coma = (x: number) => String(x).replace('.', ',')
+const GOTA = (
+  <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" />
+  </svg>
+)
+const VIENTO = (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    class="size-5"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+  >
+    <path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7" />
+  </svg>
+)
 
 type Punto = { dia: Dia; x: Hora; i: number; d: number }
 const posX = (d: number, i: number) => d * (ANCHO_DIA + G) + ((i + 0.5) * ANCHO_DIA) / 12
@@ -19,7 +37,11 @@ function Panel({
   tope,
   sel,
   guia,
+  icono,
+  nombres,
 }: {
+  icono: preact.ComponentChildren
+  nombres: [string, string, string] // encima, dentro y debajo de la zona buena
   titulo: string
   unidad: string
   puntos: Punto[]
@@ -46,13 +68,16 @@ function Panel({
     )
   return (
     <div>
-      <p class="flex items-baseline justify-between gap-2 text-sm">
-        <span class="font-bold">{titulo}</span>
-        <span class="text-tinta-2">
-          zona buena: {zona[0]}–{zona[1]} {unidad}
+      <p class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <span class="flex items-center gap-2 font-bold">
+          <span class="grid size-8 place-items-center rounded-full bg-fumiga/15 text-fumiga">{icono}</span>
+          {titulo}
+        </span>
+        <span class="rounded-full border border-fumiga/40 bg-fumiga/10 px-2.5 py-0.5 text-sm">
+          bueno entre {zona[0]} y {zona[1]} {unidad}
         </span>
       </p>
-      <div class="relative mt-1 h-28 sm:h-32">
+      <div class="relative mt-2 h-32 sm:h-36">
         <svg
           aria-hidden="true"
           viewBox="0 0 1000 100"
@@ -62,19 +87,51 @@ function Panel({
           {[0, 1, 2].map((d) => (
             <g key={d}>
               <rect x={d * (ANCHO_DIA + G)} y="0" width={ANCHO_DIA} height="100" class="fill-suelo-2" rx="0" />
+              {/* columnas de las horas buenas: se ven a la vez en los dos gráficos */}
+              {puntos
+                .filter((p) => p.d === d && p.x.c === 0)
+                .map((p) => (
+                  <rect
+                    key={p.i}
+                    x={posX(p.d, p.i) - ANCHO_DIA / 24}
+                    y="0"
+                    width={ANCHO_DIA / 12}
+                    height="100"
+                    class="fill-fumiga"
+                    fill-opacity="0.12"
+                  />
+                ))}
               <rect
                 x={d * (ANCHO_DIA + G)}
                 y={y(zona[1])}
                 width={ANCHO_DIA}
                 height={y(zona[0]) - y(zona[1])}
                 class="fill-fumiga"
-                fill-opacity="0.16"
+                fill-opacity="0.2"
+              />
+              <line
+                x1={d * (ANCHO_DIA + G)}
+                x2={d * (ANCHO_DIA + G) + ANCHO_DIA}
+                y1={y(zona[1])}
+                y2={y(zona[1])}
+                class="stroke-fumiga"
+                stroke-dasharray="4 4"
+                vector-effect="non-scaling-stroke"
+              />
+              <line
+                x1={d * (ANCHO_DIA + G)}
+                x2={d * (ANCHO_DIA + G) + ANCHO_DIA}
+                y1={y(zona[0])}
+                y2={y(zona[0])}
+                class="stroke-fumiga"
+                stroke-dasharray="4 4"
+                vector-effect="non-scaling-stroke"
               />
               <path
                 d={tramos[d]}
                 fill="none"
                 class="stroke-tinta"
-                stroke-width="2"
+                stroke-width="2.5"
                 vector-effect="non-scaling-stroke"
               />
             </g>
@@ -104,6 +161,27 @@ function Panel({
         >
           {zona[0]}
         </span>
+        {/* qué significa cada franja, en palabras */}
+        <span class="pointer-events-none absolute right-1 top-0.5 text-xs text-tinta-2">{nombres[0]}</span>
+        <span
+          class="pointer-events-none absolute right-1 text-xs font-bold text-fumiga"
+          style={{ top: `calc(${(y(zona[1]) + y(zona[0])) / 2}% - 0.5rem)` }}
+        >
+          {nombres[1]}
+        </span>
+        <span class="pointer-events-none absolute right-1 bottom-0.5 text-xs text-tinta-2">{nombres[2]}</span>
+        {/* cada hora: punto azul si está en la zona buena, gris si no */}
+        {puntos.map((p) => {
+          const v = valor(p.x)
+          return (
+            <span
+              key={p.d * 12 + p.i}
+              aria-hidden="true"
+              class={`absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${v >= zona[0] && v <= zona[1] ? 'bg-fumiga' : 'bg-tinta-2'}`}
+              style={{ left: `${posX(p.d, p.i) / 10}%`, top: `${y(v)}%` }}
+            />
+          )
+        })}
         {marca(guia, 'size-2.5 bg-tinta-2')}
         {marca(sel, 'size-4 border-2 border-suelo bg-tinta shadow')}
       </div>
@@ -148,18 +226,29 @@ export function Tendencia({
         Los 3 días de un vistazo
       </h2>
       <p class="mt-1 max-w-[60ch] text-tinta-2">
-        Las dos cosas que deciden si se puede fumigar, hora por hora. Cuando las dos líneas pasan por la franja azul, es
-        buena hora. Toca una hora para elegirla en toda la página.
+        Dos cosas deciden si se puede fumigar: qué tan seco está el aire y cuánto viento hay. Cuando las dos líneas
+        pasan a la vez por su franja azul, es buena hora (columnas azules). Toca una hora o un día para elegirlo en toda
+        la página.
       </p>
-      <div class="mt-4 grid grid-cols-3 gap-[3%] text-sm font-bold capitalize">
-        {dias.slice(0, 3).map((d) => (
-          <span key={d.fecha} class={d.fecha === fecha ? 'text-tinta' : 'text-tinta-2'}>
-            {fechaCorta(d.fecha)}
-            <span class={`block font-normal normal-case sm:ml-1 sm:inline ${d.ventana ? 'text-fumiga' : 'text-no-tx'}`}>
-              {d.ventana ? `${d.ventana[0]}–${d.ventana[1]} h` : 'sin hora buena'}
-            </span>
-          </span>
-        ))}
+      <div class="mt-4 grid grid-cols-3 gap-[3%]">
+        {dias.slice(0, 3).map((d) => {
+          const buenas = d.horas.filter((x) => x.c === 0).length
+          return (
+            <button
+              key={d.fecha}
+              type="button"
+              aria-pressed={d.fecha === fecha}
+              onClick={() => elegir(d.fecha, hora)}
+              class="boton rounded-2xl border border-surco bg-suelo px-2 py-2 text-left text-sm aria-pressed:border-tinta aria-pressed:ring-2 aria-pressed:ring-tinta/30 sm:px-3"
+            >
+              <span class="block font-bold capitalize">{fechaCorta(d.fecha)}</span>
+              <span class={`block font-bold ${d.ventana ? 'text-fumiga' : 'text-no-tx'}`}>
+                {d.ventana ? `✔ ${d.ventana[0]}–${d.ventana[1]} h` : '✕ sin hora buena'}
+              </span>
+              <span class="hidden text-tinta-2 sm:block">{buenas} de 12 horas buenas</span>
+            </button>
+          )
+        })}
       </div>
       <div
         aria-hidden="true"
@@ -172,7 +261,9 @@ export function Tendencia({
         }}
       >
         <Panel
-          titulo="Aire: ΔT"
+          titulo="Aire: ΔT (¿se seca la gota?)"
+          icono={GOTA}
+          nombres={['muy seco', 'bueno', 'muy húmedo']}
           unidad="°C"
           puntos={puntos}
           valor={(x) => x.dT}
@@ -182,7 +273,9 @@ export function Tendencia({
           guia={guia}
         />
         <Panel
-          titulo="Viento"
+          titulo="Viento (¿se va el producto?)"
+          icono={VIENTO}
+          nombres={['fuerte', 'bueno', 'calma']}
           unidad="km/h"
           puntos={puntos}
           valor={(x) => x.v}
@@ -191,17 +284,38 @@ export function Tendencia({
           sel={sel}
           guia={guia}
         />
-        <div class="relative h-3">
-          {puntos.map((p) => (
-            <span
-              key={k(p)}
-              class={`absolute top-0 h-3 rounded-[2px] ${FONDO[p.x.c]}`}
-              style={{ left: `${(posX(p.d, p.i) - ANCHO_DIA / 24 + 1) / 10}%`, width: `${(ANCHO_DIA / 12 - 2) / 10}%` }}
-            />
-          ))}
+        <div>
+          <p class="text-sm font-bold">Resultado de las dos cosas juntas</p>
+          <div class="relative mt-1 h-5">
+            {puntos.map((p) => (
+              <span
+                key={k(p)}
+                class={`absolute top-0 grid h-5 place-items-center rounded-[3px] text-[0.6rem] leading-none font-bold text-suelo ${FONDO[p.x.c]}`}
+                style={{
+                  left: `${(posX(p.d, p.i) - ANCHO_DIA / 24 + 1) / 10}%`,
+                  width: `${(ANCHO_DIA / 12 - 2) / 10}%`,
+                }}
+              >
+                <span class="hidden sm:inline">{SIMBOLO[p.x.c]}</span>
+              </span>
+            ))}
+          </div>
+          <div class="relative mt-1 h-4 text-xs text-tinta-2">
+            {puntos
+              .filter((p) => p.i === 0 || p.i === 6 || p.i === 11)
+              .map((p) => (
+                <span
+                  key={k(p)}
+                  class="absolute -translate-x-1/2 whitespace-nowrap"
+                  style={{ left: `${posX(p.d, p.i) / 10}%` }}
+                >
+                  {p.i === 0 ? '6 a. m.' : p.i === 6 ? '12' : '5 p. m.'}
+                </span>
+              ))}
+          </div>
         </div>
       </div>
-      <p aria-live="polite" class="mt-2 min-h-12 text-sm">
+      <p aria-live="polite" class="mt-2 min-h-11 text-sm">
         {ver && (
           <>
             <b class="capitalize">{fechaCorta(ver.dia.fecha)}</b>, {etiquetaHora(ver.x.h)}: ΔT {coma(ver.x.dT)} °C ·
@@ -213,7 +327,7 @@ export function Tendencia({
         )}
       </p>
       <details class="mt-2">
-        <summary class="min-h-12 cursor-pointer py-3 font-bold">Ver los números en una tabla</summary>
+        <summary class="min-h-11 cursor-pointer py-3 font-bold">Ver los números en una tabla</summary>
         <div class="max-h-96 overflow-auto rounded-xl border border-surco">
           <table class="w-full text-left text-sm">
             <caption class="sr-only">ΔT, viento, temperatura y humedad por hora en los 3 días</caption>

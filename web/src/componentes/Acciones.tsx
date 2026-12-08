@@ -4,7 +4,7 @@ import { instalacion, leer, voz } from '../lib/dispositivo'
 import { bajar, ics, textoCorto, textoRadio } from '../lib/exportar'
 import { enlacePueblo, qrSvg } from '../lib/qr'
 
-const BOTON = 'boton min-h-12 rounded-full border border-surco bg-suelo px-4 font-bold'
+const BOTON = 'boton min-h-11 rounded-full border border-surco bg-suelo px-4 font-bold'
 
 /** Compartir, copiar, texto para radio y calendario (11_funcionalidades/14 §2, panel Veredicto). */
 export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; dia: Dia; ahora?: Date }) {
@@ -53,7 +53,7 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
         )}
         <button
           type="button"
-          class="boton min-h-12 rounded-full border border-fumiga bg-fumiga px-4 font-bold text-suelo"
+          class="boton min-h-11 rounded-full border border-fumiga bg-fumiga px-4 font-bold text-suelo"
           onClick={compartir}
         >
           Compartir
@@ -106,7 +106,7 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
         </div>
         <p class="mt-2 text-sm break-all text-tinta-2">{enlace()}</p>
         <form method="dialog" class="mt-3">
-          <button type="submit" class="min-h-12 w-full rounded-md border border-surco px-3">
+          <button type="submit" class="min-h-11 w-full rounded-md border border-surco px-3">
             Cerrar
           </button>
         </form>

@@ -16,7 +16,7 @@ export function Fuentes() {
           <li
             key={f.id}
             id={`fuente-${f.id}`}
-            class="flex scroll-mt-24 gap-3 rounded-2xl border border-surco bg-suelo p-4 target:border-hielo target:ring-2 target:ring-hielo"
+            class="flex scroll-mt-24 gap-3 levanta rounded-2xl border border-surco bg-suelo p-4 target:border-hielo target:ring-2 target:ring-hielo"
           >
             <span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full bg-suelo-2 font-bold">
               {i + 1}

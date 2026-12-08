@@ -457,7 +457,7 @@ export function Mapa({
           min={6}
           max={17}
           value={h}
-          class="min-h-12 flex-1 accent-hielo"
+          class="min-h-11 flex-1 accent-hielo"
           onInput={(e) => setH(Number((e.target as HTMLInputElement).value))}
           aria-label="Hora del mapa"
           aria-valuetext={etiquetaHora(h)}
@@ -474,7 +474,7 @@ export function Mapa({
           ).map(([v, t]) => (
             <label
               key={v}
-              class={`flex min-h-12 cursor-pointer items-center rounded-full border bg-suelo px-4 font-bold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-hielo ${vista === v ? 'border-tinta bg-tinta text-suelo' : 'border-surco'}`}
+              class={`flex min-h-11 cursor-pointer items-center rounded-full border bg-suelo px-4 font-bold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-hielo ${vista === v ? 'border-tinta bg-tinta text-suelo' : 'border-surco'}`}
             >
               <input
                 type="radio"
@@ -500,7 +500,7 @@ export function Mapa({
             aria-controls={`${id}-panel`}
             tabIndex={capa === c ? 0 : -1}
             onClick={() => elegirCapa(c)}
-            class={`min-h-12 rounded-full border bg-suelo px-4 font-bold ${capa === c ? 'border-tinta bg-tinta text-suelo' : 'border-surco'}`}
+            class={`min-h-11 rounded-full border bg-suelo px-4 font-bold ${capa === c ? 'border-tinta bg-tinta text-suelo' : 'border-surco'}`}
           >
             {t}
           </button>
@@ -575,7 +575,7 @@ export function Mapa({
                 </figcaption>
               </figure>
             )}
-            <p aria-live="polite" class="mt-2 min-h-12 rounded-md border border-surco p-2 text-sm">
+            <p aria-live="polite" class="mt-2 min-h-11 rounded-md border border-surco p-2 text-sm">
               {lectura}
             </p>
             {capa === 'plano' && !deriva && (
@@ -593,7 +593,7 @@ export function Mapa({
       </p>
       <button
         type="button"
-        class="mt-2 min-h-12 rounded-full border border-surco bg-suelo px-4 font-bold"
+        class="mt-2 min-h-11 rounded-full border border-surco bg-suelo px-4 font-bold"
         aria-pressed={pausa.value}
         onClick={() => (pausa.value = !pausa.value)}
       >
