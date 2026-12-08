@@ -44,7 +44,7 @@ export function montarPagina() {
 /** «Volver a la página»: si vienes de la portada, regresa a ella tal como la dejaste (pueblo, día y altura). */
 export function volverSinPerder() {
   document.addEventListener('click', (e) => {
-    const a = (e.target as Element | null)?.closest?.('a[href="/"]')
+    const a = (e.target as Element | null)?.closest?.('a[href="/"], a[href^="/?"]')
     if (!a || !document.referrer.startsWith(location.origin) || history.length < 2) return
     e.preventDefault()
     history.back()
