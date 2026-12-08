@@ -3,6 +3,7 @@ import { render } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { ayer, cargarAyer, exactas } from '../lib/ayer'
 import { cargar, estado, type Pronostico, proximaCorrida } from '../lib/contrato'
+import { montarPagina } from '../lib/paginas'
 import { fechaCorta, SIGNIFICADO, SIMBOLO } from '../lib/texto'
 
 const LIMA = new Intl.DateTimeFormat('es-PE', {
@@ -234,3 +235,4 @@ export function Estado({ ahora = new Date() }: { ahora?: Date }) {
 
 const raiz = document.getElementById('app')
 if (raiz) render(<Estado />, raiz)
+montarPagina()

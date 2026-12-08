@@ -6,10 +6,12 @@
 }
 /* las partes como tarjetas en cuadrícula: 2 columnas en pantalla ancha, 1 en el teléfono */
 .manual-grid {
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
-  align-items: start;
+  columns: 30rem 2;
+  column-gap: 1.25rem;
+}
+.manual-grid > section {
+  break-inside: avoid;
+  margin-bottom: 1.25rem;
 }
 .manual-grid > section {
   @apply rounded-3xl border border-surco p-5;
@@ -20,7 +22,7 @@
 }
 .manual-grid > section:has(dl),
 .manual-grid > section:first-child {
-  grid-column: 1 / -1;
+  column-span: all;
 }
 .manual dl {
   columns: 22rem 2;

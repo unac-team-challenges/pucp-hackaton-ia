@@ -1,10 +1,12 @@
 import { signal } from '@preact/signals'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { ESCALAS, pintarVariable, VARIABLES, type Variable } from '../lib/capas'
 import type { Clase, Pueblo } from '../lib/contrato'
 import { miles } from '../lib/grafico'
 import { cambio, celdaEn, cono, sombreado } from '../lib/mapa'
 import { etiquetaHora, rumbo, SIGNIFICADO, SIMBOLO } from '../lib/texto'
 import { type Grilla, horaDe, type Muestra, muestreadores } from '../lib/viento'
+import { Icono, type NombreIcono } from './Icono'
 import type { MapaReal } from './MapaReal'
 import type { Relieve3D } from './Relieve3D'
 import { sistemaOscuro, tema } from './Tema'
@@ -27,6 +29,7 @@ const CAPAS = [
   ['real', 'Mapa real'],
 ] as const
 type Capa = (typeof CAPAS)[number][0]
+const ICONO_VAR: Record<Variable, NombreIcono> = { clase: 'diana', viento: 'viento', temp: 'termo', altura: 'montana' }
 let mapas = 0
 /** Las vistas 3D y real son trozos aparte (three y Leaflet pesan): se bajan la primera vez que alguien las elige. */
 interface Trozos {
@@ -65,6 +68,8 @@ interface Dibujo {
   pueblos: Pueblo[]
   pueblo: Pueblo
   deriva: ReturnType<typeof cono>
+  variable: Variable
+  k: number
 }
 
 /** Relieve + clases (con trama en rojo) + cono de deriva + pueblos con nombre. Fila 0 = sur, abajo. */
@@ -97,11 +102,13 @@ function dibujarMapa(cv: HTMLCanvasElement, d: Dibujo) {
   // bordes en píxeles enteros: sin solaparse, la transparencia no deja costuras de cuadrícula
   const X = (j: number) => Math.round(j * w),
     Y = (i: number) => Math.round(cv.height - i * a)
-  for (let i = 0; i < g.filas; i++)
-    for (let j = 0; j < g.columnas; j++) {
-      c.fillStyle = tinta[Number(d.clase[i * g.columnas + j])] ?? 'transparent'
-      c.fillRect(X(j), Y(i + 1), X(j + 1) - X(j), Y(i) - Y(i + 1))
-    }
+  if (d.variable !== 'clase') pintarVariable(c, g, d.k, d.variable, { alfa: 0.85, tinta: color('--tinta') })
+  else
+    for (let i = 0; i < g.filas; i++)
+      for (let j = 0; j < g.columnas; j++) {
+        c.fillStyle = tinta[Number(d.clase[i * g.columnas + j])] ?? 'transparent'
+        c.fillRect(X(j), Y(i + 1), X(j + 1) - X(j), Y(i) - Y(i + 1))
+      }
   // relieve encima, suavizado: las quebradas se leen a través del color
   c.globalAlpha = 1
   c.imageSmoothingEnabled = true
@@ -272,6 +279,7 @@ export function Mapa({
   const [h, setH] = useState(10)
   const [vista, setVista] = useState<Vista>('modelo')
   const [capa, setCapa] = useState<Capa>('plano')
+  const [variable, setVariable] = useState<Variable>('clase')
   const [trozos, setTrozos] = useState<Trozos>({})
   const [id] = useState(() => `vistas-mapa-${++mapas}`) // ids únicos si hay dos mapas (lab.html); sin useId, que agranda la portada
   const [celda, setCelda] = useState<number | null>(null) // celda tocada; null = la del pueblo
@@ -309,9 +317,23 @@ export function Mapa({
   useEffect(() => setCelda(null), [pueblo.id])
   useEffect(() => {
     if (!g || !hora || !relieve || !mapa.current) return
-    dibujarMapa(mapa.current, { g, clase, relieve, pueblos, pueblo, deriva })
+    dibujarMapa(mapa.current, { g, clase, relieve, pueblos, pueblo, deriva, variable, k })
     // capa: al volver de otra vista el lienzo es nuevo y está en blanco
-  }, [g, hora, clase, relieve, pueblos, pueblo, deriva?.hacia, deriva?.largo, tema.value, sistemaOscuro.value, capa])
+  }, [
+    g,
+    hora,
+    clase,
+    relieve,
+    pueblos,
+    pueblo,
+    deriva?.hacia,
+    deriva?.largo,
+    tema.value,
+    sistemaOscuro.value,
+    capa,
+    variable,
+    k,
+  ])
   useEffect(() => {
     if (!g || k < 0) return
     const m = muestreadores(g, k)
@@ -418,15 +440,34 @@ export function Mapa({
   const quien = verGlobal ? 'pronóstico global' : 'nuestro modelo'
   const aqui = hora ? (Number(clase[iPueblo]) as Clase) : null
   const dato = aqui === null ? 'sin dato' : SIGNIFICADO[aqui]
-  const leyenda = ([0, 1, 2] as const).map((c) => (
-    <span key={c} class="inline-flex items-center gap-1">
+  const esc = variable === 'clase' ? null : ESCALAS[variable]
+  const leyendaVar = esc && (
+    <span class="flex flex-wrap items-center gap-2">
+      <span>
+        {esc.paradas[0]?.[0]} {esc.unidad}
+      </span>
       <span
         aria-hidden="true"
-        class={`inline-block h-3.5 w-3.5 rounded-[2px] ${['bg-fumiga', 'bg-cuidado', 'bg-no trama'][c]}`}
+        class="h-3 w-48 rounded-full border border-surco"
+        style={{ background: `linear-gradient(90deg, ${esc.paradas.map((p) => p[1]).join(', ')})` }}
       />
-      {SIGNIFICADO[c]}
+      <span>
+        {esc.paradas.at(-1)?.[0]} {esc.unidad}
+      </span>
+      {variable === 'viento' && <span>· las flechas van hacia donde sopla; dorado: más de 15 km/h</span>}
     </span>
-  ))
+  )
+  const leyenda =
+    leyendaVar ??
+    ([0, 1, 2] as const).map((c) => (
+      <span key={c} class="inline-flex items-center gap-1">
+        <span
+          aria-hidden="true"
+          class={`inline-block h-3.5 w-3.5 rounded-[2px] ${['bg-fumiga', 'bg-cuidado', 'bg-no trama'][c]}`}
+        />
+        {SIGNIFICADO[c]}
+      </span>
+    ))
   const Relieve = trozos.relieve,
     Real = trozos.real
   const otraVista = trozos.fallo ? (
@@ -436,10 +477,13 @@ export function Mapa({
       g={g}
       clase={clase}
       pueblo={pueblo}
+      pueblos={pueblos}
+      variable={variable}
+      k={k}
       etiqueta={`Relieve 3D: ${pueblo.nombre} a las ${etiquetaHora(h)}, ${dato} (${quien}).`}
     />
   ) : capa === 'real' && Real ? (
-    <Real g={g} clase={clase} pueblo={pueblo} pueblos={pueblos} elegir={elegir} />
+    <Real g={g} clase={clase} pueblo={pueblo} pueblos={pueblos} elegir={elegir} variable={variable} k={k} />
   ) : (
     <p class="mt-2" aria-busy="true">
       Cargando esta vista…
@@ -506,6 +550,26 @@ export function Mapa({
           </button>
         ))}
       </div>
+      <fieldset class="mt-3 flex flex-wrap items-center gap-1.5">
+        <legend class="mb-1 text-sm font-bold">Qué ver encima del mapa</legend>
+        {VARIABLES.map(([v, t]) => (
+          <label
+            key={v}
+            class={`boton flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm font-bold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-hielo ${variable === v ? 'border-fumiga bg-fumiga text-suelo' : 'border-surco bg-suelo'}`}
+          >
+            <input
+              type="radio"
+              name={`${id}-variable`}
+              value={v}
+              checked={variable === v}
+              onChange={() => setVariable(v)}
+              class="sr-only"
+            />
+            <Icono n={ICONO_VAR[v]} />
+            {t}
+          </label>
+        ))}
+      </fieldset>
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${capa}`}>
         {!hora ? (
           <p class="mt-2">No hay datos del mapa para esa hora.</p>

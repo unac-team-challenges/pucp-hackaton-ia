@@ -90,7 +90,7 @@ export function Preguntas({ p }: { p: Pronostico }) {
     ],
     [
       '¿Qué datos míos usa?',
-      'No pide cuenta, ni ubicación, ni teléfono, y lo que eliges se queda en tu teléfono. Solo si abres el mapa real, las imágenes de satélite y del mapa topográfico se piden a Esri y a OpenTopoMap, que ven tu dirección de internet.',
+      'No pide cuenta, ni ubicación, ni teléfono, y lo que eliges se queda en tu teléfono. Solo si abres el relieve 3D o el mapa real, las imágenes de satélite y del mapa topográfico se piden a Esri y a OpenTopoMap, que ven tu dirección de internet.',
     ],
   ]
   return (
@@ -98,9 +98,9 @@ export function Preguntas({ p }: { p: Pronostico }) {
       <h2 id="t-preguntas" class="text-2xl font-bold tracking-tight">
         Preguntas frecuentes
       </h2>
-      <div class="mt-4 grid gap-2 md:grid-cols-2">
+      <div class="mt-4 gap-2 md:columns-2">
         {P.map(([q, r]) => (
-          <details key={q} class="rounded-2xl border border-surco bg-suelo open:bg-suelo-2">
+          <details key={q} class="mb-2 break-inside-avoid rounded-2xl border border-surco bg-suelo open:bg-suelo-2">
             <summary class="min-h-11 cursor-pointer px-4 py-3 font-bold">{q}</summary>
             <p class="px-4 pb-4 text-tinta-2">{r}</p>
           </details>

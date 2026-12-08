@@ -1,5 +1,9 @@
 import '../styles/index.css'
 import './como.css'
+import { montarPagina } from '../lib/paginas'
+
+montarPagina()
+
 import { filas, miles, pct, svgPesas, type Validacion } from '../lib/grafico'
 
 const $ = (id: string) => document.getElementById(id)

@@ -32,7 +32,7 @@ test('la hora elegida (ratón sobre la cinta, toque o arco) muestra su detalle y
   await nueve.hover()
   await expect(nueve).toHaveAttribute('aria-pressed', 'true')
   await expect(p.getByText(/^A las 9 de la mañana:/)).toBeVisible()
-  await expect(p.getByText(/Aire: ΔT [\d,]+ °C .*Viento: .*humedad \d+ %/)).toBeVisible()
+  await expect(p.getByText(/^Humedad \d+ %$/)).toBeVisible()
   // con el teclado también: Tab hasta otra hora y Enter
   await p.getByRole('button', { name: /^3 de la tarde: .*Ver el detalle$/ }).focus()
   await p.keyboard.press('Enter')

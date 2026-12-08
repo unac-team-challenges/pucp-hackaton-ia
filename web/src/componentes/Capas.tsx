@@ -88,13 +88,35 @@ export function Indice() {
  * El fondo de toda la página: el cielo de la hora elegida, el sol en su sitio y la cordillera, que sube despacio al
  * bajar (cada sierra a su ritmo). El contenido va encima, en capas con su propio fondo.
  */
-export function Fondo({ hora }: { hora: number }) {
-  const x = ((hora + 0.5 - 6) / 12) * 100
+export function Fondo({ hora, x }: { hora: number; x?: { v: number; dT: number; RH: number } }) {
+  // el clima de la hora elegida mueve el fondo: rachas con viento fuerte, nubes que pasan a su ritmo, neblina con
+  // aire húmedo o calma, y reverbero con aire seco. Solo decoración: lo que vale es lo que dicen los textos.
+  const clima = !x
+    ? ''
+    : [
+        x.v > 15 ? 'clima-rachas' : '',
+        x.v < 3 ? 'clima-calma' : '',
+        x.dT < 2 || x.RH >= 85 ? 'clima-neblina' : '',
+        x.dT > 8 ? 'clima-seco' : '',
+      ].join(' ')
+  const vel = x ? Math.max(18, 140 - x.v * 5) : 90 // segundos que tarda una nube en cruzar
+  const sx = ((hora + 0.5 - 6) / 12) * 100
   const y = 70 - Math.sin(((hora + 0.5 - 6) / 12) * Math.PI) * 55
   return (
-    <div aria-hidden="true" class="fondo fixed inset-0 -z-10 overflow-hidden print:hidden">
+    <div
+      aria-hidden="true"
+      class={`fondo fixed inset-0 -z-10 overflow-hidden print:hidden ${clima}`}
+      style={{ '--vel': `${vel}s` }}
+    >
       <div class="fondo-cielo absolute inset-0" />
-      <div class="fondo-sol absolute size-40 rounded-full" style={{ left: `calc(${x}% - 5rem)`, top: `${y}%` }} />
+      <div class="fondo-nubes absolute inset-x-0 top-[8%] h-[40%]">
+        <span style={{ top: '10%', animationDelay: '-10s' }} />
+        <span style={{ top: '45%', animationDelay: `-${vel / 2}s`, scale: '1.4' }} />
+        <span style={{ top: '70%', animationDelay: `-${vel / 1.3}s`, scale: '0.8' }} />
+      </div>
+      <div class="fondo-rachas absolute inset-0" />
+      <div class="fondo-neblina absolute inset-x-0 bottom-0 h-[55%]" />
+      <div class="fondo-sol absolute size-40 rounded-full" style={{ left: `calc(${sx}% - 5rem)`, top: `${y}%` }} />
       <svg
         aria-hidden="true"
         class="fondo-monte lejos absolute inset-x-0 bottom-0 h-[42vh] w-full"

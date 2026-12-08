@@ -1,5 +1,8 @@
 import '../styles/index.css'
 import './manual.css'
+import { montarPagina } from '../lib/paginas'
+
+montarPagina()
 
 // Capturas del tema que se ve: en oscuro, las de public/manual/oscuro/ (al imprimir siempre en claro).
 const tema = document.documentElement.dataset.tema

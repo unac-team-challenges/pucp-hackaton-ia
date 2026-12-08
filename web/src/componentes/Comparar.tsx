@@ -3,6 +3,7 @@ import type { Pronostico, Pueblo } from '../lib/contrato'
 import { bajar, csv, tsv } from '../lib/exportar'
 import { miles } from '../lib/grafico'
 import { fechaCorta, SIGNIFICADO } from '../lib/texto'
+import { Icono } from './Icono'
 
 const FONDO = ['bg-fumiga', 'bg-cuidado', 'bg-no trama'] as const
 const BOTON = 'boton min-h-11 rounded-full border border-surco bg-suelo px-4 font-bold'
@@ -15,6 +16,14 @@ const ORDEN: Record<Orden, string> = {
 }
 
 /** Los 10 pueblos lado a lado, con filtros por día y por si hay hora buena: para técnicos y agencias agrarias. */
+/** El informe lleva solo la comparación de pueblos, no la página entera. */
+function imprimirTabla() {
+  const raiz = document.documentElement
+  raiz.dataset.imprimir = 'comparar'
+  addEventListener('afterprint', () => delete raiz.dataset.imprimir, { once: true })
+  print()
+}
+
 export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; elegir: (id: string) => void }) {
   const pueblos = Object.values(p.pueblos)
   const fechas = [...new Set(pueblos.flatMap((x) => x.dias.map((d) => d.fecha)))].sort()
@@ -96,17 +105,22 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
           <caption class="sr-only">Hora buena para fumigar por pueblo, según nuestro modelo</caption>
           <thead class="bg-suelo-2">
             <tr>
-              {[
-                'Pueblo',
-                'Altura',
-                'Hora buena',
-                'Horas buenas',
-                'De 6 a 18 h',
-                'Viento máximo',
-                'Acierto en junio',
-              ].map((t) => (
+              {(
+                [
+                  ['Pueblo', 'pueblo'],
+                  ['Altura', 'montana'],
+                  ['Hora buena', 'reloj'],
+                  ['Horas buenas', 'cuenta'],
+                  ['De 6 a 18 h', 'cinta'],
+                  ['Viento máximo', 'viento'],
+                  ['Acierto en junio', 'diana'],
+                ] as const
+              ).map(([t, n]) => (
                 <th key={t} scope="col" class="px-3 py-2">
-                  {t}
+                  <span class="flex items-center gap-1.5 whitespace-nowrap">
+                    <Icono n={n} class="size-4 text-fumiga" />
+                    {t}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -175,7 +189,7 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
         >
           Bajar CSV
         </button>
-        <button type="button" class={BOTON} onClick={() => print()}>
+        <button type="button" class={BOTON} onClick={imprimirTabla}>
           Informe en PDF
         </button>
       </div>

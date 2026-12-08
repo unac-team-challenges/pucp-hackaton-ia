@@ -1,7 +1,7 @@
 // Relieve 3D de la grilla de 3 km (trozo aparte: three solo se baja si alguien abre esta vista).
 import { useEffect, useRef, useState } from 'preact/hooks'
 import {
-  BufferAttribute,
+  CanvasTexture,
   Color,
   CylinderGeometry,
   Mesh,
@@ -15,6 +15,7 @@ import {
   WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { pintarVariable, type Variable } from '../lib/capas'
 import type { Pueblo } from '../lib/contrato'
 import { sombreado } from '../lib/mapa'
 import type { Grilla } from '../lib/viento'
@@ -23,6 +24,10 @@ import { sistemaOscuro, tema } from './Tema'
 const EXAGERA = 2.5 // exageración vertical: con 3 km por celda los Andes se ven planos sin ella
 const KM_LAT = 110.57
 const ALTO_PIN = 8 // km de escena
+const TEX = 24 // píxeles de textura por celda: el satélite se ve con detalle al acercar
+/** Imagen de satélite de Esri recortada justo a la caja de la grilla (centros de las celdas de la orilla). */
+const satelite = (g: Grilla) =>
+  `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=${g.lon[0]},${g.lat[0]},${g.lon[g.columnas - 1]},${g.lat[g.filas - 1]}&bboxSR=4326&imageSR=4326&size=1024,2048&format=jpg&f=image`
 
 /** Color de un token CSS (hex, rgb, oklch…) en sRGB 0–1: el lienzo 2D entiende la misma sintaxis que el CSS. */
 function rgb(variable: string): [number, number, number] {
@@ -36,11 +41,11 @@ function rgb(variable: string): [number, number, number] {
 
 interface Escena {
   geo: PlaneGeometry
+  tex: CanvasTexture
   pin: Mesh<CylinderGeometry, MeshBasicMaterial>
   bola: Mesh<SphereGeometry, MeshBasicMaterial>
   controles: OrbitControls
   camara: PerspectiveCamera
-  celda: Uint32Array // vértice → índice de celda de la grilla (fila 0 = sur)
   luz: Float32Array // sombreado por celda
   sitio: (fila: number, col: number) => Vector3
   pintar: () => void
@@ -50,17 +55,35 @@ export function Relieve3D({
   g,
   clase,
   pueblo,
+  pueblos,
   etiqueta,
+  variable,
+  k,
 }: {
   g: Grilla
   clase: string
   pueblo: Pueblo
+  pueblos: Pueblo[]
   etiqueta: string
+  variable: Variable
+  k: number
 }) {
   const lienzo = useRef<HTMLCanvasElement>(null),
-    rotulo = useRef<HTMLSpanElement>(null),
+    rotulos = useRef<HTMLDivElement>(null),
     escena = useRef<Escena | null>(null)
   const [sinWebgl, setSinWebgl] = useState(false)
+  const [conSatelite, setConSatelite] = useState(true)
+  const [foto, setFoto] = useState<HTMLImageElement | null>(null)
+  // la foto de satélite se baja una vez por grilla; si no llega (sin señal), el relieve sigue con colores
+  useEffect(() => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => setFoto(img)
+    img.src = satelite(g)
+    return () => {
+      img.onload = null
+    }
+  }, [g])
 
   useEffect(() => {
     const cv = lienzo.current
@@ -90,14 +113,19 @@ export function Relieve3D({
     const geo = new PlaneGeometry(ancho, largo, columnas - 1, filas - 1)
     geo.rotateX(-Math.PI / 2)
     const pos = geo.getAttribute('position')
-    const celda = new Uint32Array(pos.count)
     for (let v = 0; v < pos.count; v++) {
-      celda[v] = (filas - 1 - Math.floor(v / columnas)) * columnas + (v % columnas)
-      pos.setY(v, (((dem[celda[v] as number] as number) - zMin) / 1000) * EXAGERA)
+      const celda = (filas - 1 - Math.floor(v / columnas)) * columnas + (v % columnas)
+      pos.setY(v, (((dem[celda] as number) - zMin) / 1000) * EXAGERA)
     }
-    geo.setAttribute('color', new BufferAttribute(new Float32Array(pos.count * 3), 3))
     geo.computeBoundingSphere()
-    const terreno = new Mesh(geo, new MeshBasicMaterial({ vertexColors: true }))
+    // la superficie es una textura: satélite + variable de la hora + sombreado, en el mismo lienzo
+    const tela = document.createElement('canvas')
+    tela.width = (columnas - 1) * TEX
+    tela.height = (filas - 1) * TEX
+    const tex = new CanvasTexture(tela)
+    tex.colorSpace = SRGBColorSpace
+    tex.anisotropy = r.capabilities.getMaxAnisotropy()
+    const terreno = new Mesh(geo, new MeshBasicMaterial({ map: tex }))
     const pin = new Mesh(new CylinderGeometry(0.35, 0.35, ALTO_PIN, 8), new MeshBasicMaterial())
     const bola = new Mesh(new SphereGeometry(2, 20, 12), new MeshBasicMaterial())
     const s3 = new Scene()
@@ -117,6 +145,8 @@ export function Relieve3D({
       controles.autoRotate = false // al primer toque se queda quieto
     })
 
+    // nombres de todos los pueblos, sobre el relieve, siguiendo la cámara
+    const alto = (p: Pueblo) => sitio(p.pixel[0], p.pixel[1]).add(new Vector3(0, 1.2, 0))
     let sucio = true
     const pintar = () => {
       sucio = true
@@ -126,11 +156,18 @@ export function Relieve3D({
       if (!controles.update() && !sucio) return
       sucio = false
       r.render(s3, camara)
-      const el = rotulo.current
-      if (!el) return
-      cima.copy(bola.position).project(camara)
-      el.style.left = `${((cima.x + 1) / 2) * 100}%`
-      el.style.top = `${((1 - cima.y) / 2) * 100}%`
+      const caja = rotulos.current
+      if (!caja) return
+      for (const el of caja.children as HTMLCollectionOf<HTMLElement>) {
+        const p = pueblos.find((x) => x.id === el.dataset.id)
+        if (!p) continue
+        if (p.id === el.dataset.elegido) cima.copy(bola.position)
+        else cima.copy(alto(p))
+        cima.project(camara)
+        el.style.left = `${((cima.x + 1) / 2) * 100}%`
+        el.style.top = `${((1 - cima.y) / 2) * 100}%`
+        el.style.visibility = cima.z < 1 ? 'visible' : 'hidden'
+      }
     })
     const ro = new ResizeObserver(() => {
       r.setSize(cv.clientWidth, cv.clientHeight, false)
@@ -140,12 +177,13 @@ export function Relieve3D({
     })
     ro.observe(cv)
     const luz = sombreado(dem, filas, columnas)
-    escena.current = { geo, pin, bola, controles, camara, celda, luz, sitio, pintar }
+    escena.current = { geo, tex, pin, bola, controles, camara, luz, sitio, pintar }
     return () => {
       escena.current = null
       ro.disconnect()
       r.setAnimationLoop(null)
       controles.dispose()
+      tex.dispose()
       for (const m of [terreno, pin, bola]) {
         m.geometry.dispose()
         m.material.dispose()
@@ -159,16 +197,39 @@ export function Relieve3D({
   useEffect(() => {
     const e = escena.current
     if (!e) return
-    const tinta = ['--fumiga', '--cuidado', '--no'].map((v) => new Color().setRGB(...rgb(v), SRGBColorSpace))
-    const col = e.geo.getAttribute('color')
-    const c = new Color()
-    for (let v = 0; v < col.count; v++) {
-      const i = e.celda[v] as number
-      // luz plana ≈ 0,71 → color tal cual; sombra más oscura, ladera al sol un poco más clara
-      c.copy(tinta[Number(clase[i])] ?? tinta[0] ?? c).multiplyScalar(0.3 + (e.luz[i] as number) * 0.98)
-      col.setXYZ(v, c.r, c.g, c.b)
+    const tela = e.tex.image as HTMLCanvasElement
+    const c = tela.getContext('2d')
+    if (!c) return
+    const sat = conSatelite && foto
+    const css = getComputedStyle(document.documentElement)
+    if (sat) c.drawImage(foto, 0, 0, tela.width, tela.height)
+    else {
+      c.fillStyle = css.getPropertyValue('--suelo-2').trim()
+      c.fillRect(0, 0, tela.width, tela.height)
     }
-    col.needsUpdate = true
+    // la variable encima: más transparente sobre el satélite para que se reconozcan ríos, nevados y pueblos
+    pintarVariable(c, g, k, variable, {
+      centros: true,
+      alfa: sat ? 0.42 : 0.9,
+      tinta: sat ? '#ffffff' : css.getPropertyValue('--tinta').trim(),
+      clases: ['--fumiga', '--cuidado', '--no'].map((v) => css.getPropertyValue(v).trim()),
+      clase,
+    })
+    // sombreado suave: las quebradas se leen también sin satélite
+    const cw = tela.width / (g.columnas - 1),
+      ch = tela.height / (g.filas - 1)
+    for (let i = 0; i < g.filas; i++)
+      for (let j = 0; j < g.columnas; j++) {
+        const l = e.luz[i * g.columnas + j] as number
+        c.fillStyle =
+          l < 0.71
+            ? `rgb(0 0 0 / ${((0.71 - l) * (sat ? 0.6 : 1.1)).toFixed(3)})`
+            : `rgb(255 255 255 / ${((l - 0.71) * 0.6).toFixed(3)})`
+        const x0 = Math.round((j - 0.5) * cw),
+          y0 = Math.round((g.filas - 1 - i - 0.5) * ch)
+        c.fillRect(x0, y0, Math.round((j + 0.5) * cw) - x0, Math.round((g.filas - i - 0.5) * ch) - y0)
+      }
+    e.tex.needsUpdate = true
     const marca = new Color().setRGB(...rgb('--tinta'), SRGBColorSpace)
     e.pin.material.color.copy(marca)
     e.bola.material.color.copy(marca)
@@ -180,7 +241,7 @@ export function Relieve3D({
     else e.camara.position.add(p.clone().sub(t)) // otro pueblo: la cámara lo sigue sin girar
     t.copy(p)
     e.pintar()
-  }, [g, clase, pueblo.pixel[0], pueblo.pixel[1], tema.value, sistemaOscuro.value])
+  }, [g, clase, k, variable, foto, conSatelite, pueblo.pixel[0], pueblo.pixel[1], tema.value, sistemaOscuro.value])
 
   if (sinWebgl)
     return (
@@ -189,7 +250,7 @@ export function Relieve3D({
       </p>
     )
   return (
-    <figure class="mx-auto mt-2" style={{ maxWidth: '40rem' }}>
+    <figure class="mx-auto mt-2" style={{ maxWidth: '52rem' }}>
       <div class="relative">
         <canvas
           ref={lienzo}
@@ -198,18 +259,35 @@ export function Relieve3D({
           role="img"
           aria-label={etiqueta}
         />
-        <span
-          ref={rotulo}
-          aria-hidden="true"
-          class="pointer-events-none absolute rounded-sm bg-suelo px-1.5 text-sm font-bold text-tinta"
-          style={{ translate: '-50% calc(-100% - 0.5rem)', whiteSpace: 'nowrap' }}
-        >
-          {pueblo.nombre}
-        </span>
+        <div ref={rotulos} aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+          {pueblos.map((p) => (
+            <span
+              key={p.id}
+              data-id={p.id}
+              data-elegido={pueblo.id}
+              class={`absolute rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap shadow ${p.id === pueblo.id ? 'bg-tinta text-suelo' : 'bg-suelo/85 text-tinta'}`}
+              style={{ translate: '-50% calc(-100% - 0.35rem)' }}
+            >
+              {p.nombre}
+            </span>
+          ))}
+        </div>
       </div>
-      <figcaption class="mt-2 text-sm text-tinta-2">
-        Arrastra para girar y pellizca para acercar. Las montañas se ven 2,5 veces más altas para que se noten.
+      <figcaption class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-tinta-2">
+        <span>Arrastra para girar y pellizca para acercar. Las montañas se ven 2,5 veces más altas.</span>
+        <label class="flex cursor-pointer items-center gap-2 font-bold text-tinta">
+          <input
+            type="checkbox"
+            checked={conSatelite}
+            onChange={() => setConSatelite(!conSatelite)}
+            class="size-4 accent-hielo"
+          />
+          Foto de satélite
+        </label>
       </figcaption>
+      {conSatelite && foto && (
+        <p class="mt-1 text-xs text-tinta-2">Imagen de satélite: Esri, Maxar, Earthstar Geographics.</p>
+      )}
     </figure>
   )
 }

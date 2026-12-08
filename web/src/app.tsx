@@ -37,6 +37,7 @@ const MapaDiferido = signal<typeof import('./componentes/Mapa').Mapa | null>(nul
 const sinMapa = signal(false) // el código del mapa no se pudo bajar (sin señal y nunca abierto antes)
 function abrirMapa() {
   verMapa.value = true
+  sessionStorage.setItem('mapa', '1')
   sinMapa.value = false
   import('./componentes/Mapa').then(
     (m) => (MapaDiferido.value = m.Mapa),
@@ -76,6 +77,22 @@ function elegirPueblo(id: string) {
   const u = new URL(location.href)
   u.searchParams.set('pueblo', id)
   history.replaceState(null, '', u)
+}
+
+/**
+ * Vuelve a la altura guardada. La página crece mientras llegan el mapa y las tablas: se reaplica cada vez que cambia
+ * de alto, durante 4 s o hasta que la persona mueva la página por su cuenta.
+ */
+function volverA(y: number) {
+  if (!y) return
+  const fin = Date.now() + 4000
+  const ir = () => scrollTo(0, y)
+  const ro = new ResizeObserver(() => (Date.now() < fin ? ir() : ro.disconnect()))
+  const soltar = () => ro.disconnect()
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown'])
+    addEventListener(ev, soltar, { once: true, passive: true })
+  ro.observe(document.body)
+  requestAnimationFrame(ir)
 }
 
 const PIE = [
@@ -126,6 +143,13 @@ export function App({ ahora: fija }: { ahora?: Date }) {
       removeEventListener('afterprint', cerrar)
     }
   }, [])
+  // al volver de otra página (términos, API, manual…) la portada queda donde la dejaste, no arriba del todo
+  useEffect(() => {
+    history.scrollRestoration = 'manual'
+    const guardar = () => sessionStorage.setItem(`scroll:${location.search}`, String(Math.round(scrollY)))
+    addEventListener('pagehide', guardar)
+    return () => removeEventListener('pagehide', guardar)
+  }, [])
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('pueblo')
     if (id) pueblo.value = id
@@ -135,6 +159,8 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         // ?pueblo= desconocido: se ignora para que la URL no diga un pueblo y la página muestre otro
         if (!Object.values(p.pueblos).some((x) => x.id === pueblo.value)) pueblo.value = 'huaraz'
         pronostico.value = p
+        if (sessionStorage.getItem('mapa')) abrirMapa()
+        volverA(Number(sessionStorage.getItem(`scroll:${location.search}`)))
       })
       .catch((e: Error) => {
         error.value = e.message
@@ -179,7 +205,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
   const vivo = e.frescura !== 'muy_viejo' && dia
   return (
     <main class="mx-auto max-w-6xl px-4 pb-16">
-      <Fondo hora={hora} />
+      <Fondo hora={hora} x={hx} />
       <header class="flex items-center justify-between gap-3 py-3">
         <h1 class="flex items-center gap-3 text-xl font-bold tracking-tight sm:text-2xl">
           <img src="/icono.svg?v=2" alt="" width="40" height="40" class="size-10 drop-shadow-md" />

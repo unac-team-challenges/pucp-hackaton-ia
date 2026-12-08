@@ -2,6 +2,7 @@
 import 'leaflet/dist/leaflet.css'
 import * as L from 'leaflet/dist/leaflet-src.esm.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { pintarVariable, type Variable } from '../lib/capas'
 import type { Pueblo } from '../lib/contrato'
 import type { Grilla } from '../lib/viento'
 import { sistemaOscuro, tema } from './Tema'
@@ -11,20 +12,20 @@ const OTM = 'https://{s}.tile.opentopomap.org/{z}/{y}/{x}.png'
 const DE_ESRI = 'Imágenes © Esri, Maxar, Earthstar Geographics'
 const DE_OTM = '© OpenStreetMap, SRTM · estilo © OpenTopoMap (CC-BY-SA)'
 
-/** Las clases de la hora en una imagen de columnas×filas píxeles (fila 0 = sur, abajo). */
-function imagenClases(g: Grilla, clase: string) {
+/** La variable de la hora en una imagen (norte arriba), 28 px por celda para que las flechas del viento se lean. */
+function imagenVariable(g: Grilla, k: number, variable: Variable, clase: string) {
   const cv = document.createElement('canvas')
-  cv.width = g.columnas
-  cv.height = g.filas
+  cv.width = g.columnas * 28
+  cv.height = g.filas * 28
   const c = cv.getContext('2d')
   if (!c) return cv.toDataURL()
   const css = getComputedStyle(document.documentElement)
-  const tinta = ['--fumiga', '--cuidado', '--no'].map((v) => css.getPropertyValue(v).trim())
-  for (let i = 0; i < g.filas; i++)
-    for (let j = 0; j < g.columnas; j++) {
-      c.fillStyle = tinta[Number(clase[i * g.columnas + j])] ?? 'transparent'
-      c.fillRect(j, g.filas - 1 - i, 1, 1)
-    }
+  pintarVariable(c, g, k, variable, {
+    alfa: 1,
+    tinta: '#0b1622',
+    clases: ['--fumiga', '--cuidado', '--no'].map((v) => css.getPropertyValue(v).trim()),
+    clase,
+  })
   return cv.toDataURL()
 }
 
@@ -48,7 +49,11 @@ export function MapaReal({
   pueblo,
   pueblos,
   elegir,
+  variable,
+  k,
 }: {
+  variable: Variable
+  k: number
   g: Grilla
   clase: string
   pueblo: Pueblo
@@ -63,7 +68,7 @@ export function MapaReal({
   useEffect(() => {
     const el = caja.current
     if (!el) return
-    const m = L.map(el, { zoomControl: false }).setView([pueblo.lat, pueblo.lon], 12)
+    const m = L.map(el, { zoomControl: false }).setView([pueblo.lat, pueblo.lon], 11)
     L.control.zoom({ zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(m)
     const satelite = L.tileLayer(ESRI, { attribution: DE_ESRI, maxZoom: 18 }).addTo(m)
     const topo = L.tileLayer(OTM, { attribution: DE_OTM, maxZoom: 17 })
@@ -90,10 +95,9 @@ export function MapaReal({
     cuadros.current?.remove()
     cuadros.current = null
     if (!verCuadros) return
-    const capa = L.imageOverlay(imagenClases(g, clase), caja, { opacity: 0.5 }).addTo(m)
-    capa.getElement()?.style.setProperty('image-rendering', 'pixelated') // celdas nítidas al acercar
+    const capa = L.imageOverlay(imagenVariable(g, k, variable, clase), caja, { opacity: 0.55 }).addTo(m)
     cuadros.current = capa
-  }, [g, clase, verCuadros, tema.value, sistemaOscuro.value])
+  }, [g, clase, k, variable, verCuadros, tema.value, sistemaOscuro.value])
 
   // pueblos: tocar (o Enter) elige; el mapa se centra en el elegido. `pueblos` llega como arreglo nuevo en cada
   // render de la app: se rehace por los ids, no por la referencia (si no, el mapa volvería al pueblo a cada rato).

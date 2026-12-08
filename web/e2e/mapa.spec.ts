@@ -89,7 +89,7 @@ test('grilla vieja sin clase_gfs: no hay conmutador y el mapa del modelo funcion
   const g = JSON.parse(GRILLA)
   for (const h of g.horas) delete h.clase_gfs
   await conMapa(page, JSON.stringify(g))
-  await expect(page.getByRole('radio')).toHaveCount(0)
+  await expect(page.getByRole('radio', { name: /Pronóstico global/ })).toHaveCount(0)
   await expect(page.getByText(/Se puede fumigar en el \d+\s% de la región según nuestro modelo\./)).toBeVisible()
 })
 

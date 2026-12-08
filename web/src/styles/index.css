@@ -628,11 +628,94 @@ html[data-listo] #carga {
   scroll-margin-top: 4.5rem;
 }
 @media print {
+  html[data-imprimir] main > :not([data-guia="comparar"]) {
+    display: none !important;
+  }
   .capa {
     border: 0;
     box-shadow: none;
     backdrop-filter: none;
     background: none;
     padding: 0;
+  }
+}
+
+/* ── Clima de la hora en el fondo ── */
+.fondo-nubes span {
+  position: absolute;
+  left: -30%;
+  width: 26rem;
+  height: 6rem;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.55), transparent);
+  filter: blur(6px);
+  opacity: 0.5;
+  animation: cruzar var(--vel, 90s) linear infinite;
+}
+[data-tema="oscuro"] .fondo-nubes span {
+  opacity: 0.16;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .fondo-nubes span {
+    opacity: 0.16;
+  }
+}
+@keyframes cruzar {
+  to {
+    translate: 160vw 0;
+  }
+}
+.fondo-rachas {
+  opacity: 0;
+  background: repeating-linear-gradient(
+    172deg,
+    transparent 0 46px,
+    color-mix(in oklab, var(--tinta) 14%, transparent) 46px 47px,
+    transparent 47px 140px
+  );
+  background-size: 400px 300px;
+  transition: opacity 900ms;
+}
+.clima-rachas .fondo-rachas {
+  opacity: 1;
+  animation: rachas 1.6s linear infinite;
+}
+@keyframes rachas {
+  to {
+    background-position: 400px 60px;
+  }
+}
+.fondo-neblina {
+  opacity: 0;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--suelo) 70%, white 30%));
+  transition: opacity 1.2s;
+}
+.clima-neblina .fondo-neblina,
+.clima-calma .fondo-neblina {
+  opacity: 0.55;
+  animation: respirar 9s ease-in-out infinite alternate;
+}
+@keyframes respirar {
+  to {
+    opacity: 0.25;
+    translate: 0 4%;
+  }
+}
+.clima-seco .fondo-sol {
+  scale: 1.5;
+  animation: reverbero 3s ease-in-out infinite alternate;
+}
+@keyframes reverbero {
+  to {
+    opacity: 0.9;
+    filter: blur(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fondo-nubes span,
+  .fondo-rachas,
+  .fondo-neblina,
+  .fondo-sol {
+    animation: none !important;
   }
 }

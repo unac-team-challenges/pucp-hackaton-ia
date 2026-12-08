@@ -3,6 +3,7 @@ import { porQue } from '../lib/consejos'
 import type { Dia } from '../lib/contrato'
 import { deriva, etiquetaHora, horaCorta, rumbo, SIGNIFICADO, SIMBOLO } from '../lib/texto'
 import { Cita } from './Cita'
+import { Icono } from './Icono'
 
 const FONDO = ['bg-fumiga', 'bg-cuidado', 'bg-no trama'] as const
 const PALABRA = ['Fumiga', 'Con cuidado', 'No fumigues'] as const
@@ -22,10 +23,28 @@ export function DetalleHora({ x }: { x: Dia['horas'][number] }) {
           {SIMBOLO[x.c]} {SIGNIFICADO[x.c]}
         </span>
       </p>
-      <p class="text-tinta-2">
-        Aire: ΔT {coma(x.dT)} °C <span class="text-sm">(bueno entre 2 y 8)</span> · Viento: {viento(x.v, x.d)} ·{' '}
-        {coma(x.T)} °C, humedad {x.RH} % · El global decía: {SIMBOLO[x.cg]} {SIGNIFICADO[x.cg]}
-      </p>
+      <ul class="flex flex-wrap gap-x-5 gap-y-1 text-tinta-2">
+        <li class="flex items-center gap-1.5">
+          <Icono n="gota" class="size-4 text-fumiga" />
+          ΔT {coma(x.dT)} °C <span class="text-sm">(bueno entre 2 y 8)</span>
+        </li>
+        <li class="flex items-center gap-1.5">
+          <Icono n="viento" class="size-4 text-fumiga" />
+          Viento: {viento(x.v, x.d)}
+        </li>
+        <li class="flex items-center gap-1.5">
+          <Icono n="termo" class="size-4 text-fumiga" />
+          {coma(x.T)} °C
+        </li>
+        <li class="flex items-center gap-1.5">
+          <Icono n="humedad" class="size-4 text-fumiga" />
+          Humedad {x.RH} %
+        </li>
+        <li class="flex items-center gap-1.5">
+          <Icono n="capas" class="size-4 text-global" />
+          El global decía: {SIMBOLO[x.cg]} {SIGNIFICADO[x.cg]}
+        </li>
+      </ul>
       <ul class="basis-full text-tinta">
         {porQue(x).map((r) => (
           <li key={r.texto}>
