@@ -237,7 +237,7 @@ function animarViento(cv: HTMLCanvasElement, g: Grilla, muestra: Muestra) {
 const kmh = (u: number, v: number) => Math.round((Math.hypot(u, v) / 10) * 3.6) // décimas de m/s → km/h
 const haciaDe = (u: number, v: number) => (Math.atan2(u, v) * 180) / Math.PI // rumbo hacia donde va
 const verdes = (clase: string) => (clase.length ? [...clase].filter((x) => x === '0').length / clase.length : 0)
-const pct = (x: number) => `${Math.round(x * 100)} %`
+const pct = (x: number) => `${Math.round(x * 100)}\u00a0%`
 
 export function Mapa({
   pueblo,

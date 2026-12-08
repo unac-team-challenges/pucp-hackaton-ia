@@ -61,7 +61,7 @@ for (const movimiento of ['no-preference', 'reduce'] as const) {
 
 test('conmutador modelo / pronóstico global sobre la misma grilla, con la cifra de cambio', async ({ page }) => {
   await conMapa(page)
-  await expect(page.getByText(/el modelo cambia la clase en el \d+ % de las celdas/)).toBeVisible()
+  await expect(page.getByText(/el modelo cambia la clase en el \d+\s% de las celdas/)).toBeVisible()
   await page.getByText('Pronóstico global (27 km)', { exact: true }).first().click()
   await expect(page.getByRole('img', { name: /\(pronóstico global\)\.$/ })).toBeVisible()
   await expect(page.getByText(/según pronóstico global/)).toBeVisible()
@@ -90,7 +90,7 @@ test('grilla vieja sin clase_gfs: no hay conmutador y el mapa del modelo funcion
   for (const h of g.horas) delete h.clase_gfs
   await conMapa(page, JSON.stringify(g))
   await expect(page.getByRole('radio')).toHaveCount(0)
-  await expect(page.getByText(/Verde en el \d+ % de la región según nuestro modelo\./)).toBeVisible()
+  await expect(page.getByText(/Verde en el \d+\s% de la región según nuestro modelo\./)).toBeVisible()
 })
 
 test('mapa en oscuro: accesible', async ({ page }) => {

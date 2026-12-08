@@ -30,7 +30,7 @@ test('estados: sin ventana, muy viejo y caído', async ({ page }) => {
   await expect(page.getByText('✕ Hoy no hay hora buena')).toBeVisible()
   await abrir(page, 'muy_viejo')
   await expect(page.getByRole('alert')).toContainText('no lo uses')
-  await expect(page.getByRole('list')).toHaveCount(0)
+  await expect(page.getByRole('list', { name: 'Nuestro pronóstico' })).toHaveCount(0) // sin cinta: no hay veredicto viejo
   await abrir(page, 'caido')
   await expect(page.getByRole('alert')).toContainText('503')
 })

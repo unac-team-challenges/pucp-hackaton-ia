@@ -13,7 +13,7 @@ describe('gráfico de la comparación con estaciones', () => {
     expect(s).toMatch(/role="img"/)
     expect(s.match(/class="p-modelo"/g)).toHaveLength(5)
     expect(s.match(/class="p-gfs"/g)).toHaveLength(5)
-    expect(s).toContain('71,6 %')
+    expect(s).toContain('71,6\u00a0%')
   })
   it('miles con espacio fino, sin chocar con la coma decimal', () => {
     expect(miles(13216)).toBe('13\u202f216')

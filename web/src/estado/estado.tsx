@@ -86,7 +86,7 @@ export function Estado({ ahora = new Date() }: { ahora?: Date }) {
         <h2 id="e2">¿El clima de hoy se parece al del entrenamiento?</h2>
         <p>
           Parte de la entrada que cae fuera de lo que el modelo vio al entrenar (percentiles 1–99). Desde el{' '}
-          {UMBRAL * 100} % la página avisa que se tome con más cuidado.
+          {UMBRAL * 100}&nbsp;% la página avisa que se tome con más cuidado.
         </p>
         <table class="mt-2">
           <caption class="sr-only">Entrada fuera de rango por variable</caption>
@@ -101,7 +101,7 @@ export function Estado({ ahora = new Date() }: { ahora?: Date }) {
               <tr key={k}>
                 <th scope="row">{NOMBRE[k]}</th>
                 <td class={p.fuera_rango[k] > UMBRAL ? 'font-bold text-cuidado' : ''}>
-                  {num(p.fuera_rango[k] * 100, 1)} %{p.fuera_rango[k] > UMBRAL ? ' (aviso)' : ''}
+                  {num(p.fuera_rango[k] * 100, 1)}&nbsp;%{p.fuera_rango[k] > UMBRAL ? ' (aviso)' : ''}
                 </td>
               </tr>
             ))}

@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
 import { Acciones } from './componentes/Acciones'
+import { Ciencia } from './componentes/Ciencia'
 import { Cinta } from './componentes/Cinta'
 import { Dias } from './componentes/Dias'
 import { abrirGuia, Guia } from './componentes/Guia'
@@ -131,6 +132,7 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
         )}
       </div>
       {e.frescura !== 'muy_viejo' && dia && pb && <Acciones pueblo={pb} dia={dia} ahora={ahora} />}
+      <Ciencia p={p} />
       <Tablero p={p} />
       <footer class="mt-10 border-t border-surco pt-3 text-sm text-tinta-2">
         <p>

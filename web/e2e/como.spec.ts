@@ -65,3 +65,36 @@ test('estado del sistema: corrida, huellas y procedencia; accesible y sin scroll
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
   await page.screenshot({ path: 'e2e/capturas/estado_320.png', fullPage: true })
 })
+
+test('«Cómo lo sabemos»: 3 hechos con su fuente y el paper con su DOI', async ({ page }) => {
+  await abrirInicio(page) // abrir() limpia las rutas: la de validacion va después
+  await page
+    .context()
+    .route('**/api/v1/validacion.json', (r) => r.fulfill({ contentType: 'application/json', body: VAL }))
+  await page.reload()
+  const s = page.getByRole('region', { name: 'Cómo lo sabemos' })
+  await expect(s.getByRole('listitem')).toHaveCount(3)
+  await expect(s.getByText(/estaciones reales/)).toBeVisible()
+  const paper = s.getByRole('link', { name: /Leer el paper/ })
+  await expect(paper).toHaveAttribute('href', 'https://doi.org/10.1016/j.aiig.2025.100143')
+  await expect(paper).toHaveAttribute('target', '_blank')
+  await expect(s.getByRole('link', { name: /Ver las huellas de los pesos \(16ec975b…\)/ })).toHaveAttribute(
+    'href',
+    '/estado.html',
+  )
+  const r = await new AxeBuilder({ page })
+    .include('#t-ciencia')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
+  await s.screenshot({ path: 'e2e/capturas/ciencia.png' })
+})
+
+test('«Cómo lo sabemos» sin la comparación de estaciones: quedan el modelo y el paper', async ({ page }) => {
+  await abrirInicio(page)
+  await page.context().route('**/api/v1/validacion.json', (r) => r.fulfill({ status: 503, body: '' }))
+  await page.reload()
+  const s = page.getByRole('region', { name: 'Cómo lo sabemos' })
+  await expect(s.getByRole('link', { name: /Leer el paper/ })).toBeVisible()
+  await expect(s.getByRole('listitem')).toHaveCount(2)
+})

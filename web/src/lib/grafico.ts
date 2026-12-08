@@ -19,7 +19,7 @@ export const filas = (v: Validacion): Fila[] =>
 
 // es-PE agrupa con coma y usamos coma decimal: «13,216» se lee como decimal. Espacio fino (RAE): «13 216».
 export const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f')
-export const pct = (x: number) => `${x.toFixed(1).replace('.', ',')} %`
+export const pct = (x: number) => `${x.toFixed(1).replace('.', ',')}\u00a0%` // sin corte entre la cifra y el %
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /** `ancho` = ancho real del contenedor en px: el texto queda a su tamaño, sin escalar el SVG. */
