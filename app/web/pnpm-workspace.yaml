@@ -1,0 +1,5 @@
+# Cadena de suministro (investigacion/rubrica/12_mejoras/02 §3). pnpm 12 ya trae estos valores por defecto;
+# quedan escritos para que nadie los apague sin verlo en un diff.
+minimumReleaseAge: 1440 # no instalar versiones con menos de 1 día publicadas (gusanos tipo Shai-Hulud)
+strictDepBuilds: true # ningún paquete corre scripts de instalación salvo los de allowBuilds (hoy, ninguno)
+blockExoticSubdeps: true

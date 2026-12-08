@@ -1,0 +1,63 @@
+@reference "../styles/index.css";
+
+.manual h2 {
+  @apply mb-2 text-xl font-bold;
+  scroll-margin-top: 5rem;
+}
+/* las partes como tarjetas en cuadrícula: 2 columnas en pantalla ancha, 1 en el teléfono */
+.manual-grid {
+  columns: 30rem 2;
+  column-gap: 1.25rem;
+}
+.manual-grid > section {
+  break-inside: avoid;
+  margin-bottom: 1.25rem;
+}
+.manual-grid > section {
+  @apply rounded-3xl border border-surco p-5;
+  transition:
+    translate 160ms,
+    border-color 160ms;
+  background: color-mix(in oklab, var(--suelo-2) 70%, var(--suelo));
+}
+.manual-grid > section:has(dl),
+.manual-grid > section:first-child {
+  column-span: all;
+}
+.manual dl {
+  columns: 22rem 2;
+  column-gap: 2rem;
+}
+.manual dd {
+  break-before: avoid;
+}
+@media (hover: hover) {
+  .manual-grid > section:hover {
+    translate: 0 -3px;
+    border-color: var(--fumiga);
+  }
+}
+.manual-grid ul {
+  @apply list-disc space-y-1 pl-6;
+}
+.manual figure img {
+  @apply mx-auto my-3 block h-auto max-h-[26rem] w-auto max-w-full rounded-2xl border border-surco object-contain;
+}
+.manual dt {
+  @apply mt-3 font-bold;
+}
+.manual dd {
+  @apply text-tinta-2;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  .manual section {
+    break-inside: avoid;
+  }
+  .manual figure img {
+    max-width: 22rem;
+  }
+}

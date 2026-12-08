@@ -1,0 +1,46 @@
+{
+  "name": "fumigo-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "api:local": "rm -rf public/api && mkdir -p public/api && cp -r ../salidas/api/v1 public/api/v1",
+    "e2e": "playwright test",
+    "visual": "sh e2e/visual.sh",
+    "visual:base": "sh e2e/visual.sh --update-snapshots",
+    "lighthouse": "CHROME_PATH=$(ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | head -1) pnpm dlx lighthouse@13.7.0 http://127.0.0.1:4173/?pueblo=carhuaz --quiet --chrome-flags='--headless=new' --only-categories=performance,accessibility,best-practices,seo --output=html --output-path=e2e/.informe/lighthouse.html",
+    "manual": "GENERAR_MANUAL=1 playwright test e2e/manual.spec.ts -g 'genera'",
+    "integracion": "rm -rf public/api && mkdir -p public/api && cp -r ../salidas/api/v1 public/api/v1; INTEGRACION=1 playwright test e2e/integracion.spec.ts; s=$?; rm -rf public/api; exit $s"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible-next": "5.3.1",
+    "@preact/signals": "2.11.4",
+    "leaflet": "1.9.4",
+    "preact": "11.3.0",
+    "three": "0.187.0",
+    "uqr": "0.1.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
+    "@preact/preset-vite": "2.10.6",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/preact": "3.2.6",
+    "@types/leaflet": "1.9.23",
+    "@types/node": "24.19.4",
+    "@types/three": "0.187.0",
+    "jsdom": "31.0.1",
+    "jsqr": "1.4.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

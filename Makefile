@@ -14,7 +14,7 @@ demo:  ## sin internet: caché GFS de ejemplo -> modelo -> regla de fumigación 
 	cd models && sha256sum -c SHA256SUMS
 	$(PY) app/pronosticar.py --gfs $(GFS)
 	$(PY) app/reglas.py
-	@echo "Página lista: file://$(CURDIR)/app/web/index.html"
+	@echo "Página simple lista: file://$(CURDIR)/app/pagina_simple/index.html (la web completa: app/web)"
 
 live:  ## GFS de hoy desde Open-Meteo (72 h), luego lo mismo que demo y api/v1/ayer.json (METAR de SPHZ)
 	$(PY) app/bajar_gfs.py app/salidas/gfs_hoy.npz

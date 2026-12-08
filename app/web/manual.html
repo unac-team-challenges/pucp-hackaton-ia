@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Manual de uso de «¿A qué hora fumigo hoy?»: para qué sirve cada parte y cada botón." />
+    <!-- Tema antes de pintar, sin destello -->
+    <script>
+      try {
+        var t = localStorage.getItem('tema')
+        if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.tema = t
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="/icono.svg?v=2" type="image/svg+xml" />
+    <title>Manual · ¿A qué hora fumigo hoy?</title>
+    <script type="module" src="/src/manual/manual.ts"></script>
+  </head>
+  <body>
+    <main class="manual mx-auto max-w-6xl p-4">
+      <header class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-2xl font-bold">Manual de uso</h1>
+        <nav class="flex gap-2 print:hidden">
+          <a class="boton min-h-10 rounded-full border border-surco px-4 text-sm leading-10" href="/">Volver a la página</a>
+          <a class="boton min-h-10 rounded-full bg-tinta px-4 text-sm leading-10 text-suelo" href="/manual.pdf" download>Bajar en PDF</a>
+        </nav>
+      </header>
+      <p class="mt-2 text-tinta-2">
+        Para agricultores, técnicos y promotores. Cada parte de la página, qué es y para qué sirve. Al final, un glosario con
+        los detalles técnicos.
+      </p>
+
+      <nav id="indice-manual" aria-label="Partes del manual" class="indice sticky top-2 z-30 my-4 rounded-full border border-surco p-1.5 print:hidden"></nav>
+      <div class="manual-grid">
+      <section aria-labelledby="m-que">
+        <h2 id="m-que">1. Qué hace la página</h2>
+        <p>
+          Te dice a qué hora del día conviene fumigar en tu pueblo, para hoy y los 2 días siguientes. Una buena hora es
+          cuando el viento no se lleva el producto y el aire no lo seca antes de llegar a la hoja. Es un pronóstico
+          experimental: mira también el cielo. Los avisos oficiales son del SENAMHI.
+        </p>
+      </section>
+
+      <section aria-labelledby="m-pueblo">
+        <h2 id="m-pueblo">2. Elegir el pueblo y el día</h2>
+        <figure><img src="/manual/pueblo.png" alt="Lista de pueblos y botones de los 3 días" width="640" /></figure>
+        <ul>
+          <li><b>Pueblo</b>: abre la lista y toca el tuyo. Vale para la zona del pueblo (una celda de 3 km).</li>
+          <li><b>Días</b>: toca el día que quieres ver. El oscuro es el que estás viendo.</li>
+          <li>El enlace de la página guarda tu pueblo: si lo compartes por WhatsApp, abre en ese pueblo.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-veredicto">
+        <h2 id="m-veredicto">3. La respuesta: ¿fumigo o no?</h2>
+        <figure><img src="/manual/veredicto.png" alt="El cielo de la hora elegida con la frase grande de la hora buena y el arco del sol pintado hora por hora" width="640" /></figure>
+        <ul>
+          <li><b>Carhuaz · celda de 3 km a 2 871 m</b>: el pronóstico es para esa celda; la altura cambia la respuesta.</li>
+          <li><b>✔ Fumiga de 9:00 a 12:00</b>: el tramo seguido más largo con buenas condiciones.</li>
+          <li><b>✕ Hoy no hay hora buena</b>: ninguna hora cumple. Si otro día sí, aparece un botón «El jueves 10 sí: fumiga de…» que te lleva a ese día.</li>
+          <li><b>Más tiempo el …</b>: otro día tiene al menos 2 horas buenas más que el que estás viendo.</li>
+          <li><b>Después / Motivo</b>: por qué se acaba la hora buena (viento fuerte, aire muy seco, calma o mucha humedad).</li>
+          <li><b>Cuenta atrás</b>: si es hoy, dice cuánto falta para la hora buena o cuánto queda («Ahora es buena hora: quedan 2 h»). Avanza sola cada minuto.</li>
+          <li><b>El arco del sol</b>: de 6 de la mañana a 6 de la tarde. Tramo azul: fumiga. Dorado: con cuidado. Oscuro rayado: no fumigues. Toca o pasa el ratón por el arco para elegir una hora; el cielo, el sol y el color de fondo de la página cambian con ella.</li>
+          <li><b>Detalle de la hora</b>: debajo del cielo, la hora elegida con ΔT, viento, temperatura, humedad y <b>por qué</b> conviene o no, con el número de su fuente.</li>
+          <li><b>¿Cuánto confiar?</b>: de cada 10 horas de la prueba de junio, cuántas acertó nuestro modelo (azul) y cuántas el pronóstico global (gris).</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-consejos">
+        <h2 id="m-consejos">3b. Lo que te recomendamos</h2>
+        <figure><img src="/manual/consejos.png" alt="Tarjetas con recomendaciones: el mejor momento de los 3 días y en cuántas horas el global dice otra cosa" width="640" /></figure>
+        <ul>
+          <li>Consejos que salen del pronóstico de los 3 días: si hoy no conviene y qué día sí, el mejor momento de los 3 días, si hay que empezar temprano porque luego sube el viento, si hay calma en tu ventana.</li>
+          <li>Cada consejo trae su porqué. Los números entre corchetes, como [1], llevan a la fuente al final de la página.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-cinta">
+        <h2 id="m-cinta">4. La cinta hora por hora y el viento</h2>
+        <figure><img src="/manual/cinta.png" alt="Cinta de 12 horas con símbolos y colores, fila del pronóstico global y fila del viento con flechas" width="640" /></figure>
+        <ul>
+          <li><b>✔ azul</b>: sí, fumiga. <b>! dorado</b>: con cuidado. <b>✕ oscuro con rayas</b>: no fumigues. Los símbolos y las rayas permiten leerla también sin color.</li>
+          <li><b>Tu ventana</b>: la llave de arriba marca dónde empieza y dónde acaba la hora buena.</li>
+          <li>Cada casilla es un botón: tócala para ver esa hora arriba, en el cielo y en el detalle.</li>
+          <li>Números de arriba: la hora (6 de la mañana a 5 de la tarde).</li>
+          <li>
+            <b>Fila gris</b>: lo que dice el pronóstico global sin ajustar (27 km). Sirve para comparar: casi siempre marca
+            todo el día como bueno porque no ve los valles.
+          </li>
+          <li><b>Fila del viento</b>: la flecha apunta hacia donde va el viento y el número son sus km/h. Un punto es calma.</li>
+          <li><b>«El viento lleva el producto hacia el sureste»</b>: cuida lo que haya en esa dirección (casas, agua, otras chacras). Es una orientación, no un cálculo de dónde cae el producto.</li>
+          <li>Con el lector de pantalla, cada hora se lee en voz alta: «9 de la mañana: sí, fumiga».</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-tendencia">
+        <h2 id="m-tendencia">4b. Los 3 días de un vistazo</h2>
+        <figure><img src="/manual/tendencia.png" alt="Dos gráficos de 3 días: ΔT y viento hora por hora, con la franja de la zona buena" width="640" /></figure>
+        <ul>
+          <li>Las dos cosas que deciden: <b>ΔT</b> (qué tan rápido se seca la gota) y el <b>viento</b>. Cada una con su franja buena: ΔT de 2 a 8 °C, viento de 3 a 15 km/h.</li>
+          <li>Cuando las dos líneas pasan por su franja, es buena hora. Debajo, la cinta de colores de los 3 días.</li>
+          <li>Con el ratón ves los valores de cada hora; al tocar, esa hora y ese día se eligen en toda la página.</li>
+          <li><b>Ver los números en una tabla</b>: las 36 horas con ΔT, viento, temperatura, humedad y la respuesta.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-acciones">
+        <h2 id="m-acciones">5. Compartir, imprimir y escuchar</h2>
+        <figure><img src="/manual/acciones.png" alt="Botones Leer en voz alta, Compartir, Texto para radio, Código QR, Afiche para imprimir y Agregar al calendario" width="640" /></figure>
+        <ul>
+          <li><b>Leer en voz alta</b>: el teléfono dice la respuesta. Solo aparece si el teléfono tiene voz en castellano.</li>
+          <li><b>Compartir</b>: manda la respuesta y el enlace por WhatsApp u otra app.</li>
+          <li><b>Texto para radio</b>: copia dos frases listas para leer al aire en la radio local.</li>
+          <li><b>Código QR</b>: muestra un código para que otra persona lo escanee y abra tu pueblo en su teléfono.</li>
+          <li><b>Afiche para imprimir</b>: una hoja A4 con los 3 días, la leyenda y el QR, para la agencia agraria o el mercado. Se lee también en blanco y negro.</li>
+          <li><b>Agregar al calendario</b>: guarda la hora buena como evento, con aviso 30 minutos antes.</li>
+          <li><b>Instalar en el teléfono</b>: en Android aparece cuando el navegador lo permite; queda como una app.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-mapa">
+        <h2 id="m-mapa">6. El mapa (para técnicos)</h2>
+        <figure><img src="/manual/mapa.png" alt="Mapa de 3 km con relieve, colores de fumigación, nombres de pueblos y el cono del viento" width="640" /></figure>
+        <ul>
+          <li><b>Ver el mapa y el viento</b>: el mapa se baja solo si lo pides (pesa más que el resto).</li>
+          <li><b>Deslizador</b>: elige la hora. El título dice la hora que estás viendo.</li>
+          <li><b>Nuestro modelo / Pronóstico global</b>: cambia entre los dos sobre el mismo mapa. La línea de arriba dice en qué parte de la región cambian la respuesta.</li>
+          <li><b>Colores</b>: los mismos de la cinta, sobre el relieve (las sombras son las quebradas y los nevados).</li>
+          <li><b>Pueblos</b>: toca uno para elegirlo. El elegido lleva un anillo.</li>
+          <li><b>Cono azul</b>: hacia dónde va el viento desde tu pueblo a esa hora. Orientativo.</li>
+          <li><b>Pasa el ratón o toca una zona</b>: una tarjeta muestra su altura, si se puede fumigar, la temperatura, el viento y, si cambia, lo que decía el pronóstico global. Sobre un pueblo, su hora buena y cuánto acertó en junio.</li>
+          <li><b>Relieve 3D y Mapa real</b>: el relieve en 3D con la foto de satélite y el nombre de cada pueblo (arrastra para girar), o el mapa real con satélite o topográfico.</li>
+          <li><b>Qué ver encima del mapa</b>: cuándo fumigar, viento (color y flechas hacia donde sopla), temperatura o altura. Vale para los tres mapas y se pone justo donde corresponde.</li>
+          <li><b>El viento: 27 km frente a 3 km</b>: dos animaciones del viento a la misma hora. Se pueden pausar.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-comparar">
+        <h2 id="m-comparar">6b. Compara los pueblos e informe</h2>
+        <figure><img src="/manual/comparar.png" alt="Tabla de los 10 pueblos con filtros por día, por hora buena y orden" width="640" /></figure>
+        <ul>
+          <li><b>Día, Mostrar y Ordenar por</b>: filtra los pueblos con o sin hora buena y ordénalos por horas buenas, por el que empieza más temprano, por menos viento o por nombre.</li>
+          <li>Cada fila trae la altura de la celda, la hora buena, cuántas horas buenas hay, la cinta en miniatura, el viento máximo y el acierto de junio. Toca el nombre para verlo arriba.</li>
+          <li><b>Copiar tabla</b> (para Excel o Sheets), <b>Bajar CSV</b> e <b>Informe en PDF</b>: imprime solo esta tabla de pueblos, lista para la agencia agraria.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-fuentes">
+        <h2 id="m-fuentes">6c. Lo que dicen las fuentes y por qué importa</h2>
+        <figure><img src="/manual/comparativa.png" alt="Tabla con los umbrales de cada guía junto a nuestra regla y tarjetas sin datos frente a con datos" width="640" /></figure>
+        <ul>
+          <li><b>Lado a lado</b>: los umbrales de ΔT y viento del Bureau of Meteorology, GRDC, FAO, SENASA y NDSU junto a la regla de esta página.</li>
+          <li><b>Sin datos frente a con datos</b>: el acierto medido del modelo frente al global, ayer en el aeropuerto de Anta, los ensayos del CIP con menos fumigaciones y lo que cambia fumigar temprano o a media mañana.</li>
+          <li><b>Por qué importa la hora</b>: cifras de estudios y casos reales del Perú.</li>
+          <li><b>Preguntas frecuentes</b>, <b>Conéctalo</b> (avisos del SENAMHI, registro de plaguicidas del SENASA, datos abiertos) y <b>Fuentes</b>, numeradas como las citas.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-asistente">
+        <h2 id="m-asistente">6d. Pregúntale</h2>
+        <figure><img src="/manual/asistente.png" alt="Ventana del asistente con preguntas sugeridas y una respuesta sobre mañana" width="640" /></figure>
+        <ul>
+          <li>El botón <b>Pregúntale</b>, abajo a la derecha, abre un asistente. Escribe con tus palabras o toca una sugerencia: «¿Y mañana?», «¿Por qué no a las 3?», «¿Y en Yungay?», «¿Qué es ΔT?».</li>
+          <li>Responde con los mismos datos de la página. No usa inteligencia artificial generativa y no manda nada fuera de tu teléfono.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-ciencia">
+        <h2 id="m-ciencia">7. Cómo lo sabemos</h2>
+        <figure><img src="/manual/ciencia.png" alt="Franja con el acierto frente a 5 estaciones, el score del modelo y el paper de la PUCP" width="640" /></figure>
+        <ul>
+          <li><b>Estaciones reales</b>: cuánto acertó al compararlo con 5 estaciones entre julio de 2024 y marzo de 2025.</li>
+          <li><b>Score</b>: el puntaje de la competencia con los mismos pesos del envío a Kaggle; el enlace lleva a las huellas de los pesos.</li>
+          <li><b>Leer el paper</b>: el trabajo de la PUCP del que nace el modelo.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-botones">
+        <h2 id="m-botones">8. Botones de arriba y páginas de abajo</h2>
+        <figure><img src="/manual/botones.png" alt="Botones Guía rápida, Manual y tema" width="640" /></figure>
+        <ul>
+          <li><b>Guía rápida</b> (<b>?</b> en el teléfono): recorre toda la página resaltando cada parte y explicando para qué sirve. Se abre sola la primera vez; Esc o «Saltar» la cierran.</li>
+          <li><b>Sol o luna</b> (tema): cambia entre claro (para el sol) y oscuro (de noche).</li>
+          <li><b>Manual</b>: esta página.</li>
+          <li>Al pie: <b>Cómo funciona</b> (en 5 pasos), <b>Términos de uso</b> y <b>Estado del sistema</b> (última corrida y huellas del modelo).</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-avisos">
+        <h2 id="m-avisos">9. Avisos y sin señal</h2>
+        <ul>
+          <li><b>«Actualizado hace 2 h. El siguiente llega hacia las 12:00»</b>: el pronóstico se renueva 4 veces al día.</li>
+          <li><b>«Ojo: es de hace 15 h»</b>: no se pudo renovar; úsalo con cuidado.</li>
+          <li><b>Más de 24 h</b>: la página no da respuesta, para que no decidas con datos viejos.</li>
+          <li><b>«El clima sale de lo que el modelo conoce»</b>: hoy es un día raro; confía menos.</li>
+          <li><b>Sin señal</b>: si ya abriste la página antes, muestra el último pronóstico guardado.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-glosario">
+        <h2 id="m-glosario">10. Glosario (para técnicos)</h2>
+        <dl>
+          <dt>Regla de la hora buena</dt>
+          <dd>Fumiga (azul) si ΔT está entre 2 y 8 °C y el viento entre 3 y 15 km/h. Con cuidado (dorado) si ΔT ≤ 10 °C y viento ≤ 20 km/h. No fumigues (granito rayado) lo demás. Se evalúa de 6 a 17 h de Lima.</dd>
+          <dt>ΔT</dt>
+          <dd>Temperatura menos temperatura de bulbo húmedo, corregida por la presión de la altitud. Mide qué tan rápido se evapora la gota.</dd>
+          <dt>Pronóstico global (GFS)</dt>
+          <dd>Modelo de la NOAA a 0,25° (unos 27 km), vía Open-Meteo. Es la entrada del nuestro.</dd>
+          <dt>Nuestro modelo (3 km)</dt>
+          <dd>Red neuronal que baja el GFS a una grilla de 70×35 celdas de 3 km sobre el Callejón de Huaylas y Conchucos.</dd>
+          <dt>Comparación con estaciones</dt>
+          <dd>Comparado con 5 estaciones reales (SENAMHI y aeropuerto de Anta), jul-2024 a mar-2025: acertó la clase el 64,6 % de 13 216 horas; el GFS crudo, el 51,8 %.</dd>
+          <dt>Relieve sombreado</dt>
+          <dd>Altura de cada celda iluminada desde el noroeste, con la altura exagerada 3 veces para que se vea a 3 km.</dd>
+          <dt>Huella SHA-256</dt>
+          <dd>Código que cambia si cambia un solo número de los pesos del modelo. Permite comprobar que es el mismo de Kaggle.</dd>
+          <dt>Paper de origen</dt>
+          <dd>Carhuancho, Villanueva, Yarlequé y Príncipe (2025), <i>AI in Geosciences</i> 6, 100143. doi:10.1016/j.aiig.2025.100143.</dd>
+          <dt>API pública</dt>
+          <dd><code>/api/v1/pronostico.json</code> y <code>/api/v1/openapi.json</code>. Uso no comercial (CC BY 4.0).</dd>
+        </dl>
+      </section>
+      </div>
+    </main>
+  </body>
+</html>
