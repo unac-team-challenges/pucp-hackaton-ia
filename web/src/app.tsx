@@ -6,11 +6,16 @@ import { SelloAyer } from './componentes/Ayer'
 import { Cielo } from './componentes/Cielo'
 import { Ciencia } from './componentes/Ciencia'
 import { Cinta, DetalleHora } from './componentes/Cinta'
+import { Comparar } from './componentes/Comparar'
+import { Conecta } from './componentes/Conecta'
+import { Consejos } from './componentes/Consejos'
 import { Dias } from './componentes/Dias'
+import { Fuentes } from './componentes/Fuentes'
+import { Preguntas } from './componentes/Preguntas'
 import { Previa } from './componentes/Previa'
 import { abrirRecorrido, Recorrido } from './componentes/Recorrido'
-import { Tablero } from './componentes/Tablero'
 import { BotonTema } from './componentes/Tema'
+import { Tendencia } from './componentes/Tendencia'
 import { Confianza, Veredicto } from './componentes/Veredicto'
 import { cargarAyer } from './lib/ayer'
 import { cargar, type Dia, diaDe, estado, horaLima, type Pronostico, proximaCorrida } from './lib/contrato'
@@ -178,6 +183,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         <label class="flex min-w-[min(100%,18rem)] flex-1 items-center gap-3 font-bold sm:flex-none">
           Pueblo
           <select
+            aria-label="Pueblo"
             class="min-h-12 flex-1 rounded-full border border-surco bg-suelo px-4 font-bold"
             value={pb?.id}
             onChange={(ev) => elegirPueblo((ev.target as HTMLSelectElement).value)}
@@ -210,6 +216,11 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         </div>
       )}
       {vivo && pb && (
+        <div class="mt-12">
+          <Consejos dias={pb.dias} fecha={dia.fecha} hoy={l.fecha} />
+        </div>
+      )}
+      {vivo && pb && (
         <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
           <div class="revelar">
             <Cinta dia={dia} hora={hora} elegir={(h) => (horaSel.value = h)} />
@@ -221,6 +232,25 @@ export function App({ ahora: fija }: { ahora?: Date }) {
             </div>
             <Acciones pueblo={pb} dia={dia} ahora={ahora} />
           </div>
+        </div>
+      )}
+      {vivo && pb && (
+        <div class="mt-16">
+          <Tendencia
+            dias={pb.dias}
+            fecha={dia.fecha}
+            hora={hora}
+            elegir={(f, h) => {
+              if (f === dia.fecha) {
+                horaSel.value = h
+                return
+              }
+              conTransicion(() => {
+                fecha.value = f
+                horaSel.value = h
+              })
+            }}
+          />
         </div>
       )}
       {vivo && pb && (
@@ -260,10 +290,21 @@ export function App({ ahora: fija }: { ahora?: Date }) {
           )}
         </section>
       )}
+      <div data-guia="comparar" class="mt-16">
+        <Comparar p={p} fecha={dia?.fecha ?? ''} elegir={elegirPueblo} />
+      </div>
       <div class="mt-16">
         <Ciencia p={p} />
       </div>
-      <Tablero p={p} />
+      <div data-guia="preguntas" class="mt-16">
+        <Preguntas p={p} />
+      </div>
+      <div data-guia="conecta" class="mt-16">
+        <Conecta />
+      </div>
+      <div data-guia="fuentes" class="mt-16">
+        <Fuentes />
+      </div>
       <footer class="revelar mt-16 border-t border-surco pt-4 text-sm text-tinta-2">
         <p>
           Actualizado hace {e.horas} h. El siguiente llega hacia las {proximaCorrida(ahora)}:00.

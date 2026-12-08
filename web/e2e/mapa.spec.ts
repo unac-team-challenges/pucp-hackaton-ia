@@ -79,7 +79,7 @@ test('tocar un pueblo en el mapa lo elige; tocar una zona muestra su dato', asyn
   if (!caja) throw new Error('sin mapa')
   const [i, j] = PRONOSTICO.pueblos.Yungay.pixel as [number, number]
   await cv.click({ position: { x: ((j + 0.5) / 35) * caja.width, y: caja.height - ((i + 0.5) / 70) * caja.height } })
-  await expect(page.getByRole('combobox')).toHaveValue('yungay')
+  await expect(page.getByRole('combobox', { name: 'Pueblo' })).toHaveValue('yungay')
   await expect(page).toHaveURL(/pueblo=yungay/)
   await cv.click({ position: { x: 5, y: 5 } })
   await expect(page.getByText(/^Celda tocada: a [\d.,\s]+ m, /)).toBeVisible()
@@ -215,8 +215,8 @@ test('tres vistas del mapa: pestañas con teclado, relieve 3D y mapa real (cada 
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
   // a zoom 12 solo se ve Carhuaz: se aleja y se toca otro pueblo
   await page.getByRole('button', { name: 'Alejar' }).click()
-  await page.getByRole('button', { name: 'Yungay' }).click()
-  await expect(page.getByRole('combobox')).toHaveValue('yungay')
+  await page.getByRole('button', { name: 'Yungay', exact: true }).click()
+  await expect(page.getByRole('combobox', { name: 'Pueblo' })).toHaveValue('yungay')
 
   await page.getByRole('tab', { name: 'Mapa real' }).press('Home')
   await expect(page.getByRole('tab', { name: 'Mapa 3 km' })).toBeFocused()

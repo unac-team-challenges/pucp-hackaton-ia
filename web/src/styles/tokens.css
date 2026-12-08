@@ -1,17 +1,17 @@
-/* Paleta de la sierra de Áncash: nieve y granito de la Cordillera Blanca, verde de chacra, ichu, tierra quemada y la
-   flor lila de la papa como acento. Claro / oscuro con light-dark(); el oscuro es un cielo de noche, no un gris neutro.
-   Contraste medido contra --suelo (WCAG AA ≥ 4,5 para texto). */
+/* Paleta de la Cordillera Blanca: azul del glaciar, dorado del sol de la tarde, blanco hielo y negro granito.
+   Los tres estados (fumiga, con cuidado, no) se distinguen también con daltonismo (validados: ΔE ≥ 20 en claro y en
+   oscuro) y además llevan símbolo (✔ ! ✕) y el «no» va rayado. Texto: contraste WCAG AA ≥ 4,5 contra --suelo. */
 :root {
   color-scheme: light dark;
-  --suelo: light-dark(#f4f7f9, #0e1824); /* nieve / noche andina */
-  --suelo-2: light-dark(#e8eef2, #152233); /* paneles */
-  --tinta: light-dark(#13202c, #eaf1f6); /* granito */
-  --tinta-2: light-dark(#44525f, #a7b5c2);
-  --surco: light-dark(#cfd9e1, #283a4f);
-  --fumiga: light-dark(#2c7a4b, #6dcf93); /* chacra */
-  --cuidado: light-dark(#8f6200, #e6b544); /* ichu */
-  --no: light-dark(#b13f2b, #f2876d); /* tierra quemada */
+  --suelo: light-dark(#f7fafc, #08111b); /* hielo / noche de altura */
+  --suelo-2: light-dark(#e8eff5, #101d2b); /* paneles */
+  --tinta: light-dark(#0b1622, #eef4fa); /* granito */
+  --tinta-2: light-dark(#3f4f5e, #a7b6c4);
+  --surco: light-dark(#cbd8e3, #22364a);
+  --fumiga: light-dark(#1f5fa6, #7cc4f2); /* azul glaciar */
+  --cuidado: light-dark(#8a600a, #e8bf5a); /* dorado */
+  --no: light-dark(#2a3038, #5d6774); /* granito, siempre rayado */
   --global: light-dark(#5f6c79, #8492a0);
-  --hielo: light-dark(#6a4aa0, #bfa8ee); /* flor de papa: foco y marca */
+  --hielo: light-dark(#2f6f9f, #a9d8f5); /* foco, enlaces y citas */
   --tono: var(--fumiga); /* lo pone la página según la hora elegida */
 }

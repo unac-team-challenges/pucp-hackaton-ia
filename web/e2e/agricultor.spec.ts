@@ -37,7 +37,7 @@ test('estados: sin ventana, muy viejo y caído', async ({ page }) => {
 
 test('con teclado: cambiar de pueblo y de día, y el enlace se puede compartir', async ({ page }) => {
   await abrir(page)
-  await page.getByRole('combobox').focus()
+  await page.getByRole('combobox', { name: 'Pueblo' }).focus()
   await page.keyboard.press('ArrowDown') // Carhuaz → Yungay
   await expect(page).toHaveURL(/pueblo=yungay/)
   const manana = page.getByRole('button', { name: /miércoles 9/i })
@@ -105,8 +105,7 @@ test('acciones: texto para radio al portapapeles, calendario y tabla de pueblos 
     page.getByRole('button', { name: 'Agregar al calendario' }).click(),
   ])
   expect(ics.suggestedFilename()).toBe('fumigar-carhuaz-2026-12-08.ics')
-  await page.getByText('Todos los pueblos (para técnicos)').click()
-  await expect(page.getByRole('table').getByRole('row')).toHaveCount(11)
+  await expect(page.getByRole('table', { name: /por pueblo/ }).getByRole('row')).toHaveCount(11)
   const [hoja] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Bajar CSV' }).click(),
@@ -132,7 +131,7 @@ test('con el almacenamiento bloqueado la página igual funciona', async ({ page 
 
 test('pueblo desconocido en el enlace: muestra Huaraz', async ({ page }) => {
   await abrir(page, 'normal', '/?pueblo=lima')
-  await expect(page.getByRole('combobox')).toHaveValue('huaraz')
+  await expect(page.getByRole('combobox', { name: 'Pueblo' })).toHaveValue('huaraz')
 })
 
 test('leer en voz alta (voz es-* del sistema) e instalar cuando el navegador lo ofrece', async ({ page }) => {

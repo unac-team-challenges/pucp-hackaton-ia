@@ -61,7 +61,9 @@
 
 /* ✕ también se distingue sin color (deuteranopia, 05 §3). */
 @utility trama {
-  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(0 0 0 / 0.18) 5px 7px);
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(255 255 255 / 0.16) 5px 7px);
+  /* el granito oscuro del modo oscuro necesita letra clara encima */
+  color: light-dark(var(--suelo), #f3f6f9) !important;
 }
 
 /* Páginas de texto (estado): títulos, tablas y huellas largas que no rompen 320 px. */
@@ -310,7 +312,7 @@
 @property --tono {
   syntax: "<color>";
   inherits: true;
-  initial-value: #2c7a4b;
+  initial-value: #1f5fa6;
 }
 @property --cielo-a {
   syntax: "<color>";
@@ -324,12 +326,12 @@
 }
 :root {
   /* colores del arco y de los montes: deben leerse sobre el cielo, no sobre la página */
-  --fumiga-cielo: #4fe08b;
-  --cuidado-cielo: #ffc23d;
-  --no-cielo: #ff7a5c;
+  --fumiga-cielo: #bfe9ff;
+  --cuidado-cielo: #ffc94a;
+  --no-cielo: #101a26;
   --nieve: #f7fbff;
   --monte-lejos: light-dark(#5d7590, #2a3c55);
-  --monte-cerca: light-dark(#2d3f33, #142019);
+  --monte-cerca: light-dark(#1b2633, #0b131d);
 }
 .cielo {
   transition:

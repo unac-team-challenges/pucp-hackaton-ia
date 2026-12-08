@@ -1,6 +1,8 @@
 import { movioDeVerdad } from '../lib/cielo'
+import { porQue } from '../lib/consejos'
 import type { Dia } from '../lib/contrato'
 import { deriva, etiquetaHora, horaCorta, rumbo, SIGNIFICADO, SIMBOLO } from '../lib/texto'
+import { Cita } from './Cita'
 
 const FONDO = ['bg-fumiga', 'bg-cuidado', 'bg-no trama'] as const
 const PALABRA = ['Fumiga', 'Con cuidado', 'No fumigues'] as const
@@ -24,6 +26,14 @@ export function DetalleHora({ x }: { x: Dia['horas'][number] }) {
         Aire: ΔT {coma(x.dT)} °C <span class="text-sm">(bueno entre 2 y 8)</span> · Viento: {viento(x.v, x.d)} ·{' '}
         {coma(x.T)} °C, humedad {x.RH} % · El global decía: {SIMBOLO[x.cg]} {SIGNIFICADO[x.cg]}
       </p>
+      <ul class="basis-full text-tinta">
+        {porQue(x).map((r) => (
+          <li key={r.texto}>
+            <b>Por qué:</b> {r.texto}
+            <Cita id={r.fuente} />
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

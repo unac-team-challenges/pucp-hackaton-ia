@@ -51,7 +51,11 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
             Leer en voz alta
           </button>
         )}
-        <button type="button" class={`${BOTON} border-fumiga bg-fumiga text-suelo`} onClick={compartir}>
+        <button
+          type="button"
+          class="boton min-h-12 rounded-full border border-fumiga bg-fumiga px-4 font-bold text-suelo"
+          onClick={compartir}
+        >
           Compartir
         </button>
         <button type="button" class={BOTON} onClick={() => copiar(textoRadio(pueblo, dia), 'Texto para radio')}>
