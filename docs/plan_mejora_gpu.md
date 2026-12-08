@@ -6,7 +6,7 @@
 
 ## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v31 = 0,51441 (puesto 18 el 7-dic)**, desde 0,50622 (v10a). Ver §15–§26.
+**Mejor envío: v34 = 0,51585 (puesto 17 el 8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -31,7 +31,10 @@
 | v27 | v25 + P14 de U 0,85 | 0,51110 | ❌ |
 | v28 | v25 con T −0,055 K | 0,51388 | ✅ |
 | v29 | v25 con T −0,044 K, U y V −0,04 m/s | 0,51404 | ✅ |
-| **v31** | v29 + **P14 de U 1,03** + **RH +0,5** | **0,51441** | ✅ |
+| v31 | v29 + **P14 de U 1,03** + **RH +0,5** | 0,51441 | ✅ |
+| v32 | v31 + **mapa de T y V** (3 patrones espaciales medidos con sondeos) | 0,51463 | ✅ |
+| v33b | v32 + 0,35 × patrón medio por hora | 0,51455 | ❌ |
+| **v34** | v32 con `super_bs16` **reemplazada** por `super_unet_combo` (UNet + combo, 3 semillas) | **0,51585** | ✅ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -639,3 +642,61 @@ Receta (la del notebook), desde `train/bench` con `BENCH_OUT=out_v11_alex`:
 **Lecciones:** (1) los sondeos con constantes son exactos y conviene hacer 2 por variable para no suponer su error;
 (2) los de P14 necesitan el q del público (~0,9 del test entero); (3) todo esto se ajustó al LB público: en el privado
 su efecto esperado es de unos ±0,0002.
+
+## 27. Mapa medido con el LB (v32), patrón por hora (v33b) y notebook (7 y 8-dic)
+
+**Idea:** el sesgo por píxel del test se puede medir en el LB a lo largo de unos pocos **patrones espaciales fijos**
+(EOF de los mapas semanales de sesgo de los exámenes, `patrones_mapa.npy`, 2 por variable). Cada día del LB público
+trae todos los píxeles, así que la cuenta es exacta (como las constantes de §26). En simulación (días "públicos" de un
+examen → ganancia en los "privados") const + 2 EOF daba +0,016 a +0,022, pero casi todo venía de abril–mayo: en el
+examen 4 (fin de junio) daba +0,0003 a +0,0026.
+
+- **Sondeos** (v31 + 0,5·√2450·EOF en una variable): T e1 0,49969, T e2 0,49561, V e1 0,50549. Se hicieron solo 3
+  (el usuario pidió gastar pocos envíos); priorizados por la simulación.
+- **v32** = v31 + `MAPA=correccion_mapa.npy` en `envio.py` (T: RMS 0,047 K; V: RMS 0,035 m/s; RH y U en 0): predicho
+  +0,00022, **Kaggle 0,51463 (+0,00022, exacto)**. En julio el sesgo casi no va en esas direcciones: chico.
+  Cuenta: `sondeo_lb.py --mapa`.
+- **v33b** = v32 + 0,35 × patrón medio por hora (`patron_hora.npy`, SESGO de 32 valores, `sesgo_v33b.txt`). En los 5
+  exámenes ganaba 5/5 (+0,0005 a escala 0,35; también con solo exámenes anteriores, 4/4). **Kaggle 0,51455
+  (−0,00008)**: en julio el patrón viaja ~10 %. Es pariente de P15 (§9, corr. 0,95 en RH): **el ciclo diario del
+  sesgo de feb–jun no es el de julio–agosto.** Descartado.
+- **Desde aquí no se hacen más sondeos** (pedido del usuario): un solo envío final.
+
+**Notebook.** `reproducir_v32.sh` rehace la v32 desde cero en `out_rep32` (29 miembros en los 5 exámenes y `_todo`;
+redes en GPU y estadísticos en CPU a la vez; ~4 h en la RTX 3050). Con las `_todo` originales la mezcla da el CSV
+idéntico byte a byte a la v32; entrenado de nuevo, las redes cambian por el azar de la GPU (±0,001 esperado).
+`submission_notebook.ipynb` corre sus etapas (`tablas`, `modelos`, `mezcla`).
+
+## 28. Súper redes estructurales (mega2) y v34 (7 y 8-dic)
+
+`mega2.sh` + `mega2_cola.txt`: 12 súper redes con cambios **estructurales** (arquitectura, condicionamiento por hora,
+ventana del GFS, MOS como entrada, combo de las 5 opciones 4/4), medidas contra la v25 como **reemplazo** de
+`super_bs16_s0` (la de menos peso) y calificando los **5** exámenes (`bt_miembros.py`: `MAS`, `CALIF`, `-miembro`).
+Barra: +0,0010 y 5/5. Resultados en `out_bt/mega2/resultados.txt`.
+
+| Candidata | Reemplazo | Gana |
+|---|---|---|
+| **`super_unet_combo`** (`--arch unet --metric --lr 4e-3 --drop 0 --bs 16 --roll 72,168,336`) | **+0,0010** | **5/5** |
+| `super_unet` (`--arch unet`) | +0,0007 | 4/5 |
+| `super_stfilm`, `super_st_combo`, `super_dilfilm` | +0,0002 | 3–4/5 |
+| `super_dil_combo` | +0,0001 | 3/5 |
+| `super_combo` (resunet), `super_dil`, `super_st`, `super_win12` | −0,0001 a 0 | 2–4/5 |
+| `super_seed1` (control: misma receta, otra semilla) | −0,0001 | 2/5 |
+| `super_fmos` (MOS como entrada) | −0,0002 | 1/5 |
+
+Confirmación (`mide_unet.sh`): la semilla 1 sola +0,0013 (5/5); el promedio de 3 semillas como un miembro (`_e3`)
+**+0,0018 (5/5)**. Las otras 10 candidatas dan +0,00002 ± 0,00015: la unet está ~6σ arriba (no es sesgo de selección).
+
+**v34** = mezcla de la v25 con `super_bs16_s0` → `super_unet_combo_e3` (peso medio en el jurado 0,18, el mayor) + el
+mismo P14 (0,9 / 1,08 / 1,03), SESGO y MAPA: **Kaggle 0,51585 (+0,00122 sobre la v32), puesto 17.** Es la primera
+mejora del modelo en sí desde la v25, y llegó al ~70 % de la ganancia del backtest (lo habitual era ⅓–½).
+Receta: `bash unet_final.sh` (semillas 1–2 en el examen 5 y las 3 `_todo`) → `bash arma_v34.sh super_unet_combo_e3`.
+
+**Lecciones:** (1) cambiar la **arquitectura** de la súper red (UNet con BatchNorm en vez de ResUNet) suma diversidad
+real al jurado; los ajustes de hiperparámetros no; (2) medir como **reemplazo** mantiene el tamaño de la mezcla (la
+v26 falló al agrandarla); (3) promediar semillas dentro de un miembro sí ayuda cuando el miembro tiene mucho peso.
+
+**Segundo reemplazo sobre la v34** (`mega3.sh`, sacando `super_drop0_s0`, la de menor peso, fijada antes de medir):
+`super_unet` +0,0001 (4/5), **`super_unet_e3` +0,0005 (5/5)**, `super_unet_w64c` (UNet ancho 64 + combo) +0,0000 (3/5),
+`super_unet_rl` (−roll/metric) −0,0000 (4/5). Ninguna pasa la barra: la diversidad de la UNet ya entró con
+`super_unet_combo_e3`; otra UNet suma poco. **La v34 queda como final.**
