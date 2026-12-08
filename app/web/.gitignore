@@ -4,3 +4,6 @@ public/api/
 e2e/.resultados/
 e2e/.informe/
 e2e/capturas/
+
+# Vercel CLI: enlace del proyecto y variables que baja vercel pull
+.vercel
