@@ -1,4 +1,4 @@
-"""Arma contrato/ejemplos/ (fixtures de la web) a partir de una API real: python contrato/generar_ejemplos.py app/salidas/api/v1
+"""Arma contrato/ejemplos/ (fixtures de la web) a partir de una API real: python app/contrato/generar_ejemplos.py app/salidas/api/v1
 
 Hora de referencia de los ejemplos: AHORA = 2026-12-08T15:00:00Z (10:00 en Lima). La web debe fijar ese reloj en sus pruebas.
 """

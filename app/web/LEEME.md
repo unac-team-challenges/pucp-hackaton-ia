@@ -1,11 +1,11 @@
-# web/: la página de «¿A qué hora fumigo hoy?»
+# app/web/: la página de «¿A qué hora fumigo hoy?»
 
 Vite 8.4.1 + Preact 11 + @preact/signals + TypeScript 7 estricto + Tailwind 4.3.5 (tokens propios) + Biome + Vitest.
 Lee solo `/api/v1/*.json` (contrato v1 en `../contrato/`).
 
 ```bash
 pnpm install
-pnpm api:local      # copia ../app/salidas/api/v1 a public/api/v1 (antes: make demo en la raíz)
+pnpm api:local      # copia ../salidas/api/v1 (app/salidas) a public/api/v1 (antes: make demo en la raíz)
 pnpm dev            # http://127.0.0.1:5173
 pnpm test           # Vitest con los ejemplos del contrato, reloj fijo 2026-12-08T15:00:00Z
 pnpm lint && pnpm build

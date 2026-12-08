@@ -241,7 +241,11 @@ test('tu chacra: tocar un cuadro del mapa da sus horas de los 3 días frente al 
   page,
 }) => {
   await conMapa(page)
-  await page.getByRole('img', { name: /^Mapa de 3 km/ }).click({ position: { x: 40, y: 60 } })
+  const cv = page.getByRole('img', { name: /^Mapa de 3 km/ })
+  const caja = await cv.boundingBox()
+  if (!caja) throw new Error('sin mapa')
+  // a media altura: arriba, el índice fijo puede tapar el borde del mapa
+  await cv.click({ position: { x: caja.width * 0.15, y: caja.height * 0.5 } })
   await page.getByRole('button', { name: 'Ver las horas de esta chacra en los 3 días' }).click()
   const s = page.locator('section[aria-labelledby="t-chacra"]')
   await expect(s.getByRole('img', { name: /^Corte del terreno: .+ y tu chacra a/ })).toBeVisible()
