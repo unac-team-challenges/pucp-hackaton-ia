@@ -257,6 +257,7 @@ export function Mapa({
   const [h, setH] = useState(10)
   const [vista, setVista] = useState<Vista>('modelo')
   const [celda, setCelda] = useState<number | null>(null) // celda tocada; null = la del pueblo
+  const [flota, setFlota] = useState<{ x: number; y: number; lado: string; texto: string } | null>(null)
   const mapa = useRef<HTMLCanvasElement>(null),
     vm = useRef<HTMLCanvasElement>(null),
     vg = useRef<HTMLCanvasElement>(null)
@@ -302,7 +303,8 @@ export function Mapa({
       </p>
     )
 
-  const tocar = (e: MouseEvent) => {
+  /** Qué hay bajo el puntero: un pueblo (a menos de 14 px en pantalla) o una celda (null fuera de la grilla). */
+  const bajo = (e: MouseEvent) => {
     const cv = e.currentTarget as HTMLCanvasElement
     const x = (e.offsetX / cv.clientWidth) * cv.width,
       y = (e.offsetY / cv.clientHeight) * cv.height
@@ -313,8 +315,38 @@ export function Mapa({
         Math.hypot((p.pixel[1] + 0.5) * w - x, cv.height - (p.pixel[0] + 0.5) * a - y) <
         14 * (cv.width / cv.clientWidth),
     )
+    return { cerca, celda: celdaEn(x, y, cv.width, cv.height, g.filas, g.columnas) }
+  }
+  const tocar = (e: MouseEvent) => {
+    const { cerca, celda } = bajo(e)
     if (cerca && cerca.id !== pueblo.id) return elegir(cerca.id)
-    setCelda(celdaEn(x, y, cv.width, cv.height, g.filas, g.columnas))
+    setCelda(celda)
+  }
+  // Vista previa con el ratón (el dedo usa «tocar»; la lectura accesible sigue en el párrafo aria-live de abajo).
+  const pasar = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' || !hora) return
+    const { cerca, celda } = bajo(e)
+    const ancho = (e.currentTarget as HTMLElement).clientWidth
+    const lado = e.offsetX < ancho / 3 ? 'inicio' : e.offsetX > (2 * ancho) / 3 ? 'fin' : 'centro'
+    if (cerca) {
+      const d = cerca.dias.find((x) => x.fecha === fecha)
+      const texto = d ? (d.ventana ? `✔ fumiga ${d.texto}` : '✕ sin hora buena') : 'sin pronóstico'
+      return setFlota({
+        x: e.offsetX,
+        y: e.offsetY,
+        lado,
+        texto: `${cerca.nombre} · ${texto}${cerca.id === pueblo.id ? '' : ' · toca para elegirlo'}`,
+      })
+    }
+    if (celda === null) return setFlota(null)
+    const c = Number(clase[celda]) as Clase
+    const vi = vientoDe(celda)
+    setFlota({
+      x: e.offsetX,
+      y: e.offsetY,
+      lado,
+      texto: `${miles(Math.round(g.dem[celda] ?? 0))} m · ${SIMBOLO[c]} ${SIGNIFICADO[c]} · ${((hora.T[celda] ?? 0) / 10).toFixed(0)} °C · viento ${vi.kmh < 3 ? 'casi nulo' : `${vi.kmh} km/h hacia el ${rumbo(vi.hacia)}`}`,
+    })
   }
   const ic = celda ?? iPueblo
   const cl = Number(clase[ic]) as Clase
@@ -324,7 +356,7 @@ export function Mapa({
   const quien = vista === 'gfs' ? 'pronóstico global' : 'nuestro modelo'
   const aqui = hora ? (Number(clase[iPueblo]) as Clase) : null
   return (
-    <section aria-labelledby="t-mapa" class="mt-6">
+    <section aria-labelledby="t-mapa" class="entrar mt-6">
       <h2 id="t-mapa" class="text-base font-bold">
         Dónde se puede fumigar a las {etiquetaHora(h)}
       </h2>
@@ -377,12 +409,31 @@ export function Mapa({
               hora.clase_gfs &&
               ` A esta hora, el modelo cambia la clase en el ${pct(cambio(hora.clase, hora.clase_gfs))} de las celdas.`}
           </p>
-          <figure class="mx-auto mt-2 max-w-[26rem]">
+          <figure class="relative mx-auto mt-2 max-w-[26rem]">
+            {flota && (
+              <span
+                aria-hidden="true"
+                class="previa-tarjeta pointer-events-none"
+                style={{
+                  display: 'block',
+                  opacity: 1,
+                  bottom: 'auto',
+                  left: `${flota.x}px`,
+                  top: `${flota.y - 12}px`,
+                  translate: `${flota.lado === 'inicio' ? '0%' : flota.lado === 'fin' ? '-100%' : '-50%'} -100%`,
+                  transition: 'none',
+                }}
+              >
+                {flota.texto}
+              </span>
+            )}
             <canvas
               ref={mapa}
               width={ANCHO}
               height={ALTO}
               onClick={tocar}
+              onPointerMove={pasar}
+              onPointerLeave={() => setFlota(null)}
               class="aspect-[1/2] h-auto w-full cursor-crosshair rounded-sm border border-surco"
               role="img"
               aria-label={`Mapa de 3 km: en ${pueblo.nombre} a las ${etiquetaHora(h)}, ${aqui === null ? 'sin dato' : SIGNIFICADO[aqui]} (${quien}).`}

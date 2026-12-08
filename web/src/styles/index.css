@@ -78,3 +78,222 @@
   @apply block text-sm whitespace-pre-wrap text-tinta-2;
   overflow-wrap: anywhere;
 }
+
+/* ── Movimiento ──────────────────────────────────────────────────────────────────────────────────────────
+   Solo transform/opacity (CLS 0). Un momento orquestado al cargar (la cinta se «enciende» de la mañana a la tarde),
+   respuestas a lo que la persona hace (cambiar de día, abrir el QR, desplegar) y revelado suave al bajar.
+   Con «reducir movimiento» la regla de base deja todo en 0 ms; lo atado al scroll ni se declara. */
+@keyframes entrar {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@keyframes salir {
+  to {
+    opacity: 0;
+    translate: 0 -0.35rem;
+  }
+}
+@keyframes encender {
+  from {
+    opacity: 0;
+    scale: 1 0.35;
+  }
+}
+@keyframes girar {
+  from {
+    opacity: 0;
+    rotate: calc(var(--r) - 140deg);
+  }
+}
+@keyframes revelar {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@layer components {
+  .entrar {
+    animation: entrar 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: var(--retraso, 0ms);
+  }
+  /* Cada hora se enciende en orden: el día se lee de izquierda a derecha. */
+  .encender > * > [data-celda] {
+    transform-origin: bottom;
+    animation: encender 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 32ms + 140ms);
+  }
+  .encender > * > [data-flecha] {
+    rotate: var(--r);
+    animation: girar 600ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    animation-delay: calc(var(--i, 0) * 32ms + 420ms);
+  }
+
+  /* Botones: responden al dedo y al ratón sin moverse de su sitio. */
+  .boton {
+    transition:
+      background-color var(--dur-1),
+      border-color var(--dur-1),
+      scale var(--dur-1);
+  }
+  .boton:active {
+    scale: 0.97;
+  }
+  @media (hover: hover) {
+    .boton:hover {
+      border-color: var(--tinta-2);
+    }
+  }
+
+  /* Vista previa al pasar el ratón (o al llegar con el teclado). En el teléfono no aparece: no hay «pasar por encima». */
+  .previa {
+    position: relative;
+    --px: -50%;
+  }
+  .previa[data-lado="inicio"] {
+    --px: 0%;
+  }
+  .previa[data-lado="fin"] {
+    --px: 0%;
+  }
+  /* Oculta = display:none (no ensancha la página en 320 px); entra y sale con @starting-style + allow-discrete. */
+  .previa-tarjeta {
+    display: none;
+    position: absolute;
+    z-index: 30;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    width: max-content;
+    max-width: min(18rem, 86vw);
+    translate: var(--px) 0.35rem;
+    opacity: 0;
+    pointer-events: none;
+    text-align: left;
+    transition:
+      opacity 140ms ease-out,
+      translate 140ms ease-out,
+      display 140ms allow-discrete;
+    @apply rounded-md border border-surco bg-suelo p-3 text-sm leading-snug font-normal text-tinta normal-case shadow-[0_10px_28px_-10px_rgb(0_0_0/0.45)];
+  }
+  .previa[data-lado="inicio"] .previa-tarjeta {
+    left: 0;
+  }
+  .previa[data-lado="fin"] .previa-tarjeta {
+    left: auto;
+    right: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .previa:hover .previa-tarjeta {
+      display: block;
+      opacity: 1;
+      translate: var(--px) 0;
+      transition-delay: 200ms;
+      @starting-style {
+        opacity: 0;
+        translate: var(--px) 0.35rem;
+      }
+    }
+  }
+  .previa:has(:focus-visible) .previa-tarjeta {
+    display: block;
+    opacity: 1;
+    translate: var(--px) 0;
+    @starting-style {
+      opacity: 0;
+      translate: var(--px) 0.35rem;
+    }
+  }
+
+  /* Diálogo del QR: entra y sale (no aparece de golpe). */
+  dialog {
+    opacity: 0;
+    scale: 0.96;
+    transition:
+      opacity 200ms ease-out,
+      scale 200ms ease-out,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  dialog[open] {
+    opacity: 1;
+    scale: 1;
+  }
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  dialog::backdrop {
+    transition:
+      background-color 200ms,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  @starting-style {
+    dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  /* «Todos los pueblos» y la guía se despliegan en vez de saltar. */
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      content-visibility 300ms allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+  summary::marker {
+    content: "";
+  }
+  summary::before {
+    content: "▸";
+    display: inline-block;
+    margin-inline-end: 0.5rem;
+    transition: rotate var(--dur-2);
+  }
+  details[open] > summary::before {
+    rotate: 90deg;
+  }
+}
+
+:root {
+  interpolate-size: allow-keywords;
+}
+
+/* Al cambiar de día o de pueblo, la respuesta y la cinta se reemplazan con un fundido corto (View Transitions). */
+.vt-veredicto {
+  view-transition-name: veredicto;
+}
+.vt-cinta {
+  view-transition-name: cinta;
+}
+::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(veredicto),
+::view-transition-old(cinta) {
+  animation: salir 160ms ease-in both;
+}
+::view-transition-new(veredicto),
+::view-transition-new(cinta) {
+  animation: entrar 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both;
+}
+
+/* Revelado al bajar: solo donde el navegador anima con el scroll y la persona no pidió reducir movimiento. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .revelar {
+      animation: revelar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}

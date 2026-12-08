@@ -29,7 +29,7 @@ export function BotonTema() {
     <button
       type="button"
       onClick={() => aplicarTema(siguiente)}
-      class="min-h-12 rounded-md border border-surco px-2 text-sm sm:px-3"
+      class="boton min-h-12 rounded-md border border-surco px-2 text-sm sm:px-3"
       aria-label={`${NOMBRE[tema.value]}. Cambiar a ${NOMBRE[siguiente].replace('Tema: ', '')}`}
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6">

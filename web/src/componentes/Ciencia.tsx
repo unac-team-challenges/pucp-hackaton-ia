@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { Pronostico } from '../lib/contrato'
 import { pct, type Validacion } from '../lib/grafico'
+import { Contador } from './Contador'
+import { Previa } from './Previa'
 
 export const PAPER = {
   cita: 'Carhuancho, Villanueva, Yarlequé y Príncipe (2025). Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model. AI in Geosciences, 6, 100143.',
   url: 'https://doi.org/10.1016/j.aiig.2025.100143',
+  titulo:
+    'Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model',
+  revista: 'Carhuancho, Villanueva, Yarlequé y Príncipe · AI in Geosciences 6, 100143 (2025)',
 }
 
 const num = (x: number) => x.toFixed(4).replace('.', ',').replace('-', '−')
@@ -34,8 +39,10 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
       </p>
       <ul class="mt-4 grid gap-6 sm:grid-cols-3">
         {v && (
-          <li class="border-l-2 border-fumiga pl-3">
-            <p class="text-3xl font-bold">{pct(v.total.acierto_modelo)}</p>
+          <li class="revelar border-l-2 border-fumiga pl-3">
+            <p class="text-3xl font-bold">
+              <Contador valor={v.total.acierto_modelo} formato={pct} />
+            </p>
             <p class="mt-1">
               de las horas acertadas al compararlo con {v.estaciones.length} estaciones reales (julio 2024 a marzo
               2025). El pronóstico global: {pct(v.total.acierto_gfs)}.
@@ -46,8 +53,10 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
           </li>
         )}
         {m.producto_con_hueco && (
-          <li class="border-l-2 border-hielo pl-3">
-            <p class="text-3xl font-bold">{num(m.producto_con_hueco.score)}</p>
+          <li class="revelar border-l-2 border-hielo pl-3">
+            <p class="text-3xl font-bold">
+              <Contador valor={m.producto_con_hueco.score} formato={num} />
+            </p>
             <p class="mt-1">
               score de la competencia en validación, con los mismos pesos del envío a Kaggle, ajustados sobre esa misma
               validación: la cifra es algo optimista (el pronóstico global sin ajustar:{' '}
@@ -58,20 +67,38 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
             </a>
           </li>
         )}
-        <li class="border-l-2 border-tinta-2 pl-3">
+        <li class="revelar border-l-2 border-tinta-2 pl-3">
           <p class="text-3xl font-bold">PUCP, 2025</p>
           <p class="mt-1">
             Nace del paper que mostró que una red ligera puede imitar al modelo físico WRF en los Andes. En el
             lanzamiento del reto, su autor dijo que faltaba darle un uso real: esta página es ese uso.
           </p>
-          <a
-            class="mt-2 inline-flex min-h-12 items-center rounded-md border border-tinta px-3 font-bold"
-            href={PAPER.url}
-            target="_blank"
-            rel="noopener"
+          <Previa
+            id="previa-paper"
+            class="mt-2"
+            lado="inicio"
+            tarjeta={
+              <>
+                <span class="block font-bold">{PAPER.titulo}</span>
+                <span class="mt-1 block text-tinta-2">{PAPER.revista}</span>
+                <span class="mt-2 block">
+                  Qué propone: un modelo de inteligencia artificial ligero como alternativa al modelo físico WRF para
+                  generar datos de clima de alta resolución en los Andes. Aquí esa idea pasa a una decisión diaria.
+                </span>
+                <span class="mt-2 block text-tinta-2">Abre doi.org en otra pestaña</span>
+              </>
+            }
           >
-            Leer el paper<span class="sr-only"> (se abre en otra pestaña)</span>
-          </a>
+            <a
+              class="boton inline-flex min-h-12 items-center rounded-md border border-tinta px-3 font-bold"
+              href={PAPER.url}
+              target="_blank"
+              rel="noopener"
+              aria-describedby="previa-paper"
+            >
+              Leer el paper<span class="sr-only"> (se abre en otra pestaña)</span>
+            </a>
+          </Previa>
           <p class="mt-2 text-sm text-tinta-2">{PAPER.cita}</p>
         </li>
       </ul>

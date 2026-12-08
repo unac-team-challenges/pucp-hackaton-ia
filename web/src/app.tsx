@@ -5,6 +5,7 @@ import { Ciencia } from './componentes/Ciencia'
 import { Cinta } from './componentes/Cinta'
 import { Dias } from './componentes/Dias'
 import { abrirGuia, Guia } from './componentes/Guia'
+import { Previa } from './componentes/Previa'
 import { Tablero } from './componentes/Tablero'
 import { BotonTema } from './componentes/Tema'
 import { Veredicto } from './componentes/Veredicto'
@@ -31,13 +32,43 @@ function abrirMapa() {
   )
 }
 
+/** Cambio de día o de pueblo con un fundido corto (View Transitions); sin soporte o con movimiento reducido, directo. */
+function conTransicion(cambio: () => void) {
+  if (!('startViewTransition' in document) || matchMedia('(prefers-reduced-motion: reduce)').matches) return cambio()
+  document.startViewTransition(async () => {
+    cambio()
+    await new Promise((r) => setTimeout(r)) // Preact pinta el cambio de la señal en la siguiente vuelta
+  })
+}
+const elegirFecha = (f: string) => conTransicion(() => (fecha.value = f))
+
 function elegirPueblo(id: string) {
-  pueblo.value = id
-  fecha.value = ''
+  conTransicion(() => {
+    pueblo.value = id
+    fecha.value = ''
+  })
   const u = new URL(location.href)
   u.searchParams.set('pueblo', id)
   history.replaceState(null, '', u)
 }
+
+const PIE = [
+  [
+    '/como-funciona.html',
+    'Cómo funciona',
+    'En 5 pasos: del pronóstico global de 27 km a tu celda de 3 km, y cómo se comparó con 5 estaciones.',
+  ],
+  [
+    '/terminos.html',
+    'Términos de uso',
+    'Para qué sirve y para qué no: es experimental y no reemplaza los avisos del SENAMHI.',
+  ],
+  [
+    '/estado.html',
+    'Estado del sistema',
+    'Última corrida, horas que salen de lo que el modelo conoce y las huellas SHA-256 de los pesos.',
+  ],
+] as const
 
 export function App({ ahora = new Date() }: { ahora?: Date }) {
   useEffect(() => {
@@ -84,12 +115,15 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
         <div class="flex flex-wrap gap-1.5 sm:gap-2">
           <button
             type="button"
-            class="min-h-12 rounded-md border border-surco px-2 text-sm sm:px-3"
+            class="boton min-h-12 rounded-md border border-surco px-2 text-sm sm:px-3"
             onClick={abrirGuia}
           >
             ¿Cómo se lee?
           </button>
-          <a href="/manual.html" class="min-h-12 rounded-md border border-surco px-2 text-sm leading-[3rem] sm:px-3">
+          <a
+            href="/manual.html"
+            class="boton min-h-12 rounded-md border border-surco px-2 text-sm leading-[3rem] sm:px-3"
+          >
             Manual
           </a>
           <BotonTema />
@@ -112,15 +146,13 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
               ))}
             </select>
           </label>
-          {pb && pb.dias.length > 0 && (
-            <Dias dias={pb.dias} elegido={dia?.fecha ?? ''} elegir={(f) => (fecha.value = f)} />
-          )}
+          {pb && pb.dias.length > 0 && <Dias dias={pb.dias} elegido={dia?.fecha ?? ''} elegir={elegirFecha} />}
           {e.frescura === 'muy_viejo' ? (
             <p class="mt-4 text-xl font-bold text-no" role="alert">
               El pronóstico tiene {e.horas} h: no lo uses para decidir hoy.
             </p>
           ) : dia && pb ? (
-            <Veredicto dia={dia} pueblo={pb} hoy={horaLima(ahora).fecha} elegir={(f) => (fecha.value = f)} />
+            <Veredicto dia={dia} pueblo={pb} hoy={horaLima(ahora).fecha} elegir={elegirFecha} />
           ) : (
             <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
           )}
@@ -143,7 +175,11 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
                 )
               ) : (
                 <>
-                  <button type="button" class="mt-4 min-h-12 rounded-md border border-surco px-3" onClick={abrirMapa}>
+                  <button
+                    type="button"
+                    class="boton mt-4 min-h-12 rounded-md border border-surco px-3"
+                    onClick={abrirMapa}
+                  >
                     Ver el mapa y el viento
                   </button>
                   <p role="status" class="mt-1 text-sm text-tinta-2">
@@ -157,23 +193,26 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
       {e.frescura !== 'muy_viejo' && dia && pb && <Acciones pueblo={pb} dia={dia} ahora={ahora} />}
       <Ciencia p={p} />
       <Tablero p={p} />
-      <footer class="mt-10 border-t border-surco pt-3 text-sm text-tinta-2">
+      <footer class="revelar mt-10 border-t border-surco pt-3 text-sm text-tinta-2">
         <p>
           Actualizado hace {e.horas} h. El siguiente llega hacia las {proximaCorrida(ahora)}:00.
         </p>
         <p>{p.atribucion}</p>
         <p class="mt-2">
-          <a class="underline" href="/como-funciona.html">
-            Cómo funciona
-          </a>
-          {' · '}
-          <a class="underline" href="/terminos.html">
-            Términos de uso
-          </a>
-          {' · '}
-          <a class="underline" href="/estado.html">
-            Estado del sistema
-          </a>
+          {PIE.map(([href, nombre, resumen], i) => (
+            <span key={href}>
+              {i > 0 && ' · '}
+              <Previa
+                id={`previa-${i}`}
+                lado={i === 0 ? 'inicio' : i === PIE.length - 1 ? 'fin' : 'centro'}
+                tarjeta={resumen}
+              >
+                <a class="underline" href={href} aria-describedby={`previa-${i}`}>
+                  {nombre}
+                </a>
+              </Previa>
+            </span>
+          ))}
         </p>
       </footer>
     </main>

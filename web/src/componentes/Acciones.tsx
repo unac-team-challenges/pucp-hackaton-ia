@@ -4,7 +4,7 @@ import { instalacion, leer, voz } from '../lib/dispositivo'
 import { bajar, ics, textoCorto, textoRadio } from '../lib/exportar'
 import { enlacePueblo, qrSvg } from '../lib/qr'
 
-const BOTON = 'min-h-12 rounded-md border border-surco px-3 text-sm'
+const BOTON = 'boton min-h-12 rounded-md border border-surco px-3 text-sm'
 
 /** Compartir, copiar, texto para radio y calendario (11_funcionalidades/14 §2, panel Veredicto). */
 export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; dia: Dia; ahora?: Date }) {
@@ -40,7 +40,7 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
   }
   const evento = ics(pueblo, dia, ahora)
   return (
-    <div class="mt-3">
+    <div class="revelar mt-3">
       <div class="flex flex-wrap gap-2">
         {voz.value && (
           <button type="button" class={BOTON} onClick={() => leer(textoRadio(pueblo, dia))}>

@@ -34,7 +34,7 @@ export function Veredicto({
   const c = pueblo.confianza
   const otro = otroDia(pueblo.dias, dia.fecha, hoy)
   return (
-    <section aria-live="polite" class="mt-4">
+    <section aria-live="polite" class="vt-veredicto entrar mt-4">
       <p class="text-sm text-tinta-2">
         {pueblo.nombre} · celda de 3 km a {miles(pueblo.alt_pixel)} m
       </p>
