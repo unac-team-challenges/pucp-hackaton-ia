@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Manual de uso de «¿A qué hora fumigo hoy?»: para qué sirve cada parte y cada botón." />
+    <link rel="icon" href="/icono.svg" type="image/svg+xml" />
+    <title>Manual · ¿A qué hora fumigo hoy?</title>
+    <script type="module" src="/src/manual/manual.ts"></script>
+  </head>
+  <body>
+    <main class="manual mx-auto max-w-3xl p-4">
+      <header class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-2xl font-bold">Manual de uso</h1>
+        <nav class="flex gap-2 print:hidden">
+          <a class="min-h-12 rounded-md border border-surco px-3 leading-[3rem]" href="/">Volver a la página</a>
+          <a class="min-h-12 rounded-md bg-tinta px-3 leading-[3rem] text-suelo" href="/manual.pdf" download>Bajar en PDF</a>
+        </nav>
+      </header>
+      <p class="mt-2 text-tinta-2">
+        Para agricultores, técnicos y promotores. Cada parte de la página, qué es y para qué sirve. Al final, un glosario con
+        los detalles técnicos.
+      </p>
+
+      <section aria-labelledby="m-que">
+        <h2 id="m-que">1. Qué hace la página</h2>
+        <p>
+          Te dice a qué hora del día conviene fumigar en tu pueblo, para hoy y los 2 días siguientes. Una buena hora es
+          cuando el viento no se lleva el producto y el aire no lo seca antes de llegar a la hoja. Es un pronóstico
+          experimental: mira también el cielo. Los avisos oficiales son del SENAMHI.
+        </p>
+      </section>
+
+      <section aria-labelledby="m-pueblo">
+        <h2 id="m-pueblo">2. Elegir el pueblo y el día</h2>
+        <figure><img src="/manual/pueblo.png" alt="Lista de pueblos y botones de los 3 días" width="640" /></figure>
+        <ul>
+          <li><b>Pueblo</b>: abre la lista y toca el tuyo. Vale para la zona del pueblo (una celda de 3 km).</li>
+          <li><b>Días</b>: toca el día que quieres ver. El oscuro es el que estás viendo.</li>
+          <li>El enlace de la página guarda tu pueblo: si lo compartes por WhatsApp, abre en ese pueblo.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-veredicto">
+        <h2 id="m-veredicto">3. La respuesta: ¿fumigo o no?</h2>
+        <figure><img src="/manual/veredicto.png" alt="Frase grande con la hora buena para fumigar" width="640" /></figure>
+        <ul>
+          <li><b>✔ Fumiga de 9:00 a 12:00</b>: el tramo seguido más largo con buenas condiciones.</li>
+          <li><b>✕ Hoy no hay hora buena</b>: ninguna hora cumple; mejor otro día.</li>
+          <li><b>Después / Motivo</b>: por qué se acaba la hora buena (viento fuerte, aire muy seco, calma o mucha humedad).</li>
+          <li><b>«Acertó 9 de cada 10 horas»</b>: cuánto acertó en la prueba con datos de junio, junto al pronóstico global.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-cinta">
+        <h2 id="m-cinta">4. La cinta hora por hora</h2>
+        <figure><img src="/manual/cinta.png" alt="Cinta de 12 horas con símbolos y colores" width="640" /></figure>
+        <ul>
+          <li><b>✔ verde</b>: sí, fumiga. <b>! ámbar</b>: con cuidado. <b>✕ rojo con rayas</b>: no fumigues.</li>
+          <li>Números de arriba: la hora (6 de la mañana a 5 de la tarde).</li>
+          <li>
+            <b>Fila gris</b>: lo que dice el pronóstico global sin ajustar (27 km). Sirve para comparar: casi siempre marca
+            todo el día como bueno porque no ve los valles.
+          </li>
+          <li>Con el lector de pantalla, cada hora se lee en voz alta: «9 de la mañana: sí, fumiga».</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-botones">
+        <h2 id="m-botones">5. Botones de arriba</h2>
+        <figure><img src="/manual/botones.png" alt="Botones «¿Cómo se lee?» y tema" width="640" /></figure>
+        <ul>
+          <li><b>¿Cómo se lee?</b>: vuelve a mostrar la guía de 3 pasos de la primera visita.</li>
+          <li><b>Círculo</b> (tema): cambia entre el tema del teléfono, claro (para el sol) y oscuro (de noche).</li>
+          <li><b>Manual</b>: esta página.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-avisos">
+        <h2 id="m-avisos">6. Avisos y sin señal</h2>
+        <ul>
+          <li><b>«Actualizado hace 2 h»</b>: el pronóstico se renueva 4 veces al día.</li>
+          <li><b>«Ojo: es de hace 15 h»</b>: no se pudo renovar; úsalo con cuidado.</li>
+          <li><b>Más de 24 h</b>: la página no da respuesta, para que no decidas con datos viejos.</li>
+          <li><b>«El clima sale de lo que el modelo conoce»</b>: hoy es un día raro; confía menos.</li>
+          <li><b>Sin señal</b>: si ya abriste la página antes, muestra el último pronóstico guardado.</li>
+          <li><b>Instalar</b>: en el menú del navegador, «Añadir a pantalla de inicio». Queda como una app.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="m-glosario">
+        <h2 id="m-glosario">7. Glosario (para técnicos)</h2>
+        <dl>
+          <dt>Regla de la hora buena</dt>
+          <dd>Verde si ΔT está entre 2 y 8 °C y el viento entre 3 y 15 km/h. Ámbar si ΔT ≤ 10 °C y viento ≤ 20 km/h. Rojo lo demás. Se evalúa de 6 a 17 h de Lima.</dd>
+          <dt>ΔT</dt>
+          <dd>Temperatura menos temperatura de bulbo húmedo, corregida por la presión de la altitud. Mide qué tan rápido se evapora la gota.</dd>
+          <dt>Pronóstico global (GFS)</dt>
+          <dd>Modelo de la NOAA a 0,25° (unos 27 km), vía Open-Meteo. Es la entrada del nuestro.</dd>
+          <dt>Nuestro modelo (3 km)</dt>
+          <dd>Red neuronal que baja el GFS a una grilla de 70×35 celdas de 3 km sobre el Callejón de Huaylas y Conchucos.</dd>
+          <dt>Comparación con estaciones</dt>
+          <dd>Comparado con 5 estaciones reales (SENAMHI y aeropuerto de Anta), jul-2024 a mar-2025: acertó la clase el 64,6 % de 13 216 horas; el GFS crudo, el 51,8 %.</dd>
+          <dt>API pública</dt>
+          <dd><code>/api/v1/pronostico.json</code> y <code>/api/v1/openapi.json</code>. Uso no comercial (CC BY 4.0).</dd>
+        </dl>
+      </section>
+    </main>
+  </body>
+</html>

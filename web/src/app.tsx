@@ -62,6 +62,9 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
           <button type="button" class="min-h-12 rounded-md border border-surco px-3 text-sm" onClick={abrirGuia}>
             ¿Cómo se lee?
           </button>
+          <a href="/manual.html" class="min-h-12 rounded-md border border-surco px-3 text-sm leading-[3rem]">
+            Manual
+          </a>
           <BotonTema />
         </div>
       </header>

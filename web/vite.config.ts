@@ -6,6 +6,10 @@ export default defineConfig({
   plugins: [preact(), tailwindcss()],
   // En local, la API se sirve desde la salida del motor; en Vercel la copia el workflow a public/api/v1.
   server: { host: '127.0.0.1', port: 5173 },
-  build: { target: 'es2022', sourcemap: true },
+  build: {
+    target: 'es2022',
+    sourcemap: true,
+    rollupOptions: { input: { inicio: 'index.html', manual: 'manual.html' } },
+  },
   test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
 })

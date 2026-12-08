@@ -1,0 +1,51 @@
+import { readFileSync } from 'node:fs'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { abrir } from './apoyo'
+
+const PUBLICO = new URL('../public/', import.meta.url)
+
+// GENERAR_MANUAL=1 pnpm manual: rehace las capturas de public/manual/ y public/manual.pdf desde la página real.
+test('genera capturas y PDF del manual', async ({ page }) => {
+  test.skip(!process.env.GENERAR_MANUAL, 'solo con GENERAR_MANUAL=1')
+  await page.setViewportSize({ width: 390, height: 900 })
+  await abrir(page)
+  const foto = (nombre: string) => ({
+    path: new URL(`manual/${nombre}.png`, PUBLICO).pathname,
+    animations: 'disabled' as const,
+  })
+  const a = await page.locator('label', { hasText: 'Pueblo' }).boundingBox()
+  const b = await page.locator('fieldset').boundingBox()
+  if (!a || !b) throw new Error('no se ven el pueblo o los días')
+  await page.screenshot({ ...foto('pueblo'), clip: { x: a.x, y: a.y, width: a.width, height: b.y + b.height - a.y } })
+  await page.locator('section[aria-live]').screenshot(foto('veredicto'))
+  await page.locator('section[aria-labelledby="t-cinta"]').screenshot(foto('cinta'))
+  await page.locator('header').screenshot(foto('botones'))
+
+  // Las capturas recién hechas se sirven desde disco (el build en preview puede ser anterior).
+  await page.route('**/manual/*.png', (r) =>
+    r.fulfill({
+      contentType: 'image/png',
+      body: readFileSync(new URL(`manual/${new URL(r.request().url()).pathname.split('/').pop()}`, PUBLICO)),
+    }),
+  )
+  await page.emulateMedia({ colorScheme: 'light', media: 'print' })
+  await page.goto('/manual.html')
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0))
+  await page.pdf({ path: new URL('manual.pdf', PUBLICO).pathname, format: 'A4', printBackground: true })
+})
+
+test('el manual carga sus capturas y es accesible', async ({ page }) => {
+  await page.goto('/manual.html')
+  await expect(page.getByRole('heading', { name: 'Manual de uso' })).toBeVisible()
+  expect(await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0))).toBe(true)
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
+  expect((await page.request.get('/manual.pdf')).headers()['content-type']).toContain('pdf')
+})
+
+test('el botón Manual lleva al manual', async ({ page }) => {
+  await abrir(page)
+  await page.getByRole('link', { name: 'Manual' }).click()
+  await expect(page).toHaveURL(/manual/)
+})

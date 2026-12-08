@@ -1,0 +1,29 @@
+@reference "../styles/index.css";
+
+.manual h2 {
+  @apply mt-10 mb-2 text-xl font-bold;
+}
+.manual ul {
+  @apply list-disc space-y-1 pl-6;
+}
+.manual figure img {
+  @apply my-3 h-auto max-w-full rounded-md border border-surco;
+}
+.manual dt {
+  @apply mt-3 font-bold;
+}
+.manual dd {
+  @apply text-tinta-2;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  .manual section {
+    break-inside: avoid;
+  }
+  .manual figure img {
+    max-width: 22rem;
+  }
+}
