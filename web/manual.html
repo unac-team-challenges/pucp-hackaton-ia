@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Manual de uso de «¿A qué hora fumigo hoy?»: para qué sirve cada parte y cada botón." />
+    <!-- Tema antes de pintar, sin destello -->
+    <script>
+      try {
+        var t = localStorage.getItem('tema')
+        if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.tema = t
+      } catch (e) {}
+    </script>
     <link rel="icon" href="/icono.svg" type="image/svg+xml" />
     <title>Manual · ¿A qué hora fumigo hoy?</title>
     <script type="module" src="/src/manual/manual.ts"></script>

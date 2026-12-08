@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Cómo funciona «¿A qué hora fumigo hoy?»: del pronóstico global de 27 km a 3 km, la regla y la comparación con 5 estaciones." />
+    <!-- Tema antes de pintar, sin destello -->
+    <script>
+      try {
+        var t = localStorage.getItem('tema')
+        if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.tema = t
+      } catch (e) {}
+    </script>
     <link rel="icon" href="/icono.svg" type="image/svg+xml" />
     <title>Cómo funciona · ¿A qué hora fumigo hoy?</title>
     <script type="module" src="/src/como/como.ts"></script>
