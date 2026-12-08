@@ -25,3 +25,6 @@ kaggle.json
 # Salidas del entrenamiento (train/bench): se regeneran, no se suben
 train/bench/out*/
 train/bench/submits*/
+
+# store de pnpm que crea el contenedor de Playwright (make web-contenedor)
+.pnpm-store/
