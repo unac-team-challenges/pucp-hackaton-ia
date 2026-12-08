@@ -56,13 +56,17 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
   const dia = pb?.dias.find((d) => d.fecha === fecha.value) ?? hoy
   return (
     <main class="mx-auto max-w-5xl p-4">
-      <header class="flex items-center justify-between gap-2">
-        <h1 class="text-xl font-bold">¿A qué hora fumigo hoy?</h1>
-        <div class="flex gap-2">
-          <button type="button" class="min-h-12 rounded-md border border-surco px-3 text-sm" onClick={abrirGuia}>
+      <header class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-lg font-bold sm:text-xl">¿A qué hora fumigo hoy?</h1>
+        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            class="min-h-12 rounded-md border border-surco px-2 text-sm sm:px-3"
+            onClick={abrirGuia}
+          >
             ¿Cómo se lee?
           </button>
-          <a href="/manual.html" class="min-h-12 rounded-md border border-surco px-3 text-sm leading-[3rem]">
+          <a href="/manual.html" class="min-h-12 rounded-md border border-surco px-2 text-sm leading-[3rem] sm:px-3">
             Manual
           </a>
           <BotonTema />
