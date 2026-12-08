@@ -13,7 +13,11 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
   const dialogo = useRef<HTMLDialogElement>(null)
   const enlace = () => enlacePueblo(location.origin, pueblo.id)
   const verQr = async () => {
-    setQr(await qrSvg(enlace()))
+    try {
+      setQr(await qrSvg(enlace()))
+    } catch {
+      return setAviso('Sin señal: no se pudo hacer el código QR.')
+    }
     dialogo.current?.showModal()
   }
   const copiar = async (t: string, que: string) => {

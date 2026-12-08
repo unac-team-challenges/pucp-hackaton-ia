@@ -70,7 +70,7 @@ test('acciones: texto para radio al portapapeles, calendario y tabla de pueblos 
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await abrir(page)
   await page.getByRole('button', { name: 'Texto para radio' }).click()
-  await expect(page.getByRole('status').first()).toHaveText('Texto para radio copiado.')
+  await expect(page.getByRole('status').filter({ hasText: 'Texto para radio copiado.' })).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Para Carhuaz, este martes 8/)
   const [ics] = await Promise.all([
     page.waitForEvent('download'),

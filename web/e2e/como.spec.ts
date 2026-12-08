@@ -98,3 +98,19 @@ test('«Cómo lo sabemos» sin la comparación de estaciones: quedan el modelo y
   await expect(s.getByRole('link', { name: /Leer el paper/ })).toBeVisible()
   await expect(s.getByRole('listitem')).toHaveCount(2)
 })
+
+test('«Cómo lo sabemos» con un validacion.json de otra forma: la página no se cae', async ({ page }) => {
+  const errores: string[] = []
+  page.on('pageerror', (e) => errores.push(e.message))
+  await abrirInicio(page)
+  await page
+    .context()
+    .route('**/api/v1/validacion.json', (r) => r.fulfill({ contentType: 'application/json', body: '{}' }))
+  await page.reload()
+  await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
+  const s = page.getByRole('region', { name: 'Cómo lo sabemos' })
+  await expect(s.getByRole('link', { name: /Leer el paper/ })).toBeVisible()
+  await expect(s.getByRole('listitem').first()).toBeVisible()
+  expect(errores).toEqual([])
+  await expect(s).toContainText('ajustados sobre esa misma validación')
+})

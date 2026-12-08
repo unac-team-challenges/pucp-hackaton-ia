@@ -14,6 +14,14 @@ describe('otroDia', () => {
     const r = otroDia([d('2026-12-08', [9, 10]), d('2026-12-09', [8, 12])], '2026-12-08')
     expect(r?.motivo).toBe('mas_largo')
   })
+  it('nunca propone un día que ya pasó (pronóstico de ayer aún publicado)', () => {
+    const r = otroDia(
+      [d('2026-12-08', [9, 18]), d('2026-12-09', [9, 12]), d('2026-12-10', [9, 12])],
+      '2026-12-09',
+      '2026-12-09',
+    )
+    expect(r).toBeNull()
+  })
   it('una hora más no justifica esperar', () => {
     expect(otroDia([d('2026-12-08', [9, 11]), d('2026-12-09', [8, 11])], '2026-12-08')).toBeNull()
   })

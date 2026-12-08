@@ -8,7 +8,7 @@ import { abrirGuia, Guia } from './componentes/Guia'
 import { Tablero } from './componentes/Tablero'
 import { BotonTema } from './componentes/Tema'
 import { Veredicto } from './componentes/Veredicto'
-import { cargar, diaDe, estado, type Pronostico, proximaCorrida } from './lib/contrato'
+import { cargar, diaDe, estado, horaLima, type Pronostico, proximaCorrida } from './lib/contrato'
 
 // Estado global mínimo (04_stack: solo pueblo y día; sin router). El pueblo viaja en ?pueblo=carhuaz para compartir.
 export const pronostico = signal<Pronostico | null>(null)
@@ -18,9 +18,17 @@ export const fecha = signal('') // '' = hoy (o el siguiente publicado)
 export const verMapa = signal(false) // grilla.json pesa ~800 KB comprimido: solo si lo piden
 // El código del mapa tampoco viaja en la portada: se baja al pedirlo (presupuesto de 30 KB, 10_stack/04 §4).
 const MapaDiferido = signal<typeof import('./componentes/Mapa').Mapa | null>(null)
+const sinMapa = signal(false) // el código del mapa no se pudo bajar (sin señal y nunca abierto antes)
 function abrirMapa() {
   verMapa.value = true
-  import('./componentes/Mapa').then((m) => (MapaDiferido.value = m.Mapa))
+  sinMapa.value = false
+  import('./componentes/Mapa').then(
+    (m) => (MapaDiferido.value = m.Mapa),
+    () => {
+      verMapa.value = false
+      sinMapa.value = true
+    },
+  )
 }
 
 function elegirPueblo(id: string) {
@@ -112,7 +120,7 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
               El pronóstico tiene {e.horas} h: no lo uses para decidir hoy.
             </p>
           ) : dia && pb ? (
-            <Veredicto dia={dia} pueblo={pb} elegir={(f) => (fecha.value = f)} />
+            <Veredicto dia={dia} pueblo={pb} hoy={horaLima(ahora).fecha} elegir={(f) => (fecha.value = f)} />
           ) : (
             <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
           )}
@@ -134,9 +142,14 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
                   </p>
                 )
               ) : (
-                <button type="button" class="mt-4 min-h-12 rounded-md border border-surco px-3" onClick={abrirMapa}>
-                  Ver el mapa y el viento
-                </button>
+                <>
+                  <button type="button" class="mt-4 min-h-12 rounded-md border border-surco px-3" onClick={abrirMapa}>
+                    Ver el mapa y el viento
+                  </button>
+                  <p role="status" class="mt-1 text-sm text-tinta-2">
+                    {sinMapa.value && 'Sin señal: no se pudo abrir el mapa. Prueba otra vez.'}
+                  </p>
+                </>
               ))}
           </div>
         )}

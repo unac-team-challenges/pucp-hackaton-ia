@@ -54,3 +54,13 @@ test('afiche de un pueblo que no existe: lo dice', async ({ page }) => {
   await abrir(page, 'normal', '/afiche.html?pueblo=nada')
   await expect(page.getByRole('alert')).toHaveText('Ese pueblo no está en el pronóstico.')
 })
+
+test('sin señal el botón del QR avisa en vez de no hacer nada; el afiche no anuncia un QR vacío', async ({ page }) => {
+  await abrir(page)
+  await page.context().route('**/assets/dist-*.js', (r) => r.abort('internetdisconnected'))
+  await page.getByRole('button', { name: 'Código QR' }).click()
+  await expect(page.getByText('Sin señal: no se pudo hacer el código QR.')).toBeVisible()
+  await page.goto('/afiche.html?pueblo=carhuaz')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('img', { name: /Código QR/ })).toHaveCount(0)
+})

@@ -24,7 +24,7 @@ export function Afiche({ id, ahora = new Date() }: { id: string; ahora?: Date })
   const url = enlacePueblo(location.origin, id)
   useEffect(() => {
     cargar().then(setP, (e: Error) => setErr(e.message))
-    qrSvg(url).then(setQr)
+    qrSvg(url).then(setQr, () => setQr('')) // sin señal: va la dirección escrita en vez del QR
   }, [url])
   if (err) return <p role="alert">{err}</p>
   if (!p) return <p aria-busy="true">Cargando…</p>
@@ -60,12 +60,16 @@ export function Afiche({ id, ahora = new Date() }: { id: string; ahora?: Date })
             Lima).
           </p>
         </div>
-        <figure class="w-32 shrink-0 text-center">
-          <div class="bg-white p-1 [&>svg]:h-auto [&>svg]:w-full" role="img" aria-label={`Código QR que abre ${url}`}>
-            <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: qr }} />
-          </div>
-          <figcaption class="mt-1 text-xs text-tinta-2">Escanéalo: cambia cada 6 horas</figcaption>
-        </figure>
+        {qr ? (
+          <figure class="w-32 shrink-0 text-center">
+            <div class="bg-white p-1 [&>svg]:h-auto [&>svg]:w-full" role="img" aria-label={`Código QR que abre ${url}`}>
+              <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: qr }} />
+            </div>
+            <figcaption class="mt-1 text-xs text-tinta-2">Escanéalo: cambia cada 6 horas</figcaption>
+          </figure>
+        ) : (
+          <p class="w-32 shrink-0 break-all text-xs text-tinta-2">{url}</p>
+        )}
       </header>
 
       {dias.map((d) => (

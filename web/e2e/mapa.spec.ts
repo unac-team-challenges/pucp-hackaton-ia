@@ -103,3 +103,24 @@ test('mapa en oscuro: accesible', async ({ page }) => {
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
   await page.locator('section[aria-labelledby="t-mapa"]').screenshot({ path: 'e2e/capturas/mapa_oscuro.png' })
 })
+
+test('sin señal al abrir el mapa: avisa y deja reintentar', async ({ page }) => {
+  await abrir(page)
+  await page.context().route('**/assets/Mapa-*.js', (r) => r.abort('internetdisconnected'))
+  await page.getByRole('button', { name: 'Ver el mapa y el viento' }).click()
+  await expect(page.getByText('Sin señal: no se pudo abrir el mapa. Prueba otra vez.')).toBeVisible()
+  await page.context().unroute('**/assets/Mapa-*.js')
+  await page
+    .context()
+    .route('**/api/v1/grilla.json', (r) => r.fulfill({ contentType: 'application/json', body: GRILLA }))
+  await page.getByRole('button', { name: 'Ver el mapa y el viento' }).click()
+  await expect(page.getByRole('img', { name: /^Mapa de 3 km/ })).toBeVisible()
+})
+
+test('el viento del pueblo en el mapa es el mismo de la cinta (Carhuaz 8:00, 3 km/h)', async ({ page }) => {
+  await conMapa(page)
+  await page.getByLabel('Hora del mapa').fill('8')
+  await expect(page.getByText(/^Dónde se puede fumigar a las 8 de la mañana/)).toBeVisible()
+  await expect(page.getByText(/casi no hay viento/)).toHaveCount(0)
+  await expect(page.locator('p[aria-live]').filter({ hasText: /^Carhuaz:/ })).toContainText('viento 3 km/h hacia el')
+})

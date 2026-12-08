@@ -19,10 +19,20 @@ function Marcas({ n, quien, clase }: { n: number; quien: string; clase: string }
   )
 }
 
-export function Veredicto({ dia, pueblo, elegir }: { dia: Dia; pueblo: Pueblo; elegir: (fecha: string) => void }) {
+export function Veredicto({
+  dia,
+  pueblo,
+  elegir,
+  hoy = '',
+}: {
+  dia: Dia
+  pueblo: Pueblo
+  elegir: (fecha: string) => void
+  hoy?: string
+}) {
   const si = dia.ventana !== null
   const c = pueblo.confianza
-  const otro = otroDia(pueblo.dias, dia.fecha)
+  const otro = otroDia(pueblo.dias, dia.fecha, hoy)
   return (
     <section aria-live="polite" class="mt-4">
       <p class="text-sm text-tinta-2">

@@ -271,9 +271,13 @@ export function Mapa({
   const hayGfs = !!hora?.clase_gfs
   const clase = (vista === 'gfs' && hora?.clase_gfs) || hora?.clase || ''
   const iPueblo = pueblo.pixel[0] * (g?.columnas ?? 35) + pueblo.pixel[1]
-  const deriva = hora
-    ? cono(haciaDe(hora.u[iPueblo] ?? 0, hora.v[iPueblo] ?? 0) + 180, kmh(hora.u[iPueblo] ?? 0, hora.v[iPueblo] ?? 0))
-    : null
+  // el viento del pueblo sale del contrato, como en la cinta (redondeado a km/h); la grilla, para el resto de celdas
+  const hp = pueblo.dias.find((x) => x.fecha === fecha)?.horas.find((x) => x.h === h)
+  const vientoDe = (i: number) =>
+    i === iPueblo && hp
+      ? { kmh: hp.v, hacia: hp.d + 180 }
+      : { kmh: kmh(hora?.u[i] ?? 0, hora?.v[i] ?? 0), hacia: haciaDe(hora?.u[i] ?? 0, hora?.v[i] ?? 0) }
+  const deriva = hora ? cono(vientoDe(iPueblo).hacia, vientoDe(iPueblo).kmh) : null
 
   useEffect(() => setCelda(null), [pueblo.id])
   useEffect(() => {
@@ -316,7 +320,7 @@ export function Mapa({
   const cl = Number(clase[ic]) as Clase
   const lectura =
     hora &&
-    `${celda === null ? pueblo.nombre : 'Celda tocada'}: a ${miles(Math.round(g.dem[ic] ?? 0))} m, ${SIMBOLO[cl]} ${SIGNIFICADO[cl]}${vista === 'gfs' ? ' según el pronóstico global' : ''}; ${((hora.T[ic] ?? 0) / 10).toFixed(0)} °C del modelo; viento ${kmh(hora.u[ic] ?? 0, hora.v[ic] ?? 0)} km/h${kmh(hora.u[ic] ?? 0, hora.v[ic] ?? 0) >= 3 ? ` hacia el ${rumbo(haciaDe(hora.u[ic] ?? 0, hora.v[ic] ?? 0))}` : ''}.`
+    `${celda === null ? pueblo.nombre : 'Celda tocada'}: a ${miles(Math.round(g.dem[ic] ?? 0))} m, ${SIMBOLO[cl]} ${SIGNIFICADO[cl]}${vista === 'gfs' ? ' según el pronóstico global' : ''}; ${((hora.T[ic] ?? 0) / 10).toFixed(0)} °C del modelo; viento ${vientoDe(ic).kmh} km/h${vientoDe(ic).kmh >= 3 ? ` hacia el ${rumbo(vientoDe(ic).hacia)}` : ''}.`
   const quien = vista === 'gfs' ? 'pronóstico global' : 'nuestro modelo'
   const aqui = hora ? (Number(clase[iPueblo]) as Clase) : null
   return (
