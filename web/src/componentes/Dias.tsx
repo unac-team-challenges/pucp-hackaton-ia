@@ -7,7 +7,7 @@ const FONDO = ['bg-fumiga', 'bg-cuidado', 'bg-no trama'] as const
 /** Los 3 días; al pasar el ratón (o con el teclado) cada uno adelanta su respuesta y su cinta en miniatura. */
 export function Dias({ dias, elegido, elegir }: { dias: Dia[]; elegido: string; elegir: (f: string) => void }) {
   return (
-    <fieldset class="mt-4 flex gap-1.5">
+    <fieldset class="flex min-w-0 gap-1.5">
       <legend class="sr-only">Día</legend>
       {dias.map((d, i) => (
         <Previa
@@ -34,7 +34,7 @@ export function Dias({ dias, elegido, elegir }: { dias: Dia[]; elegido: string; 
             aria-pressed={d.fecha === elegido}
             aria-describedby={`previa-dia-${d.fecha}`}
             onClick={() => elegir(d.fecha)}
-            class="boton min-h-12 w-full rounded-full border border-surco bg-suelo px-1 font-bold capitalize aria-pressed:border-tinta aria-pressed:bg-tinta aria-pressed:text-suelo"
+            class="boton min-h-12 w-full rounded-full border border-surco bg-suelo px-1 text-sm font-bold capitalize sm:text-base aria-pressed:border-tinta aria-pressed:bg-tinta aria-pressed:text-suelo"
           >
             {fechaCorta(d.fecha)}
           </button>
