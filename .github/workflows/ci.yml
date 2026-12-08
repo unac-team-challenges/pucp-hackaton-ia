@@ -35,7 +35,7 @@ jobs:
         if: hashFiles('data/static.npz') != ''
         with:
           node-version: 24
-      - run: npm i -g pnpm@10 && make bruno PY=python
+      - run: npm i -g pnpm@12.23.0 && make bruno PY=python
         if: hashFiles('data/static.npz') != ''
   web:
     runs-on: ubuntu-24.04
