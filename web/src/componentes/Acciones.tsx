@@ -4,7 +4,7 @@ import { instalacion, leer, voz } from '../lib/dispositivo'
 import { bajar, ics, textoCorto, textoRadio } from '../lib/exportar'
 import { enlacePueblo, qrSvg } from '../lib/qr'
 
-const BOTON = 'boton min-h-12 rounded-md border border-surco px-3 text-sm'
+const BOTON = 'boton min-h-12 rounded-full border border-surco bg-suelo px-4 font-bold'
 
 /** Compartir, copiar, texto para radio y calendario (11_funcionalidades/14 §2, panel Veredicto). */
 export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; dia: Dia; ahora?: Date }) {
@@ -40,14 +40,18 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
   }
   const evento = ics(pueblo, dia, ahora)
   return (
-    <div class="revelar mt-3">
-      <div class="flex flex-wrap gap-2">
+    <section data-guia="acciones" aria-labelledby="t-acciones" class="revelar">
+      <h2 id="t-acciones" class="text-xl font-bold">
+        Compártelo
+      </h2>
+      <p class="mt-1 text-tinta-2">Mándalo por WhatsApp, imprímelo para la agencia o léelo en la radio.</p>
+      <div class="mt-3 flex flex-wrap gap-2">
         {voz.value && (
           <button type="button" class={BOTON} onClick={() => leer(textoRadio(pueblo, dia))}>
             Leer en voz alta
           </button>
         )}
-        <button type="button" class={BOTON} onClick={compartir}>
+        <button type="button" class={`${BOTON} border-fumiga bg-fumiga text-suelo`} onClick={compartir}>
           Compartir
         </button>
         <button type="button" class={BOTON} onClick={() => copiar(textoRadio(pueblo, dia), 'Texto para radio')}>
@@ -103,6 +107,6 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
           </button>
         </form>
       </dialog>
-    </div>
+    </section>
   )
 }

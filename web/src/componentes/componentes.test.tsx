@@ -3,9 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import normal from '../../../contrato/ejemplos/pronostico_normal.json'
 import type { Dia, Pronostico, Pueblo } from '../lib/contrato'
 import { Cinta } from './Cinta'
-import { Guia, guiaAbierta } from './Guia'
 import { aplicarTema, BotonTema } from './Tema'
-import { Veredicto } from './Veredicto'
+import { Confianza, Veredicto } from './Veredicto'
 
 const dia = (normal as unknown as Pronostico).pueblos.Carhuaz?.dias[0] as Dia
 afterEach(cleanup)
@@ -20,28 +19,15 @@ describe('Cinta', () => {
 })
 
 describe('Tema', () => {
-  it('rota sistema → claro → oscuro y lo guarda', () => {
-    aplicarTema('sistema')
+  it('dos estados: claro ↔ oscuro; el primer toque cambia al contrario de lo que se ve, y lo guarda', () => {
+    aplicarTema('sistema') // jsdom no tiene matchMedia: el sistema cuenta como claro
     render(<BotonTema />)
-    fireEvent.click(screen.getByRole('button'))
-    expect(document.documentElement.dataset.tema).toBe('claro')
-    fireEvent.click(screen.getByRole('button'))
+    const b = screen.getByRole('button', { name: 'Cambiar a tema oscuro' })
+    fireEvent.click(b)
+    expect(document.documentElement.dataset.tema).toBe('oscuro')
     expect(localStorage.getItem('tema')).toBe('oscuro')
-    fireEvent.click(screen.getByRole('button'))
-    expect(document.documentElement.dataset.tema).toBeUndefined()
-  })
-})
-
-describe('Guía de primera vez', () => {
-  it('3 pasos y no vuelve a salir', () => {
-    localStorage.clear()
-    guiaAbierta.value = true
-    render(<Guia />)
-    fireEvent.click(screen.getByText('Siguiente'))
-    fireEvent.click(screen.getByText('Siguiente'))
-    fireEvent.click(screen.getByText('Entendido'))
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(localStorage.getItem('guia-vista')).toBe('1')
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar a tema claro' }))
+    expect(document.documentElement.dataset.tema).toBe('claro')
   })
 })
 
@@ -61,7 +47,12 @@ describe('Veredicto', () => {
     const elegidas: string[] = []
     const hoy = { ...(pb.dias[0] as Dia), ventana: null }
     const conOtro = { ...pb, dias: [hoy, ...pb.dias.slice(1)] }
-    render(<Veredicto dia={hoy} pueblo={conOtro} elegir={(f) => elegidas.push(f)} />)
+    render(
+      <>
+        <Veredicto dia={hoy} pueblo={conOtro} elegir={(f) => elegidas.push(f)} />
+        <Confianza pueblo={conOtro} />
+      </>,
+    )
     expect(screen.getByText(/celda de 3 km a \d/)).toBeTruthy()
     expect(screen.getByRole('img', { name: /^nuestro modelo: \d+ de cada 10 horas$/ })).toBeTruthy()
     // el ejemplo trae el jueves de 6 a 12: el botón lleva a ese día

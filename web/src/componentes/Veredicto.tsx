@@ -1,3 +1,4 @@
+import { cuentaAtras } from '../lib/cielo'
 import type { Dia, Pueblo } from '../lib/contrato'
 import { miles } from '../lib/grafico'
 import { otroDia } from '../lib/recomendar'
@@ -6,45 +7,59 @@ import { fechaCorta } from '../lib/texto'
 /** 10 marcas, n llenas (10_stack/05 §2.5): la confianza se ve sin leer porcentajes. */
 function Marcas({ n, quien, clase }: { n: number; quien: string; clase: string }) {
   return (
-    <div role="img" aria-label={`${quien}: ${n} de cada 10 horas`} class="flex items-center gap-2">
-      <span aria-hidden="true" class="flex gap-0.5">
+    <div role="img" aria-label={`${quien}: ${n} de cada 10 horas`} class="flex items-center gap-3">
+      <span aria-hidden="true" class="flex gap-1">
         {Array.from({ length: 10 }, (_, i) => (
-          <span key={i} class={`h-3.5 w-2.5 rounded-[2px] ${i < n ? clase : 'border border-surco'}`} />
+          <span key={i} class={`h-6 w-3 rounded-[3px] ${i < n ? clase : 'border-2 border-surco'}`} />
         ))}
       </span>
-      <span aria-hidden="true" class="text-sm text-tinta-2">
-        {n} de 10 · {quien}
+      <span aria-hidden="true" class="text-tinta-2">
+        <b class="text-2xl text-tinta">{n}</b> de 10 · {quien}
       </span>
     </div>
   )
 }
 
+/** La respuesta, sobre el cielo: la frase grande, cuánto falta, el motivo y el salto a otro día. */
 export function Veredicto({
   dia,
   pueblo,
   elegir,
   hoy = '',
+  ahora,
 }: {
   dia: Dia
   pueblo: Pueblo
   elegir: (fecha: string) => void
   hoy?: string
+  ahora?: Date
 }) {
   const si = dia.ventana !== null
-  const c = pueblo.confianza
   const otro = otroDia(pueblo.dias, dia.fecha, hoy)
+  const cuenta = ahora ? cuentaAtras(ahora, dia) : null
   return (
-    <section aria-live="polite" class="vt-veredicto entrar mt-4">
-      <p class="text-sm text-tinta-2">
+    <section aria-live="polite" class="vt-veredicto entrar sombra-texto">
+      <p class="text-white/90">
         {pueblo.nombre} · celda de 3 km a {miles(pueblo.alt_pixel)} m
       </p>
-      <p
-        class={`text-[clamp(1.6rem,6vw,2.4rem)] font-bold leading-tight text-balance ${si ? 'text-fumiga' : 'text-no'}`}
-      >
+      <p class="mt-1 text-[clamp(2.4rem,7.5vw,4.6rem)] leading-[0.95] font-bold tracking-tight text-balance">
         {si ? `✔ Fumiga ${dia.texto}` : '✕ Hoy no hay hora buena'}
       </p>
+      {cuenta && (
+        <p
+          class={`mt-4 inline-flex min-h-10 items-center gap-2 rounded-full px-4 font-bold text-[#13202c] [text-shadow:none] ${
+            cuenta.estado === 'paso' ? 'bg-white/80' : 'bg-[#ffd166]'
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            class={`size-2.5 rounded-full ${cuenta.estado === 'ahora' ? 'animate-pulse bg-[#13202c]' : 'bg-[#13202c]/50'}`}
+          />
+          {cuenta.texto}
+        </p>
+      )}
       {dia.motivo && (
-        <p class="mt-1 text-tinta-2">
+        <p class="mt-3 max-w-[34ch] text-lg text-white/95">
           {si ? 'Después: ' : 'Motivo: '}
           {dia.motivo}.
         </p>
@@ -52,7 +67,7 @@ export function Veredicto({
       {otro && otro.motivo !== 'ninguno' && (
         <button
           type="button"
-          class="mt-2 min-h-12 rounded-md border border-surco px-3 text-left"
+          class="boton mt-4 min-h-12 rounded-full border-2 border-white/70 bg-white/10 px-5 text-left font-bold text-white backdrop-blur-sm hover:bg-white/20"
           onClick={() => elegir(otro.fecha)}
         >
           {otro.motivo === 'no_hoy' ? 'El ' : 'Más tiempo el '}
@@ -61,16 +76,25 @@ export function Veredicto({
           {otro.texto}
         </button>
       )}
-      {otro?.motivo === 'ninguno' && <p class="mt-2">En los días publicados no hay hora buena.</p>}
-      {c && typeof c.acierto_modelo === 'number' && (
-        <div class="mt-3">
-          <p class="text-sm text-tinta-2">Así acertó aquí en la prueba de junio:</p>
-          <div class="mt-1 grid gap-1">
-            <Marcas n={Math.round(c.acierto_modelo * 10)} quien="nuestro modelo" clase="bg-fumiga" />
-            <Marcas n={Math.round((c.acierto_gfs ?? 0) * 10)} quien="pronóstico global" clase="bg-global" />
-          </div>
-        </div>
-      )}
+      {otro?.motivo === 'ninguno' && <p class="mt-3">En los días publicados no hay hora buena.</p>}
+    </section>
+  )
+}
+
+/** Cuánto confiar: en la prueba de junio, de cada 10 horas, cuántas acertó cada pronóstico en este pueblo. */
+export function Confianza({ pueblo }: { pueblo: Pueblo }) {
+  const c = pueblo.confianza
+  if (!c || typeof c.acierto_modelo !== 'number') return null
+  return (
+    <section data-guia="confianza" aria-labelledby="t-confianza" class="revelar">
+      <h2 id="t-confianza" class="text-xl font-bold">
+        ¿Cuánto confiar?
+      </h2>
+      <p class="mt-1 text-tinta-2">En la prueba de junio, de cada 10 horas, acertaron aquí:</p>
+      <div class="mt-3 grid gap-2">
+        <Marcas n={Math.round(c.acierto_modelo * 10)} quien="nuestro modelo" clase="bg-fumiga" />
+        <Marcas n={Math.round((c.acierto_gfs ?? 0) * 10)} quien="pronóstico global" clase="bg-global" />
+      </div>
     </section>
   )
 }

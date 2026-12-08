@@ -34,7 +34,7 @@ export function Dias({ dias, elegido, elegir }: { dias: Dia[]; elegido: string; 
             aria-pressed={d.fecha === elegido}
             aria-describedby={`previa-dia-${d.fecha}`}
             onClick={() => elegir(d.fecha)}
-            class="boton min-h-12 w-full rounded-md border border-surco px-1 capitalize aria-pressed:border-tinta aria-pressed:bg-tinta aria-pressed:text-suelo"
+            class="boton min-h-12 w-full rounded-full border border-surco bg-suelo px-1 font-bold capitalize aria-pressed:border-tinta aria-pressed:bg-tinta aria-pressed:text-suelo"
           >
             {fechaCorta(d.fecha)}
           </button>

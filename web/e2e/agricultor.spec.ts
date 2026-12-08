@@ -124,7 +124,8 @@ test('con el almacenamiento bloqueado la página igual funciona', async ({ page 
   })
   await abrir(page, 'normal', '/?pueblo=carhuaz', false)
   await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
-  await page.getByRole('button', { name: /^Tema/ }).click() // no rompe aunque no pueda guardar
+  await page.keyboard.press('Escape') // sin almacenamiento no sabe que ya se vio: el recorrido se abre
+  await page.getByRole('button', { name: /^Cambiar a tema/ }).click() // no rompe aunque no pueda guardar
 })
 
 test('pueblo desconocido en el enlace: muestra Huaraz', async ({ page }) => {

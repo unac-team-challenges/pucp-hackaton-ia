@@ -15,6 +15,7 @@
   --color-no: var(--no);
   --color-global: var(--global);
   --color-hielo: var(--hielo);
+  --color-suelo-2: var(--suelo-2);
   --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
   --dur-0: 0ms;
   --dur-1: 150ms;
@@ -27,7 +28,14 @@
     font-variant-numeric: tabular-nums;
   }
   body {
-    @apply bg-suelo text-tinta font-sans antialiased;
+    @apply text-tinta font-sans antialiased;
+    /* El fondo toma el color de la hora elegida (verde, ámbar o rojo) y cambia con suavidad al elegir otra. */
+    background:
+      radial-gradient(70rem 40rem at 15% -8rem, color-mix(in oklab, var(--tono) 22%, transparent), transparent 70%),
+      radial-gradient(60rem 36rem at 100% 30%, color-mix(in oklab, var(--hielo) 9%, transparent), transparent 70%),
+      var(--suelo);
+    background-attachment: fixed;
+    transition: --tono 700ms ease;
   }
   :focus-visible {
     outline: 3px solid var(--hielo);
@@ -296,4 +304,141 @@
       animation-range: entry 0% entry 55%;
     }
   }
+}
+
+/* ── Portada: el cielo y el arco del sol ───────────────────────────────────────────────────────────────── */
+@property --tono {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2c7a4b;
+}
+@property --cielo-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2668b8;
+}
+@property --cielo-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a0cef2;
+}
+:root {
+  /* colores del arco y de los montes: deben leerse sobre el cielo, no sobre la página */
+  --fumiga-cielo: #4fe08b;
+  --cuidado-cielo: #ffc23d;
+  --no-cielo: #ff7a5c;
+  --nieve: #f7fbff;
+  --monte-lejos: light-dark(#5d7590, #2a3c55);
+  --monte-cerca: light-dark(#2d3f33, #142019);
+}
+.cielo {
+  transition:
+    --cielo-a 800ms ease,
+    --cielo-b 800ms ease;
+}
+.cielo-fondo {
+  background:
+    radial-gradient(40% 50% at 70% 95%, rgb(255 255 255 / 0.18), transparent 70%),
+    linear-gradient(var(--cielo-a), var(--cielo-b));
+}
+[data-tema="oscuro"] .cielo-fondo {
+  filter: brightness(0.55) saturate(0.9);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .cielo-fondo {
+    filter: brightness(0.55) saturate(0.9);
+  }
+}
+.cielo .sombra-texto {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.sol {
+  transition: transform 750ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes latir {
+  50% {
+    scale: 1.12;
+    opacity: 0.6;
+  }
+}
+@keyframes trazar {
+  from {
+    opacity: 0;
+    stroke-width: 4;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sol-halo {
+    animation: latir 3.2s ease-in-out infinite;
+  }
+  /* el momento orquestado de la carga: el arco se pinta de la mañana a la tarde */
+  .arco-tramo {
+    animation: trazar 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 250ms);
+  }
+}
+
+/* Al bajar: los montes se mueven a distinta velocidad y el cielo se aleja (paralaje). */
+@keyframes lejos {
+  to {
+    translate: 0 18%;
+  }
+}
+@keyframes cerca {
+  to {
+    translate: 0 6%;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .monte-lejos {
+      animation: lejos linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+    .monte-cerca {
+      animation: cerca linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+  }
+}
+
+/* ── Pantalla de carga (está en el HTML, antes de que llegue el JS) ────────────────────────────────────── */
+#carga {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: var(--suelo);
+  color: var(--tinta-2);
+  transition:
+    opacity 500ms ease,
+    visibility 0s 500ms;
+}
+html[data-listo] #carga {
+  opacity: 0;
+  visibility: hidden;
+}
+@keyframes amanecer {
+  from {
+    translate: 0 34px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #carga .sol-carga {
+    animation: amanecer 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite alternate;
+  }
+}
+
+/* Viñetas cerca del borde de arriba: se abren hacia abajo (lo decide Previa al pasar el ratón). */
+.previa[data-abajo] .previa-tarjeta {
+  bottom: auto;
+  top: calc(100% + 0.5rem);
 }

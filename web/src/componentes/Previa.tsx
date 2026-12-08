@@ -21,13 +21,20 @@ export function Previa({
   class?: string
 }) {
   return (
-    <span class={`previa inline-block ${clase}`} data-lado={lado}>
+    <span class={`previa inline-block ${clase}`} data-lado={lado} onPointerEnter={voltear} onFocusIn={voltear}>
       {children}
       <span id={id} role={oculta ? undefined : 'tooltip'} aria-hidden={oculta || undefined} class="previa-tarjeta">
         {tarjeta}
       </span>
     </span>
   )
+}
+
+/** Cerca del borde de arriba no cabe encima: se abre hacia abajo (si no, la ventana la corta). */
+function voltear(e: Event) {
+  const el = e.currentTarget as HTMLElement
+  if (el.getBoundingClientRect().top < 200) el.dataset.abajo = ''
+  else delete el.dataset.abajo
 }
 
 /** Lado de la tarjeta según la posición en una fila (no se sale de la pantalla en los extremos). */

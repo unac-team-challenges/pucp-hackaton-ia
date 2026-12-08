@@ -3,22 +3,24 @@ import { useEffect } from 'preact/hooks'
 import { Acciones } from './componentes/Acciones'
 import { Avisos } from './componentes/Avisos'
 import { SelloAyer } from './componentes/Ayer'
+import { Cielo } from './componentes/Cielo'
 import { Ciencia } from './componentes/Ciencia'
-import { Cinta } from './componentes/Cinta'
+import { Cinta, DetalleHora } from './componentes/Cinta'
 import { Dias } from './componentes/Dias'
-import { abrirGuia, Guia } from './componentes/Guia'
 import { Previa } from './componentes/Previa'
+import { abrirRecorrido, Recorrido } from './componentes/Recorrido'
 import { Tablero } from './componentes/Tablero'
 import { BotonTema } from './componentes/Tema'
-import { Veredicto } from './componentes/Veredicto'
+import { Confianza, Veredicto } from './componentes/Veredicto'
 import { cargarAyer } from './lib/ayer'
-import { cargar, diaDe, estado, horaLima, type Pronostico, proximaCorrida } from './lib/contrato'
+import { cargar, type Dia, diaDe, estado, horaLima, type Pronostico, proximaCorrida } from './lib/contrato'
 
 // Estado global mínimo (04_stack: solo pueblo y día; sin router). El pueblo viaja en ?pueblo=carhuaz para compartir.
 export const pronostico = signal<Pronostico | null>(null)
 export const error = signal<string | null>(null)
 export const pueblo = signal('huaraz')
 export const fecha = signal('') // '' = hoy (o el siguiente publicado)
+export const horaSel = signal<number | null>(null) // hora elegida en el arco o en la cinta; null = la de por defecto
 export const verMapa = signal(false) // grilla.json pesa ~800 KB comprimido: solo si lo piden
 // El código del mapa tampoco viaja en la portada: se baja al pedirlo (presupuesto de 30 KB, 10_stack/04 §4).
 const MapaDiferido = signal<typeof import('./componentes/Mapa').Mapa | null>(null)
@@ -43,12 +45,24 @@ function conTransicion(cambio: () => void) {
     await new Promise((r) => setTimeout(r)) // Preact pinta el cambio de la señal en la siguiente vuelta
   })
 }
-const elegirFecha = (f: string) => conTransicion(() => (fecha.value = f))
+const elegirFecha = (f: string) =>
+  conTransicion(() => {
+    fecha.value = f
+    horaSel.value = null
+  })
+
+/** Hora que se muestra al abrir: la de ahora si el día es hoy y es de día; si no, el inicio de la ventana; si no, 6. */
+function horaInicial(dia: Dia, ahora: Date) {
+  const l = horaLima(ahora)
+  if (dia.fecha === l.fecha && l.h >= 6 && l.h <= 17) return l.h
+  return dia.ventana?.[0] ?? 6
+}
 
 function elegirPueblo(id: string) {
   conTransicion(() => {
     pueblo.value = id
     fecha.value = ''
+    horaSel.value = null
   })
   const u = new URL(location.href)
   u.searchParams.set('pueblo', id)
@@ -73,6 +87,8 @@ const PIE = [
   ],
 ] as const
 
+const TONO = ['var(--fumiga)', 'var(--cuidado)', 'var(--no)'] as const
+
 export function App({ ahora = new Date() }: { ahora?: Date }) {
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('pueblo')
@@ -83,14 +99,27 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
         // ?pueblo= desconocido: se ignora para que la URL no diga un pueblo y la página muestre otro
         if (!Object.values(p.pueblos).some((x) => x.id === pueblo.value)) pueblo.value = 'huaraz'
         pronostico.value = p
+        document.documentElement.dataset.listo = '' // se va la pantalla de carga
       },
       (e: Error) => {
         error.value = e.message
+        document.documentElement.dataset.listo = ''
       },
     )
   }, [])
 
   const p = pronostico.value
+  const pueblos = p ? Object.values(p.pueblos) : []
+  const pb = pueblos.find((x) => x.id === pueblo.value) ?? pueblos[0]
+  const hoy = pb ? diaDe(pb, ahora) : null
+  const dia = pb?.dias.find((d) => d.fecha === fecha.value) ?? hoy
+  const hora = dia ? (horaSel.value ?? horaInicial(dia, ahora)) : 6
+  const hx = dia?.horas.find((x) => x.h === hora)
+  // el fondo de la página toma el color de la hora elegida
+  useEffect(() => {
+    document.documentElement.style.setProperty('--tono', hx ? TONO[hx.c] : 'var(--hielo)')
+  }, [hx?.c])
+
   if (error.value)
     return (
       <main class="p-4">
@@ -100,99 +129,134 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
   if (!p)
     return (
       <main class="p-4" aria-busy="true">
-        Cargando el pronóstico…
+        <span class="sr-only">Cargando el pronóstico…</span>
       </main>
     )
 
-  const pueblos = Object.values(p.pueblos)
-  const pb = pueblos.find((x) => x.id === pueblo.value) ?? pueblos[0]
   const e = estado(p, ahora)
-  const hoy = pb ? diaDe(pb, ahora) : null
-  const dia = pb?.dias.find((d) => d.fecha === fecha.value) ?? hoy
+  const l = horaLima(ahora)
+  const ahoraH = dia && dia.fecha === l.fecha ? l.h + ahora.getUTCMinutes() / 60 : null
+  const vivo = e.frescura !== 'muy_viejo' && dia
   return (
-    <main class="mx-auto max-w-5xl p-4">
-      <header class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="flex items-center gap-2 text-lg font-bold sm:text-xl">
-          <img src="/icono.svg" alt="" width="32" height="32" class="h-8 w-8" />
+    <main class="mx-auto max-w-6xl px-4 pb-16">
+      <header class="flex items-center justify-between gap-3 py-4">
+        <h1 class="flex items-center gap-3 text-xl font-bold tracking-tight sm:text-2xl">
+          <img src="/icono.svg" alt="" width="44" height="44" class="size-11 drop-shadow-md" />
           ¿A qué hora fumigo hoy?
         </h1>
-        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+        <nav aria-label="Ayuda" class="flex items-center gap-2">
           <button
             type="button"
-            class="boton min-h-12 rounded-md border border-surco px-2 text-sm sm:px-3"
-            onClick={abrirGuia}
+            class="boton min-h-12 rounded-full border border-surco bg-suelo px-4 font-bold"
+            onClick={abrirRecorrido}
           >
-            ¿Cómo se lee?
+            <span class="hidden sm:inline">Guía rápida</span>
+            <span class="sm:hidden" aria-hidden="true">
+              ?
+            </span>
+            <span class="sr-only sm:hidden">Guía rápida</span>
           </button>
           <a
             href="/manual.html"
-            class="boton min-h-12 rounded-md border border-surco px-2 text-sm leading-[3rem] sm:px-3"
+            class="boton hidden min-h-12 rounded-full border border-surco bg-suelo px-4 leading-[3rem] sm:inline-block"
           >
             Manual
           </a>
           <BotonTema />
-        </div>
+        </nav>
       </header>
-      <Guia />
-      <div class="lg:grid lg:grid-cols-2 lg:gap-8">
-        <div>
-          <label class="mt-4 flex items-center gap-2">
-            Pueblo
-            <select
-              class="min-h-12 flex-1 rounded-md border border-surco bg-suelo px-2"
-              value={pb?.id}
-              onChange={(ev) => elegirPueblo((ev.target as HTMLSelectElement).value)}
-            >
-              {pueblos.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-          {pb && pb.dias.length > 0 && <Dias dias={pb.dias} elegido={dia?.fecha ?? ''} elegir={elegirFecha} />}
-          <Avisos e={e}>
-            {dia && pb ? (
-              <Veredicto dia={dia} pueblo={pb} hoy={horaLima(ahora).fecha} elegir={elegirFecha} />
-            ) : (
-              <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
-            )}
-          </Avisos>
-          {e.frescura !== 'muy_viejo' && <SelloAyer />}
-        </div>
-        {e.frescura !== 'muy_viejo' && dia && (
-          <div>
-            <Cinta dia={dia} />
-            {pb &&
-              (verMapa.value ? (
-                MapaDiferido.value ? (
-                  <MapaDiferido.value pueblo={pb} pueblos={pueblos} fecha={dia.fecha} elegir={elegirPueblo} />
-                ) : (
-                  <p class="mt-4" aria-busy="true">
-                    Cargando el mapa…
-                  </p>
-                )
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    class="boton mt-4 min-h-12 rounded-md border border-surco px-3"
-                    onClick={abrirMapa}
-                  >
-                    Ver el mapa y el viento
-                  </button>
-                  <p role="status" class="mt-1 text-sm text-tinta-2">
-                    {sinMapa.value && 'Sin señal: no se pudo abrir el mapa. Prueba otra vez.'}
-                  </p>
-                </>
-              ))}
+      <Recorrido />
+      <div data-guia="pueblo" class="mb-4 flex flex-wrap items-center gap-3">
+        <label class="flex min-w-[min(100%,18rem)] flex-1 items-center gap-3 font-bold sm:flex-none">
+          Pueblo
+          <select
+            class="min-h-12 flex-1 rounded-full border border-surco bg-suelo px-4 font-bold"
+            value={pb?.id}
+            onChange={(ev) => elegirPueblo((ev.target as HTMLSelectElement).value)}
+          >
+            {pueblos.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.nombre}
+              </option>
+            ))}
+          </select>
+        </label>
+        {pb && pb.dias.length > 0 && (
+          <div class="min-w-[min(100%,22rem)] flex-1">
+            <Dias dias={pb.dias} elegido={dia?.fecha ?? ''} elegir={elegirFecha} />
           </div>
         )}
       </div>
-      {e.frescura !== 'muy_viejo' && dia && pb && <Acciones pueblo={pb} dia={dia} ahora={ahora} />}
-      <Ciencia p={p} />
+      {dia && pb ? (
+        <Cielo dia={dia} hora={hora} elegir={(h) => (horaSel.value = h)} ahora={ahoraH}>
+          <Avisos e={e}>
+            <Veredicto dia={dia} pueblo={pb} hoy={l.fecha} elegir={elegirFecha} ahora={ahora} />
+          </Avisos>
+        </Cielo>
+      ) : (
+        <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
+      )}
+      {vivo && hx && (
+        <div class="relative z-10 -mt-6 mx-1 rounded-3xl border border-surco bg-suelo/95 p-5 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.5)] backdrop-blur sm:mx-6">
+          <DetalleHora x={hx} />
+        </div>
+      )}
+      {vivo && pb && (
+        <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+          <div class="revelar">
+            <Cinta dia={dia} hora={hora} elegir={(h) => (horaSel.value = h)} />
+          </div>
+          <div class="grid content-start gap-10">
+            <div>
+              <Confianza pueblo={pb} />
+              <SelloAyer />
+            </div>
+            <Acciones pueblo={pb} dia={dia} ahora={ahora} />
+          </div>
+        </div>
+      )}
+      {vivo && pb && (
+        <section
+          data-guia="mapa"
+          aria-labelledby="t-zona"
+          class="revelar mt-16 rounded-[2rem] border border-surco bg-suelo-2 p-5 sm:p-8"
+        >
+          <h2 id="t-zona" class="text-2xl font-bold tracking-tight">
+            Tu zona en el mapa
+          </h2>
+          <p class="mt-1 max-w-[60ch] text-tinta-2">
+            Dónde se puede fumigar en toda la región, hora por hora, en cuadros de 3 km. También en relieve 3D y sobre
+            el mapa real.
+          </p>
+          {verMapa.value ? (
+            MapaDiferido.value ? (
+              <MapaDiferido.value pueblo={pb} pueblos={pueblos} fecha={dia.fecha} elegir={elegirPueblo} />
+            ) : (
+              <p class="mt-4" aria-busy="true">
+                Cargando el mapa…
+              </p>
+            )
+          ) : (
+            <>
+              <button
+                type="button"
+                class="boton mt-5 min-h-14 rounded-full bg-tinta px-7 text-lg font-bold text-suelo"
+                onClick={abrirMapa}
+              >
+                Ver el mapa y el viento
+              </button>
+              <p role="status" class="mt-1 text-sm text-tinta-2">
+                {sinMapa.value && 'Sin señal: no se pudo abrir el mapa. Prueba otra vez.'}
+              </p>
+            </>
+          )}
+        </section>
+      )}
+      <div class="mt-16">
+        <Ciencia p={p} />
+      </div>
       <Tablero p={p} />
-      <footer class="revelar mt-10 border-t border-surco pt-3 text-sm text-tinta-2">
+      <footer class="revelar mt-16 border-t border-surco pt-4 text-sm text-tinta-2">
         <p>
           Actualizado hace {e.horas} h. El siguiente llega hacia las {proximaCorrida(ahora)}:00.
         </p>

@@ -25,19 +25,18 @@ test('vista previa de un día al pasar el ratón y al llegar con Tab; nada ensan
   expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
-test('la cinta explica cada hora al pasar el ratón (ΔT, viento, humedad)', async ({ page: p }) => {
+test('la hora elegida (ratón sobre la cinta, toque o arco) muestra su detalle y mueve el sol', async ({ page: p }) => {
   await p.setViewportSize({ width: 1280, height: 900 })
   await abrir(p)
-  const celda = p.getByRole('list', { name: 'Nuestro pronóstico' }).getByRole('listitem').nth(3)
-  await celda.hover()
-  const t = celda.locator('.previa-tarjeta')
-  await expect(t).toBeVisible()
-  await expect(t).toContainText(/9 de la mañana: .*ΔT [\d,]+ °C.*[\d,]+ °C · humedad \d+ %/s)
-  // la primera hora abre hacia la derecha: no se sale de la pantalla
-  const primera = p.getByRole('list', { name: 'Nuestro pronóstico' }).getByRole('listitem').first()
-  await primera.hover()
-  const caja = await primera.locator('.previa-tarjeta').boundingBox()
-  expect(caja?.x).toBeGreaterThanOrEqual(0)
+  const nueve = p.getByRole('button', { name: /^9 de la mañana: .*Ver el detalle$/ })
+  await nueve.hover()
+  await expect(nueve).toHaveAttribute('aria-pressed', 'true')
+  await expect(p.getByText(/^A las 9 de la mañana:/)).toBeVisible()
+  await expect(p.getByText(/Aire: ΔT [\d,]+ °C .*Viento: .*humedad \d+ %/)).toBeVisible()
+  // con el teclado también: Tab hasta otra hora y Enter
+  await p.getByRole('button', { name: /^3 de la tarde: .*Ver el detalle$/ }).focus()
+  await p.keyboard.press('Enter')
+  await expect(p.getByText(/^A las 3 de la tarde:/)).toBeVisible()
 })
 
 test('«Leer el paper» adelanta título, revista y qué propone', async ({ page: p }) => {
@@ -108,5 +107,5 @@ test('al cambiar de día se usa una transición de vista (si el navegador la tie
     return n
   })
   expect(usadas).toBe(1)
-  await expect(p.locator('button[aria-pressed="true"]')).not.toHaveText(/martes 8/i)
+  await expect(p.locator('fieldset button[aria-pressed="true"]')).not.toHaveText(/martes 8/i)
 })

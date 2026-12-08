@@ -6,15 +6,21 @@ export function Avisos({ e, children }: { e: ReturnType<typeof estado>; children
   return (
     <>
       {e.frescura === 'muy_viejo' ? (
-        <p class="mt-4 text-xl font-bold text-no" role="alert">
+        <p class="rounded-2xl bg-suelo p-4 text-xl font-bold text-no" role="alert">
           El pronóstico tiene {e.horas} h: no lo uses para decidir hoy.
         </p>
       ) : (
         children
       )}
-      {e.frescura === 'viejo' && <p class="mt-2 text-cuidado">Ojo: este pronóstico es de hace {e.horas} h.</p>}
+      {e.frescura === 'viejo' && (
+        <p class="mt-3 inline-block rounded-full bg-suelo px-3 py-1 font-bold text-cuidado [text-shadow:none]">
+          Ojo: este pronóstico es de hace {e.horas} h.
+        </p>
+      )}
       {e.fueraRango && (
-        <p class="mt-2 text-cuidado">Hoy el clima sale de lo que el modelo conoce: tómalo con más cuidado.</p>
+        <p class="mt-3 inline-block rounded-full bg-suelo px-3 py-1 font-bold text-cuidado [text-shadow:none]">
+          Hoy el clima sale de lo que el modelo conoce: tómalo con más cuidado.
+        </p>
       )}
     </>
   )

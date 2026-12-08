@@ -9,7 +9,7 @@ export function Tablero({ p }: { p: Pronostico }) {
   const pueblos = Object.values(p.pueblos)
   const fechas = [...new Set(pueblos.flatMap((x) => x.dias.map((d) => d.fecha)))].sort()
   return (
-    <details class="revelar mt-10">
+    <details class="mt-10">
       <summary class="min-h-12 cursor-pointer py-3 font-bold">Todos los pueblos (para técnicos)</summary>
       <div class="overflow-x-auto">
         <table class="mt-2 w-full text-left text-sm">

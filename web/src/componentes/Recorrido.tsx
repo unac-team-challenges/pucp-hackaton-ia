@@ -47,6 +47,9 @@ export function Recorrido() {
 function Paseo() {
   const pasos = PASOS.filter(([id]) => objetivo(id)) // los que no están en pantalla se saltan
   const [i, setI] = useState(0)
+  // el primer render ocurre antes de que la página pinte los objetivos: se vuelve a mirar ya montado
+  const [, montado] = useState(false)
+  useEffect(() => montado(true), [])
   const [r, setR] = useState<DOMRect | null>(null)
   const tarjeta = useRef<HTMLDivElement>(null)
   const siguiente = useRef<HTMLButtonElement>(null)
