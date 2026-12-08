@@ -37,3 +37,27 @@ jobs:
           node-version: 24
       - run: npm i -g pnpm@10 && make bruno PY=python
         if: hashFiles('data/static.npz') != ''
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - name: sin web/ en esta rama
+        id: hay
+        working-directory: .
+        run: test -f web/package.json && echo "si=1" >> "$GITHUB_OUTPUT" || echo "::notice::sin web/ en esta rama"
+      - uses: pnpm/action-setup@v6
+        if: steps.hay.outputs.si
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v7
+        if: steps.hay.outputs.si
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - if: steps.hay.outputs.si
+        run: pnpm install --frozen-lockfile && pnpm lint && pnpm test && pnpm build
