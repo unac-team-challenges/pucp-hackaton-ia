@@ -61,3 +61,13 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
       - if: steps.hay.outputs.si
         run: pnpm install --frozen-lockfile && pnpm lint && pnpm test && pnpm build
+      - if: steps.hay.outputs.si
+        run: pnpm exec playwright install --with-deps chromium && pnpm e2e
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.hay.outputs.si
+        with:
+          name: web-e2e
+          path: |
+            web/e2e/capturas
+            web/e2e/.informe
+          retention-days: 7
