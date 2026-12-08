@@ -37,6 +37,8 @@ export function Veredicto({
   const si = dia.ventana !== null
   const otro = otroDia(pueblo.dias, dia.fecha, hoy)
   const cuenta = ahora ? cuentaAtras(ahora, dia) : null
+  // ya pasó la de hoy: la pregunta pasa a ser «¿y cuándo?»
+  const prox = cuenta?.estado === 'paso' ? pueblo.dias.find((d) => d.fecha > dia.fecha && d.ventana) : undefined
   return (
     <section class="vt-veredicto entrar sombra-texto">
       <p class="text-white/90">
@@ -67,7 +69,17 @@ export function Veredicto({
           {dia.motivo}.
         </p>
       )}
-      {otro && otro.motivo !== 'ninguno' && (
+      {prox && (
+        <button
+          type="button"
+          class="boton mt-4 flex min-h-11 items-center gap-2 rounded-full bg-[#ffd166] px-5 text-left font-bold text-[#13202c] [text-shadow:none]"
+          onClick={() => elegir(prox.fecha)}
+        >
+          Próxima: {fechaCorta(prox.fecha)}, fumiga {prox.texto}
+          <span aria-hidden="true">›</span>
+        </button>
+      )}
+      {!prox && otro && otro.motivo !== 'ninguno' && (
         <button
           type="button"
           class="boton mt-4 min-h-11 rounded-full border-2 border-white/70 bg-white/10 px-5 text-left font-bold text-white backdrop-blur-sm hover:bg-white/20"

@@ -15,7 +15,7 @@ import {
   WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { pintarVariable, type Variable } from '../lib/capas'
+import { BARRIDO_S, NIVELES, pintarVariable, type Variable } from '../lib/capas'
 import type { Pueblo } from '../lib/contrato'
 import { sombreado } from '../lib/mapa'
 import type { Grilla } from '../lib/viento'
@@ -243,6 +243,13 @@ export function Relieve3D({
       if (!t) return
       t.drawImage(base, 0, 0)
       if (variable === 'viento') pintarVariable(t, g, k, 'viento', { centros: true, celdas: false, tinta, fase })
+      else if (fase !== undefined && variable !== 'clase')
+        pintarVariable(t, g, k, variable, {
+          centros: true,
+          alfa: 0.55,
+          flechas: false,
+          brillo: Math.floor(fase * NIVELES),
+        })
       e.tex.needsUpdate = true
       e.pintar()
     }
@@ -262,10 +269,13 @@ export function Relieve3D({
 
   // viento: las flechas corren sobre el relieve (unos 14 cuadros por segundo); con movimiento reducido, quietas
   useEffect(() => {
-    if (variable !== 'viento' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (variable === 'clase' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let fase = 0
+    const inicio = performance.now()
     const id = setInterval(() => {
-      fase = (fase + 0.05) % 1.35
+      // viento: el trazo avanza; temperatura y altura: el barrido, al paso del marcador de la leyenda
+      if (variable === 'viento') fase = (fase + 0.05) % 1.35
+      else fase = ((performance.now() - inicio) / (BARRIDO_S * 1000)) % 1
       componer.current?.(fase)
     }, 70)
     return () => clearInterval(id)

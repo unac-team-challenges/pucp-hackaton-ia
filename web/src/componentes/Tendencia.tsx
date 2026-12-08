@@ -306,10 +306,18 @@ export function Tendencia({
               .map((p) => (
                 <span
                   key={k(p)}
-                  class="absolute -translate-x-1/2 whitespace-nowrap"
+                  // la primera se alinea a la izquierda y la última a la derecha: no se tocan con las del día vecino
+                  class={`absolute whitespace-nowrap ${p.i === 0 ? '' : p.i === 6 ? '-translate-x-1/2' : '-translate-x-full'}`}
                   style={{ left: `${posX(p.d, p.i) / 10}%` }}
                 >
-                  {p.i === 0 ? '6 a. m.' : p.i === 6 ? '12' : '5 p. m.'}
+                  {p.i === 6 ? (
+                    '12'
+                  ) : (
+                    <>
+                      {p.i === 0 ? '6' : '5'}
+                      <span class="max-sm:hidden">{p.i === 0 ? ' a. m.' : ' p. m.'}</span>
+                    </>
+                  )}
                 </span>
               ))}
           </div>

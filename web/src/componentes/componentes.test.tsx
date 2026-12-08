@@ -59,4 +59,16 @@ describe('Veredicto', () => {
     fireEvent.click(screen.getByRole('button', { name: /sí: fumiga de 6:00 a 12:00/ }))
     expect(elegidas).toEqual(['2026-12-10'])
   })
+  it('si la hora buena de hoy ya pasó, lleva a la próxima', () => {
+    const elegidas: string[] = []
+    const hoy = { ...(pb.dias[0] as Dia), ventana: [6, 8] as [number, number], texto: 'de 6:00 a 8:00' }
+    const p = { ...pb, dias: [hoy, ...pb.dias.slice(1)] }
+    const prox = p.dias.find((d) => d.fecha > hoy.fecha && d.ventana) as Dia
+    // las 3 de la tarde en Lima del mismo día
+    const tarde = new Date(`${hoy.fecha}T20:00:00Z`)
+    render(<Veredicto dia={hoy} pueblo={p} hoy={hoy.fecha} ahora={tarde} elegir={(f) => elegidas.push(f)} />)
+    expect(screen.getByText('La hora buena de hoy ya pasó')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`Próxima: .*${prox.texto}`) }))
+    expect(elegidas).toEqual([prox.fecha])
+  })
 })

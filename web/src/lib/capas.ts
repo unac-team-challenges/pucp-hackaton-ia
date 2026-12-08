@@ -74,6 +74,41 @@ export function colorDe(variable: Exclude<Variable, 'clase'>, v: number): string
   return `rgb(${a.map((x, k) => Math.round(x + ((b[k] ?? x) - x) * t)).join(' ')})`
 }
 
+/** Pasos del barrido de temperatura y altura: un brillo recorre la escala de lo bajo a lo alto en `BARRIDO_S`. */
+export const NIVELES = 12
+export const BARRIDO_S = 6
+/** En qué paso del barrido cae un valor (0 = el más bajo de la escala). */
+export function nivel(variable: Exclude<Variable, 'clase'>, v: number): number {
+  const p = ESCALAS[variable].paradas
+  const lo = (p[0] as Parada)[0],
+    hi = (p.at(-1) as Parada)[0]
+  return Math.min(NIVELES - 1, Math.max(0, Math.floor(((v - lo) / (hi - lo)) * NIVELES)))
+}
+
+/**
+ * Borde de las celdas de un paso (curva de nivel), en coordenadas de la grilla con el norte arriba: celda (i, j) va de
+ * x = j a j + 1 e y = filas − 1 − i a filas − i. Cada tramo es [x0, y0, x1, y1].
+ */
+export function curva(g: Grilla, k: number, variable: 'temp' | 'altura', n: number): number[][] {
+  const en = (i: number, j: number) =>
+    i >= 0 &&
+    i < g.filas &&
+    j >= 0 &&
+    j < g.columnas &&
+    nivel(variable, valor(g, k, variable, i * g.columnas + j)) === n
+  const t: number[][] = []
+  for (let i = 0; i < g.filas; i++)
+    for (let j = 0; j < g.columnas; j++) {
+      if (!en(i, j)) continue
+      const y = g.filas - 1 - i
+      if (!en(i + 1, j)) t.push([j, y, j + 1, y])
+      if (!en(i - 1, j)) t.push([j, y + 1, j + 1, y + 1])
+      if (!en(i, j - 1)) t.push([j, y, j, y + 1])
+      if (!en(i, j + 1)) t.push([j + 1, y, j + 1, y + 1])
+    }
+  return t
+}
+
 /**
  * Pinta la variable en un lienzo con el norte arriba. Con `centros`, el borde del lienzo cae en el centro de las
  * celdas de la orilla (así es el relieve 3D, que pone un vértice por centro); sin él, en el borde de la grilla.
@@ -93,7 +128,9 @@ export function pintarVariable(
     flechas = true,
     celdas = true,
     fase,
+    brillo,
   }: {
+    brillo?: number // paso del barrido: solo pinta, en blanco, las celdas de ese paso (temperatura y altura)
     celdas?: boolean // false: solo las flechas, encima de algo ya pintado
     centros?: boolean
     alfa?: number
@@ -117,15 +154,41 @@ export function pintarVariable(
   for (let i = 0; i < (celdas ? g.filas : 0); i++)
     for (let j = 0; j < g.columnas; j++) {
       const idx = i * g.columnas + j
+      if (brillo !== undefined && (variable === 'clase' || nivel(variable, valor(g, k, variable, idx)) !== brillo))
+        continue
+      if (brillo !== undefined) c.globalAlpha = 0.3
       c.fillStyle =
-        variable === 'clase'
-          ? (clases[Number((clase ?? g.horas[k]?.clase ?? '')[idx] ?? 0)] ?? 'transparent')
-          : colorDe(variable, valor(g, k, variable, idx))
+        brillo !== undefined
+          ? '#ffffff'
+          : variable === 'clase'
+            ? (clases[Number((clase ?? g.horas[k]?.clase ?? '')[idx] ?? 0)] ?? 'transparent')
+            : colorDe(variable, valor(g, k, variable, idx))
       // bordes en píxeles enteros y sin solaparse: con transparencia, un solape deja rayas de cuadrícula
       const x0 = Math.round(x(j)),
         y0 = Math.round(y(i))
       c.fillRect(x0, y0, Math.round(x(j) + cw) - x0, Math.round(y(i) + ch) - y0)
     }
+  if (brillo !== undefined && (variable === 'temp' || variable === 'altura')) {
+    // la curva de nivel del paso: trazo oscuro ancho y blanco fino encima, se lee sobre cualquier color
+    const tramos = curva(g, k, variable, brillo)
+    const px = (gx: number) => (centros ? (gx - 0.5) * cw : gx * cw),
+      py = (gy: number) => (centros ? (gy - 0.5) * ch : gy * ch)
+    c.globalAlpha = 1
+    c.lineCap = 'round'
+    for (const [ancho, color] of [
+      [Math.max(3, cw * 0.22), 'rgb(11 22 34 / 0.7)'],
+      [Math.max(1.5, cw * 0.1), '#ffffff'],
+    ] as const) {
+      c.lineWidth = ancho
+      c.strokeStyle = color
+      c.beginPath()
+      for (const [x0, y0, x1, y1] of tramos) {
+        c.moveTo(px(x0 as number), py(y0 as number))
+        c.lineTo(px(x1 as number), py(y1 as number))
+      }
+      c.stroke()
+    }
+  }
   const h = g.horas[k]
   if (variable === 'viento' && h && flechas) {
     c.globalAlpha = 0.9
@@ -203,5 +266,23 @@ export function flujoSvg(g: Grilla, k: number): string {
         `<path d="${d}" class="flujo-base"/><path d="${d}" pathLength="1" class="flujo-tramo" style="animation-duration:${dur}s;animation-delay:-${((i * 7 + j * 3) % 10) / 10}s"/>`,
       )
     }
+  return partes.join('')
+}
+
+/**
+ * Barrido de temperatura o altura como SVG (mismo viewBox que `flujoSvg`): un trazado por paso de la escala, y cada
+ * uno se ilumina a su turno, de lo frío a lo cálido o del valle a la cumbre.
+ */
+export function barridoSvg(g: Grilla, k: number, variable: 'temp' | 'altura'): string {
+  const paso = BARRIDO_S / NIVELES
+  const partes: string[] = []
+  for (let n = 0; n < NIVELES; n++) {
+    const t = curva(g, k, variable, n)
+    if (!t.length) continue
+    const d = t.map(([x0, y0, x1, y1]) => `M${x0} ${y0}L${x1} ${y1}`).join('')
+    partes.push(
+      `<g style="animation-delay:${(n * paso).toFixed(2)}s"><path d="${d}" class="curva-fondo"/><path d="${d}" class="curva"/></g>`,
+    )
+  }
   return partes.join('')
 }

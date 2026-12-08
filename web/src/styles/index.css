@@ -462,8 +462,15 @@ html[data-listo] #carga > * {
   translate: 0 -12px;
   opacity: 0;
 }
+/* solo opacidad: un translate en main volvería relativos a main los elementos fijos de dentro (guía, asistente)
+   mientras dura la animación, y enfocar la guía bajaría la página hasta el final */
 html[data-listo] main {
-  animation: aparecer 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: fundir 700ms ease-out both;
+}
+@keyframes fundir {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes aparecer {
   from {
@@ -783,5 +790,58 @@ select {
   .flujo-tramo {
     animation: none;
     stroke-dasharray: none;
+  }
+}
+
+/* barrido de temperatura y altura: cada paso de la escala se ilumina a su turno y el marcador de la leyenda lo sigue */
+.barrido g {
+  opacity: 0;
+  animation: barrer 6s linear infinite;
+}
+.barrido path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.barrido .curva-fondo {
+  stroke: rgb(11 22 34 / 0.7);
+  stroke-width: 4;
+}
+.barrido .curva {
+  stroke: #fff;
+  stroke-width: 2;
+}
+@keyframes barrer {
+  0%,
+  16% {
+    opacity: 0;
+  }
+  2%,
+  9% {
+    opacity: 1;
+  }
+}
+.marcador-barrido {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: calc(100% + 6px);
+  border-radius: 2px;
+  background: var(--tinta);
+  box-shadow: 0 0 0 2px var(--suelo);
+  animation: marcar 6s linear infinite;
+}
+@keyframes marcar {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .barrido,
+  .marcador-barrido {
+    display: none;
   }
 }

@@ -2,7 +2,7 @@
 import 'leaflet/dist/leaflet.css'
 import * as L from 'leaflet/dist/leaflet-src.esm.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { flujoSvg, pintarVariable, type Variable } from '../lib/capas'
+import { barridoSvg, flujoSvg, pintarVariable, type Variable } from '../lib/capas'
 import type { Pueblo } from '../lib/contrato'
 import type { Grilla } from '../lib/viento'
 import { sistemaOscuro, tema } from './Tema'
@@ -101,13 +101,13 @@ export function MapaReal({
     if (!verCuadros) return
     const capa = L.imageOverlay(imagenVariable(g, k, variable, clase), caja, { opacity: 0.55 }).addTo(m)
     cuadros.current = capa
-    if (variable === 'viento') {
-      // el viento corre encima, en SVG: se mantiene nítido a cualquier acercamiento
+    if (variable !== 'clase') {
+      // encima, en SVG (nítido a cualquier acercamiento): el viento que corre o el barrido de temperatura y altura
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
       svg.setAttribute('viewBox', `0 0 ${columnas} ${filas}`)
       svg.setAttribute('preserveAspectRatio', 'none')
-      svg.setAttribute('class', 'flujo')
-      svg.innerHTML = flujoSvg(g, k)
+      svg.setAttribute('class', variable === 'viento' ? 'flujo' : 'barrido')
+      svg.innerHTML = variable === 'viento' ? flujoSvg(g, k) : barridoSvg(g, k, variable)
       flujo.current = L.svgOverlay(svg, caja, { interactive: false }).addTo(m)
     }
   }, [g, clase, k, variable, verCuadros, tema.value, sistemaOscuro.value])

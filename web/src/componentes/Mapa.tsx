@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { ESCALAS, flujoSvg, pintarVariable, VARIABLES, type Variable } from '../lib/capas'
+import { barridoSvg, ESCALAS, flujoSvg, pintarVariable, VARIABLES, type Variable } from '../lib/capas'
 import type { Clase, Pueblo } from '../lib/contrato'
 import { miles } from '../lib/grafico'
 import { cambio, celdaEn, cono, sombreado } from '../lib/mapa'
@@ -277,6 +277,17 @@ export function Mapa({
   const [g, setG] = useState<Grilla | null>(null)
   const [fallo, setFallo] = useState(false)
   const [h, setH] = useState(10)
+  // «Ver el día»: la hora del mapa avanza sola de la que esté hasta las 5 de la tarde
+  const [jugando, setJugando] = useState(false)
+  useEffect(() => {
+    if (!jugando) return
+    if (h >= 17) {
+      setJugando(false)
+      return
+    }
+    const t = setTimeout(() => setH(h + 1), 900)
+    return () => clearTimeout(t)
+  }, [jugando, h])
   const [vista, setVista] = useState<Vista>('modelo')
   const [capa, setCapa] = useState<Capa>('plano')
   const [variable, setVariable] = useState<Variable>('clase')
@@ -448,14 +459,25 @@ export function Mapa({
       </span>
       <span
         aria-hidden="true"
-        class="h-3 w-48 rounded-full border border-surco"
+        class="relative h-3 w-48 rounded-full border border-surco"
         style={{ background: `linear-gradient(90deg, ${esc.paradas.map((p) => p[1]).join(', ')})` }}
-      />
+      >
+        {variable !== 'viento' && <span key={`${variable}-${k}`} class="marcador-barrido" />}
+      </span>
       <span>
         {esc.paradas.at(-1)?.[0]} {esc.unidad}
       </span>
       {variable === 'viento' && (
         <span>· los trazos corren hacia donde sopla, más rápido con más viento; dorado: más de 15 km/h</span>
+      )}
+      {variable === 'temp' && (
+        <span>
+          · la línea blanca encierra cada temperatura, de la más fría a la más cálida; el marcador de la escala dice
+          cuál
+        </span>
+      )}
+      {variable === 'altura' && (
+        <span>· la línea blanca es una curva de nivel: sube del valle a la cumbre, al paso del marcador</span>
       )}
     </span>
   )
@@ -496,19 +518,36 @@ export function Mapa({
       <h2 id="t-mapa" class="text-base font-bold">
         Dónde se puede fumigar a las {etiquetaHora(h)}
       </h2>
-      <label class="mt-2 flex items-center gap-3">
-        <span class="sr-only">Hora del mapa</span>
-        <input
-          type="range"
-          min={6}
-          max={17}
-          value={h}
-          class="min-h-11 flex-1 accent-hielo"
-          onInput={(e) => setH(Number((e.target as HTMLInputElement).value))}
-          aria-label="Hora del mapa"
-          aria-valuetext={etiquetaHora(h)}
-        />
-      </label>
+      <div class="mt-2 flex items-center gap-3">
+        <button
+          type="button"
+          aria-pressed={jugando}
+          class="boton min-h-11 shrink-0 rounded-full border border-surco bg-suelo px-4 font-bold"
+          onClick={() => {
+            if (!jugando && h >= 17) setH(6)
+            setJugando(!jugando)
+          }}
+        >
+          <span aria-hidden="true">{jugando ? '❚❚ ' : '▶ '}</span>
+          {jugando ? 'Pausa' : 'Ver el día'}
+        </button>
+        <label class="flex flex-1 items-center">
+          <span class="sr-only">Hora del mapa</span>
+          <input
+            type="range"
+            min={6}
+            max={17}
+            value={h}
+            class="min-h-11 flex-1 accent-hielo"
+            onInput={(e) => {
+              setJugando(false)
+              setH(Number((e.target as HTMLInputElement).value))
+            }}
+            aria-label="Hora del mapa"
+            aria-valuetext={etiquetaHora(h)}
+          />
+        </label>
+      </div>
       {hayGfs && (
         <fieldset class="mt-2 flex flex-wrap gap-1.5">
           <legend class="sr-only">Qué pronóstico ver en el mapa</legend>
@@ -634,6 +673,16 @@ export function Mapa({
                     viewBox={`0 0 ${g.columnas} ${g.filas}`}
                     preserveAspectRatio="none"
                     dangerouslySetInnerHTML={{ __html: flujoSvg(g, k) }}
+                  />
+                )}
+                {(variable === 'temp' || variable === 'altura') && g && (
+                  <svg
+                    key={`${variable}-${k}`}
+                    aria-hidden="true"
+                    class="barrido pointer-events-none absolute inset-x-0 top-0 aspect-[1/2] w-full"
+                    viewBox={`0 0 ${g.columnas} ${g.filas}`}
+                    preserveAspectRatio="none"
+                    dangerouslySetInnerHTML={{ __html: barridoSvg(g, k, variable) }}
                   />
                 )}
                 <figcaption class="mt-2 text-sm text-tinta-2">

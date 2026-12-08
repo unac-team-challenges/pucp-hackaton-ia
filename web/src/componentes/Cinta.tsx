@@ -86,7 +86,8 @@ export function Cinta({ dia, hora, elegir }: { dia: Dia; hora?: number; elegir?:
         <div aria-hidden="true" class="mt-3 grid h-7 grid-cols-12 gap-1">
           {v && (
             <span
-              class="flex items-start justify-center rounded-t-lg border-2 border-b-0 border-fumiga text-sm font-bold text-fumiga"
+              // en las orillas, la etiqueta se pega al lado de adentro para no salirse de la tarjeta
+              class={`flex items-start rounded-t-lg border-2 border-b-0 border-fumiga text-sm font-bold text-fumiga ${v[0] <= 7 ? 'justify-start' : v[1] >= 17 ? 'justify-end' : 'justify-center'}`}
               style={{ gridColumn: `${v[0] - 5} / ${v[1] - 5}` }}
             >
               <span class="-mt-3 bg-suelo px-1.5 whitespace-nowrap">tu ventana</span>

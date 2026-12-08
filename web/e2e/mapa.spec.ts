@@ -223,3 +223,16 @@ test('tres vistas del mapa: pestañas con teclado, relieve 3D y mapa real (cada 
   await expect(page.getByRole('img', { name: /^Mapa de 3 km: en Yungay/ })).toBeVisible()
   await expect(page.locator('.leaflet-container')).toHaveCount(0)
 })
+
+test('«Ver el día»: la hora del mapa avanza sola hasta las 5 de la tarde y se puede pausar; temperatura con su barrido', async ({
+  page,
+}) => {
+  await conMapa(page, GRILLA)
+  const hora = page.getByLabel('Hora del mapa')
+  await hora.fill('15')
+  await page.getByRole('button', { name: 'Ver el día' }).click()
+  await expect(hora).toHaveValue('17', { timeout: 4000 })
+  await expect(page.getByRole('button', { name: 'Ver el día' })).toHaveAttribute('aria-pressed', 'false')
+  await page.getByText('Temperatura', { exact: true }).first().click()
+  await expect(page.locator('svg.barrido g').first()).toBeAttached()
+})

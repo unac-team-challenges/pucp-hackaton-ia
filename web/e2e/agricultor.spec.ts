@@ -181,3 +181,11 @@ test('sin voz en castellano no aparece el botón', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Leer en voz alta' })).toHaveCount(0)
   await expect(page.getByText('El siguiente llega hacia las 12:00.', { exact: false })).toBeVisible()
 })
+
+test('primera visita en el teléfono: la guía abre arriba, en el pueblo, sin bajar la página', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await abrir(page, 'normal', '/', false)
+  await expect(page.getByText('Paso 1 de')).toBeVisible()
+  await page.waitForTimeout(900) // pasa la animación de entrada
+  expect(await page.evaluate(() => scrollY)).toBeLessThan(400)
+})
