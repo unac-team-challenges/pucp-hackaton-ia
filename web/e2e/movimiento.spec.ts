@@ -60,7 +60,7 @@ test('en el mapa, el ratón adelanta el dato de la celda o la respuesta del pueb
   const caja = await mapa.boundingBox()
   if (!caja) throw new Error('sin mapa')
   await p.mouse.move(caja.x + 30, caja.y + 60)
-  await expect(p.locator('figure .previa-tarjeta')).toHaveText(/^[\d ]+ m · [✔!✕] .* °C · viento/)
+  await expect(p.locator('figure .previa-tarjeta')).toContainText(/Cuadro de 3 km a \d[\d\s]* m[✔!✕] .*°C.*Viento/)
   await p.mouse.move(caja.x - 20, caja.y)
   await expect(p.locator('figure .previa-tarjeta')).toHaveCount(0)
 })

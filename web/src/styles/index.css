@@ -452,3 +452,46 @@ html[data-listo] #carga {
   bottom: auto;
   top: calc(100% + 0.5rem);
 }
+
+/* Informe en PDF (Imprimir → Guardar como PDF): la página entera como reporte, sin botones ni ayudas flotantes. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body {
+    background: #fff !important;
+  }
+  #carga,
+  header nav,
+  [data-guia="asistente"],
+  [data-guia="acciones"],
+  [data-guia="mapa"],
+  [data-guia="conecta"],
+  .monte-lejos,
+  .monte-cerca,
+  select,
+  button.boton,
+  [role="status"] {
+    display: none !important;
+  }
+  .revelar,
+  .entrar {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  section,
+  li,
+  tr {
+    break-inside: avoid;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.75em;
+    word-break: break-all;
+  }
+}

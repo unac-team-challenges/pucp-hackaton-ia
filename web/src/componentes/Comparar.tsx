@@ -175,6 +175,9 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
         >
           Bajar CSV
         </button>
+        <button type="button" class={BOTON} onClick={() => print()}>
+          Informe en PDF
+        </button>
       </div>
       <p role="status" class="mt-1 min-h-6 text-sm text-tinta-2">
         {aviso}

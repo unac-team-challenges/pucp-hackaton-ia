@@ -1,16 +1,19 @@
 import { signal } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import { Acciones } from './componentes/Acciones'
+import { Asistente } from './componentes/Asistente'
 import { Avisos } from './componentes/Avisos'
 import { SelloAyer } from './componentes/Ayer'
 import { Cielo } from './componentes/Cielo'
 import { Ciencia } from './componentes/Ciencia'
 import { Cinta, DetalleHora } from './componentes/Cinta'
 import { Comparar } from './componentes/Comparar'
+import { Comparativa } from './componentes/Comparativa'
 import { Conecta } from './componentes/Conecta'
 import { Consejos } from './componentes/Consejos'
 import { Dias } from './componentes/Dias'
 import { Fuentes } from './componentes/Fuentes'
+import { Importa } from './componentes/Importa'
 import { Preguntas } from './componentes/Preguntas'
 import { Previa } from './componentes/Previa'
 import { abrirRecorrido, Recorrido } from './componentes/Recorrido'
@@ -103,6 +106,25 @@ export function App({ ahora: fija }: { ahora?: Date }) {
     return () => clearInterval(id)
   }, [fija])
   const ahora = fija ?? reloj
+  // el informe en PDF lleva abiertas las tablas y las preguntas
+  useEffect(() => {
+    const cerradas: HTMLDetailsElement[] = []
+    const abrir = () => {
+      for (const d of document.querySelectorAll('details:not([open])')) {
+        ;(d as HTMLDetailsElement).open = true
+        cerradas.push(d as HTMLDetailsElement)
+      }
+    }
+    const cerrar = () => {
+      for (const d of cerradas.splice(0)) d.open = false
+    }
+    addEventListener('beforeprint', abrir)
+    addEventListener('afterprint', cerrar)
+    return () => {
+      removeEventListener('beforeprint', abrir)
+      removeEventListener('afterprint', cerrar)
+    }
+  }, [])
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('pueblo')
     if (id) pueblo.value = id
@@ -179,6 +201,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         </nav>
       </header>
       <Recorrido />
+      {pb && <Asistente ctx={{ p, pueblo: pb.id, fecha: dia?.fecha ?? '', hoy: l.fecha }} />}
       <div data-guia="pueblo" class="mb-4 flex flex-wrap items-center gap-3">
         <label class="flex min-w-[min(100%,18rem)] flex-1 items-center gap-3 font-bold sm:flex-none">
           Pueblo
@@ -295,6 +318,12 @@ export function App({ ahora: fija }: { ahora?: Date }) {
       </div>
       <div class="mt-16">
         <Ciencia p={p} />
+      </div>
+      <div data-guia="importa" class="mt-16">
+        <Importa />
+      </div>
+      <div data-guia="comparativa" class="mt-16">
+        <Comparativa p={p} />
       </div>
       <div data-guia="preguntas" class="mt-16">
         <Preguntas p={p} />

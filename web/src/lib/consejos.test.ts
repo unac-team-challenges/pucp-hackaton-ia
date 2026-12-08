@@ -15,7 +15,7 @@ const dia = (fecha: string, ventana: [number, number] | null, horas: Hora[] = []
 
 describe('porQue', () => {
   it('dice qué limita la hora, con la cifra y la fuente', () => {
-    expect(porQue(h(7, { dT: 1.2, c: 1 }))[0]).toMatchObject({ fuente: 'grdc' })
+    expect(porQue(h(7, { dT: 1.2, c: 1 }))[0]).toMatchObject({ fuente: 'bom' })
     expect(porQue(h(7, { dT: 1.2 }))[0]?.texto).toMatch(/1,2 °C/)
     expect(porQue(h(14, { v: 22, c: 2 }))[0]?.texto).toMatch(/22 km\/h/)
     expect(porQue(h(6, { v: 1, c: 1 }))[0]?.texto).toMatch(/sin viento/)

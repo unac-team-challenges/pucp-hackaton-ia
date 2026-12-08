@@ -16,9 +16,9 @@ import { HechoAyer, SelloAyer } from '../componentes/Ayer'
 import { Cielo } from '../componentes/Cielo'
 import { Ciencia } from '../componentes/Ciencia'
 import { Cinta } from '../componentes/Cinta'
+import { Comparar } from '../componentes/Comparar'
 import { Dias } from '../componentes/Dias'
 import { Mapa } from '../componentes/Mapa'
-import { Tablero } from '../componentes/Tablero'
 import { Veredicto } from '../componentes/Veredicto'
 import { leerAyer } from '../lib/ayer'
 import { type Dia, estado, horaLima, type Pronostico, type Pueblo } from '../lib/contrato'
@@ -144,11 +144,8 @@ function Lab() {
       <Estado nombre="ayer-sin-metar" titulo="Ayer · sin METAR (no se muestra nada)">
         <SelloAyer a={leerAyer(ayerSinMetarJson)} />
       </Estado>
-      <Estado nombre="tablero" titulo="Tablero · abierto">
-        {/* abierto para que la captura muestre la tabla */}
-        <div ref={(el) => el?.querySelector('details')?.setAttribute('open', '')}>
-          <Tablero p={normal} />
-        </div>
+      <Estado nombre="tablero" titulo="Comparar pueblos">
+        <Comparar p={normal} fecha={HOY} elegir={nada} />
       </Estado>
       <Estado nombre="mapa-con-gfs" titulo="Mapa · grilla_normal con clase_gfs">
         {mapa('/lab/grilla.json')}

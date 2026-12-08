@@ -12,24 +12,24 @@ export function porQue(x: Hora): Razon[] {
   if (x.dT < 2)
     r.push({
       texto: `Aire muy húmedo (ΔT ${coma(x.dT)} °C, menos de 2): la gota tarda en secar, puede escurrir de la hoja o quedarse en el aire.`,
-      fuente: 'grdc',
+      fuente: 'bom',
     })
   if (x.dT > 8)
     r.push({
       texto: `Aire seco (ΔT ${coma(x.dT)} °C, más de 8): las gotas finas se evaporan antes de llegar a la hoja.`,
-      fuente: 'grdc',
+      fuente: 'bom',
     })
   if (x.v < 3)
     r.push({
       texto: `Casi sin viento (${x.v} km/h): con calma puede haber inversión térmica y la nube de producto se queda flotando.`,
-      fuente: 'queensland',
+      fuente: 'fao',
     })
   if (x.v > 15)
-    r.push({ texto: `Viento de ${x.v} km/h (más de 15): el producto se va a otra parcela.`, fuente: 'queensland' })
+    r.push({ texto: `Viento de ${x.v} km/h (más de 15): el producto se va a otra parcela.`, fuente: 'senasa' })
   if (!r.length)
     r.push({
       texto: `ΔT de ${coma(x.dT)} °C y viento de ${x.v} km/h: los dos dentro de lo recomendado (ΔT 2–8 °C, viento 3–15 km/h).`,
-      fuente: 'grdc',
+      fuente: 'bom',
     })
   return r
 }
@@ -77,7 +77,7 @@ export function consejos(dias: Dia[], elegido: string, hoy: string): Consejo[] {
       id: 'calma',
       tono: 'ojo',
       texto: `Ojo con la calma a las ${calma.map((x) => x.h).join(', ')}: mira si el humo o el polvo suben antes de empezar.`,
-      fuente: 'queensland',
+      fuente: 'ndsu',
     })
   const distintas = d.horas.filter((x) => x.c !== x.cg).length
   if (distintas)

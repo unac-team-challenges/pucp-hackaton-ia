@@ -275,7 +275,14 @@ export function Mapa({
   const [trozos, setTrozos] = useState<Trozos>({})
   const [id] = useState(() => `vistas-mapa-${++mapas}`) // ids únicos si hay dos mapas (lab.html); sin useId, que agranda la portada
   const [celda, setCelda] = useState<number | null>(null) // celda tocada; null = la del pueblo
-  const [flota, setFlota] = useState<{ x: number; y: number; lado: string; texto: string } | null>(null)
+  const [flota, setFlota] = useState<{
+    x: number
+    y: number
+    lado: string
+    titulo: string
+    filas: string[]
+    c?: Clase
+  } | null>(null)
   const mapa = useRef<HTMLCanvasElement>(null),
     vm = useRef<HTMLCanvasElement>(null),
     vg = useRef<HTMLCanvasElement>(null)
@@ -370,22 +377,37 @@ export function Mapa({
     const lado = e.offsetX < ancho / 3 ? 'inicio' : e.offsetX > (2 * ancho) / 3 ? 'fin' : 'centro'
     if (cerca) {
       const d = cerca.dias.find((x) => x.fecha === fecha)
-      const texto = d ? (d.ventana ? `✔ fumiga ${d.texto}` : '✕ sin hora buena') : 'sin pronóstico'
+      const ac = cerca.confianza?.acierto_modelo
       return setFlota({
         x: e.offsetX,
         y: e.offsetY,
         lado,
-        texto: `${cerca.nombre} · ${texto}${cerca.id === pueblo.id ? '' : ' · toca para elegirlo'}`,
+        titulo: cerca.nombre,
+        c: d ? (d.ventana ? 0 : 2) : undefined,
+        filas: [
+          d ? (d.ventana ? `✔ Fumiga ${d.texto}` : '✕ Sin hora buena este día') : 'Sin pronóstico',
+          `Celda a ${miles(cerca.alt_pixel)} m`,
+          ...(typeof ac === 'number' ? [`Acertó ${Math.round(ac * 10)} de cada 10 horas en junio`] : []),
+          cerca.id === pueblo.id ? 'Es el pueblo elegido' : 'Toca para elegirlo',
+        ],
       })
     }
     if (celda === null) return setFlota(null)
     const c = Number(clase[celda]) as Clase
     const vi = vientoDe(celda)
+    const cg = hora.clase_gfs && !verGlobal ? (Number(hora.clase_gfs[celda]) as Clase) : null
     setFlota({
       x: e.offsetX,
       y: e.offsetY,
       lado,
-      texto: `${miles(Math.round(g.dem[celda] ?? 0))} m · ${SIMBOLO[c]} ${SIGNIFICADO[c]} · ${((hora.T[celda] ?? 0) / 10).toFixed(0)} °C · viento ${vi.kmh < 3 ? 'casi nulo' : `${vi.kmh} km/h hacia el ${rumbo(vi.hacia)}`}`,
+      titulo: `Cuadro de 3 km a ${miles(Math.round(g.dem[celda] ?? 0))} m`,
+      c,
+      filas: [
+        `${SIMBOLO[c]} ${SIGNIFICADO[c]}${verGlobal ? ' (pronóstico global)' : ''}`,
+        `${((hora.T[celda] ?? 0) / 10).toFixed(0)} °C`,
+        `Viento: ${vi.kmh < 3 ? 'casi nulo' : `${vi.kmh} km/h hacia el ${rumbo(vi.hacia)}`}`,
+        ...(cg !== null && cg !== c ? [`El global decía: ${SIMBOLO[cg]} ${SIGNIFICADO[cg]}`] : []),
+      ],
     })
   }
   const ic = celda ?? iPueblo
@@ -501,7 +523,7 @@ export function Mapa({
                 <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-tinta-2">{leyenda}</p>
               </>
             ) : (
-              <figure class="relative mx-auto mt-2 max-w-[26rem]">
+              <figure class="relative mx-auto mt-2 max-w-[36rem]">
                 {flota && (
                   <span
                     aria-hidden="true"
@@ -516,7 +538,16 @@ export function Mapa({
                       transition: 'none',
                     }}
                   >
-                    {flota.texto}
+                    <b
+                      class={`block ${flota.c === undefined ? '' : ['text-fumiga', 'text-cuidado', 'text-tinta'][flota.c]}`}
+                    >
+                      {flota.titulo}
+                    </b>
+                    {flota.filas.map((f) => (
+                      <span key={f} class="block whitespace-nowrap">
+                        {f}
+                      </span>
+                    ))}
                   </span>
                 )}
                 <canvas

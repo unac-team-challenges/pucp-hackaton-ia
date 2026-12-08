@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { abrirRecorrido, Recorrido, recorridoAbierto } from './Recorrido'
 
-const IDS = ['pueblo', 'respuesta', 'cinta', 'viento', 'confianza', 'mapa', 'acciones']
+const IDS = ['pueblo', 'respuesta', 'cinta', 'viento', 'confianza', 'acciones', 'mapa']
 const poner = (ids: string[]) => {
   for (const id of ids) {
     const el = document.createElement('div')

@@ -20,8 +20,10 @@ export function Preguntas({ p }: { p: Pronostico }) {
         Del pronóstico global (GFS, cuadros de 27 km). Nuestro modelo de inteligencia artificial lo afina a cuadros de 3
         km con el relieve de la Cordillera Blanca y calcula, hora por hora, la temperatura, la humedad y el viento de tu
         pueblo. Con eso aplicamos una regla pública: ΔT entre 2 y 8 °C
-        <Cita id="grdc" /> y viento entre 3 y 15 km/h
-        <Cita id="queensland" />.
+        <Cita id="bom" />
+        <Cita id="grdc" /> y viento entre 3 y 15 km/h: por debajo de 3 la FAO dice no pulverizar
+        <Cita id="fao" /> y por encima de 15 lo desaconseja el SENASA
+        <Cita id="senasa" />.
       </>,
     ],
     [

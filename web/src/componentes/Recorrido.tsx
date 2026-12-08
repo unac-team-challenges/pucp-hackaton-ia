@@ -7,12 +7,17 @@ const PASOS = [
   [
     'respuesta',
     'La respuesta',
-    'Aquí está la hora para fumigar. El sol avanza por el arco: en el tramo verde, fumiga.',
+    'Aquí está la hora para fumigar. El sol avanza por el arco: tramo azul, fumiga; dorado, con cuidado; oscuro rayado, no. Toca el arco para ver cada hora.',
+  ],
+  [
+    'consejos',
+    'Lo que te recomendamos',
+    'Consejos que salen del pronóstico de los 3 días, cada uno con su porqué. Los números [1] llevan a la fuente.',
   ],
   [
     'cinta',
     'Hora por hora',
-    'Verde: fumiga. Ámbar: con cuidado. Rojo: no fumigues, el viento o el aire seco se llevan el producto.',
+    'Azul: fumiga. Dorado: con cuidado. Oscuro rayado: no fumigues. La fila gris es el pronóstico global, para comparar.',
   ],
   [
     'viento',
@@ -24,8 +29,39 @@ const PASOS = [
     'Cuánto confiar',
     'De cada 10 horas de la prueba, cuántas acertamos y cuántas el pronóstico global. Es experimental: mira también el cielo.',
   ],
+  [
+    'acciones',
+    'Compártelo',
+    'Mándalo por WhatsApp, imprime el afiche con QR, cópialo para la radio o ponlo en tu calendario.',
+  ],
+  [
+    'tendencia',
+    'Los 3 días de un vistazo',
+    'ΔT y viento hora por hora. Cuando las dos líneas pasan por la franja, es buena hora. Toca una hora para elegirla.',
+  ],
   ['mapa', 'El mapa', 'Mira toda la región en 3 km, en relieve 3D o sobre el mapa real.'],
-  ['acciones', 'Compártelo', 'Mándalo por WhatsApp, imprime el afiche con QR o cópialo para la radio.'],
+  [
+    'comparar',
+    'Compara los pueblos',
+    'Para técnicos y agencias: filtra por día, ordena, copia la tabla, bájala en CSV o saca el informe en PDF.',
+  ],
+  [
+    'comparativa',
+    'Lo que dicen las fuentes',
+    'Nuestra regla junto a las guías de la FAO, el SENASA y otras, y lo que se ganó decidiendo con datos.',
+  ],
+  [
+    'preguntas',
+    'Preguntas frecuentes',
+    '¿Y si llueve? ¿Cuánto acierta? ¿Me dice si viene la rancha? Las respuestas, aquí.',
+  ],
+  ['conecta', 'Conéctalo', 'Los avisos del SENAMHI y del SENASA que completan la decisión, y los datos abiertos.'],
+  ['fuentes', 'Fuentes', 'Guías, estudios y noticias que respaldan lo que dice la página.'],
+  [
+    'asistente',
+    'Pregúntale',
+    'Escribe con tus palabras: «¿y mañana?», «¿por qué no a las 3?». Responde con estos mismos datos.',
+  ],
 ] as const
 
 export const recorridoAbierto = signal(!leerGuardado('guia-vista'))

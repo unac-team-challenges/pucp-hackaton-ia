@@ -3,15 +3,39 @@ import type { ComponentChildren } from 'preact'
 type Enlace = { nombre: string; que: string; href: string; tipo: string }
 const OFICIAL: Enlace[] = [
   {
+    nombre: 'Avisos meteorológicos',
+    que: 'Lluvias fuertes, heladas y vientos que anuncia el SENAMHI para Áncash.',
+    href: 'https://www.senamhi.gob.pe/?p=aviso-meteorologico',
+    tipo: 'SENAMHI',
+  },
+  {
+    nombre: 'Pronóstico de Huaraz',
+    que: 'El pronóstico oficial por localidad (también Recuay, Yungay, Pomabamba y otras).',
+    href: 'https://www.senamhi.gob.pe/?p=pronostico-detalle&dp=02&localidad=0013',
+    tipo: 'SENAMHI',
+  },
+  {
+    nombre: 'Condiciones para la rancha',
+    que: 'Boletines con el modelo Blitecast: cuándo el clima favorece a la rancha.',
+    href: 'https://www.senamhi.gob.pe/?p=boletines',
+    tipo: 'SENAMHI',
+  },
+  {
     nombre: 'Riesgo agroclimático',
-    que: 'Boletines del SENAMHI sobre plagas y enfermedades de los cultivos, como la rancha.',
+    que: 'Boletines sobre plagas y enfermedades de los cultivos por región.',
     href: 'https://www.senamhi.gob.pe/?p=riesgo-agro',
     tipo: 'SENAMHI',
   },
   {
-    nombre: 'Estaciones de Áncash',
-    que: 'Lo que miden hoy las estaciones meteorológicas de la región.',
-    href: 'https://www.senamhi.gob.pe/servicios/main.php?dp=ancash&p=estaciones',
+    nombre: 'Plaguicidas registrados',
+    que: 'Consulta si un producto está autorizado para la papa y contra qué plaga.',
+    href: 'https://servicios.senasa.gob.pe/SIGIAWeb/sigia_consulta_producto.html',
+    tipo: 'SENASA',
+  },
+  {
+    nombre: 'Estaciones meteorológicas',
+    que: 'Lo que miden las estaciones del SENAMHI en el mapa del país.',
+    href: 'https://www.senamhi.gob.pe/?p=estaciones',
     tipo: 'SENAMHI',
   },
 ]
