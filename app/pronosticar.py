@@ -281,7 +281,7 @@ def pronosticar(X, t, st=None):
     M, tab = miembros(X, t, st, P)
     Y = mezclar(M, t, pesos_subconjunto(np.load(MODELS / 'mezcla_v10a.npz')))
     k = tab['ok'] & (np.arange(len(t)) >= 6)   # con t−2 (redes) y t−6 (eof) dentro de la entrada
-    assert k.any() and k[np.argmax(k):].all(), 'horas sin sus 00 UTC en medio del pronóstico: revisa past_hours=30'
+    assert k.any() and k[np.argmax(k):].all(), 'horas sin sus 00 UTC en medio del pronóstico: revisa past_hours de bajar_gfs.py'
     fuera = ((X < P['Xp01']) | (X > P['Xp99'])).mean((0, 1, 2))
     return Y[k], tab['G'][k].astype(np.float32), t[k], fuera
 
@@ -296,12 +296,13 @@ if __name__ == '__main__':
     ap.add_argument('--salida', default=str(APP / 'salidas' / 'pronostico.npz'))
     a = ap.parse_args()
     torch.set_num_threads(int(os.environ.get('NTHREADS', 2)))
-    z = np.load(a.gfs); X, t = z['X'], z['times'].astype(str)
+    z = np.load(a.gfs); X, t = z['X'], z['times'].astype(str); t_gfs = t
     hs = huellas()
     print('SHA-256 de los pesos:'); [print(f'  {v}  {k}') for k, v in hs.items()]
     t0 = time.time(); Y, G, t, fuera = pronosticar(X, t); seg = time.time() - t0
     print(f'{len(t)} horas ({t[0]}..{t[-1]} UTC) en {seg:.1f} s; entrada fuera de p1–p99 del train (RH,T,U,V): {np.round(fuera, 3).tolist()}')
     os.makedirs(os.path.dirname(a.salida), exist_ok=True)
     np.savez_compressed(a.salida, Y=Y, G=G, times=t, descargado=str(z['descargado']) if 'descargado' in z else '',
-                        fuera=fuera, huellas=np.array([f'{v}  {k}' for k, v in hs.items()]), segundos=seg)
+                        fuera=fuera, huellas=np.array([f'{v}  {k}' for k, v in hs.items()]), segundos=seg,
+                        Xgfs=X[np.isin(t_gfs, t)])   # GFS crudo de las horas publicadas (comparador del mapa)
     print('guardado', a.salida)

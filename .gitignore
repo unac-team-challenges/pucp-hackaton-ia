@@ -3,6 +3,7 @@ data/*
 !data/README.md
 *.npz
 *.csv
+!app/tests/datos/*.csv
 !models/*.npz
 !app/datos_demo/*.npz
 
@@ -25,3 +26,7 @@ kaggle.json
 # Salidas del entrenamiento (train/bench): se regeneran, no se suben
 train/bench/out*/
 train/bench/submits*/
+app/pruebas/api/resultados.xml
+
+# store de pnpm (contenedores)
+.pnpm-store/

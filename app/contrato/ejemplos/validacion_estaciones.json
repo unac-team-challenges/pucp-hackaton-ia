@@ -1,0 +1,92 @@
+{
+ "version": "1",
+ "periodo": "jul-2024 a mar-2025, horas de 7 a 16 de Lima, fuera del entrenamiento",
+ "fuente": "SENAMHI (sin control de calidad) y NOAA ISD (aeropuerto de Anta, SPHZ)",
+ "estaciones": [
+  {
+   "nombre": "SPHZ Anta (aeropuerto)",
+   "horas": 2282,
+   "acierto_modelo": [
+    71.6,
+    69.7,
+    73.4
+   ],
+   "acierto_gfs": [
+    47.6,
+    45.6,
+    49.7
+   ],
+   "precision_verde_modelo": 62.2,
+   "precision_verde_gfs": 38.2
+  },
+  {
+   "nombre": "Recuay",
+   "horas": 2738,
+   "acierto_modelo": [
+    61.0,
+    59.1,
+    62.8
+   ],
+   "acierto_gfs": [
+    47.8,
+    46.0,
+    49.7
+   ],
+   "precision_verde_modelo": 30.0,
+   "precision_verde_gfs": 24.5
+  },
+  {
+   "nombre": "Pachacoto",
+   "horas": 2737,
+   "acierto_modelo": [
+    67.0,
+    65.2,
+    68.7
+   ],
+   "acierto_gfs": [
+    53.6,
+    51.7,
+    55.5
+   ],
+   "precision_verde_modelo": 50.8,
+   "precision_verde_gfs": 38.2
+  },
+  {
+   "nombre": "Saucepampa",
+   "horas": 2724,
+   "acierto_modelo": [
+    64.8,
+    62.9,
+    66.5
+   ],
+   "acierto_gfs": [
+    57.0,
+    55.1,
+    58.9
+   ],
+   "precision_verde_modelo": 55.6,
+   "precision_verde_gfs": 46.9
+  },
+  {
+   "nombre": "Chavín",
+   "horas": 2735,
+   "acierto_modelo": [
+    59.7,
+    57.9,
+    61.6
+   ],
+   "acierto_gfs": [
+    52.2,
+    50.4,
+    54.1
+   ],
+   "precision_verde_modelo": 44.8,
+   "precision_verde_gfs": 39.5
+  }
+ ],
+ "total": {
+  "horas": 13216,
+  "acierto_modelo": 64.6,
+  "acierto_gfs": 51.8
+ }
+}

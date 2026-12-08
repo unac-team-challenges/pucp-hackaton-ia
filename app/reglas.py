@@ -11,7 +11,7 @@ Uso:
 import json
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +24,7 @@ PUEBLOS = {'Huaraz': (-9.527, -77.528), 'Carhuaz': (-9.280, -77.646), 'Yungay': 
            'San Luis': (-9.094, -77.330), 'Huari': (-9.347, -77.171), 'Pomabamba': (-8.820, -77.460),
            'Piscobamba': (-8.862, -77.358)}
 HORAS = range(6, 18)   # hora de Lima en que se fumiga
+REGLA = dict(verde=dict(dT_min=2, dT_max=8, v_min=3, v_max=15), ambar=dict(dT_max=10, v_max=20), horas_lima=list(HORAS))
 
 
 def tw(T, RH):
@@ -58,8 +59,9 @@ def campos(P, z):
 def clase(P, z):
     """0 = verde, 1 = ámbar, 2 = rojo."""
     dT, v, _, _ = campos(P, z)
-    verde = (dT >= 2) & (dT <= 8) & (v >= 3) & (v <= 15)
-    ambar = ~verde & (dT <= 10) & (v <= 20)
+    g, a = REGLA['verde'], REGLA['ambar']
+    verde = (dT >= g['dT_min']) & (dT <= g['dT_max']) & (v >= g['v_min']) & (v <= g['v_max'])
+    ambar = ~verde & (dT <= a['dT_max']) & (v <= a['v_max'])
     return np.where(verde, 0, np.where(ambar, 1, 2))
 
 
@@ -95,23 +97,35 @@ def texto_ventana(w):
     return f'de {w[0]}:00 a {w[1]}:00' if w else 'sin hora buena'
 
 
-def precalcular(src):
-    sys.path.insert(0, str(APP))
-    from pronosticar import cargar_static
-    z = np.load(src, allow_pickle=False); Y, G, t = z['Y'], z['G'], z['times'].astype(str)
-    st = cargar_static()
-    conf = json.loads((SALIDAS / 'confianza.json').read_text()) if (SALIDAS / 'confianza.json').exists() else {}
+ATRIBUCION = ('Pronóstico experimental (no oficial): modelo propio a 3 km a partir del GFS (NOAA) vía Open-Meteo '
+              '(CC BY 4.0, uso no comercial). Avisos oficiales: SENAMHI.')
+
+
+def ident(nombre):
+    return nombre.lower().replace(' ', '_')
+
+
+def direccion(P):
+    """Grados de donde viene el viento (0 = norte, 90 = este) a partir de U, V (m/s)."""
+    return np.rint(np.degrees(np.arctan2(-P[..., 2], -P[..., 3]))).astype(int) % 360
+
+
+def armar(Y, G, t, fuera, descargado, segundos, huellas, st, conf=None):
+    """Salida del motor -> documento del contrato v1 (app/contrato/pronostico.schema.json, $defs/pronostico)."""
+    conf = conf or {}
     lima = [datetime.strptime(k, '%Y%m%d%H') - timedelta(hours=5) for k in t]
-    bajado = datetime.strptime(str(z['descargado']), '%Y%m%d%H') - timedelta(hours=5) if str(z['descargado']) else lima[0]
+    bajado = datetime.strptime(descargado, '%Y%m%d%H') - timedelta(hours=5) if descargado else lima[0]
     dias = sorted({x.date() for x in lima if x.hour in HORAS and x.date() >= (bajado + timedelta(hours=6)).date()})  # sin días cuya jornada (hasta las 18 h) ya pasó
-    out: dict = dict(descargado_utc=str(z['descargado']), horas_utc=[t[0], t[-1]], segundos=float(z['segundos']),
-               fuera_rango=dict(zip(['RH', 'T', 'U', 'V'], np.round(z['fuera'], 3).tolist())),
-               huellas=[str(k) for k in z['huellas']], modelo=conf.get('modelo', {}), pueblos={})
+    out: dict = dict(version='1', generado_utc=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                     descargado_utc=descargado or str(t[0]), horas_utc=[str(t[0]), str(t[-1])], segundos=float(segundos),
+                     fuera_rango=dict(zip(['RH', 'T', 'U', 'V'], np.round(fuera, 3).tolist())),
+                     huellas=[str(k) for k in huellas], modelo=conf.get('modelo', {}), regla=REGLA, atribucion=ATRIBUCION, pueblos={})
     for n, (la, lo) in PUEBLOS.items():
         i, j = pixel(la, lo, st['wlat'], st['wlon'])
         z = float(st['dem'][i, j])
         cm, cg = clase(Y[:, i, j], z), clase(G[:, i, j], z)
         dT, v, T, rh = campos(Y[:, i, j], z)
+        dd = direccion(Y[:, i, j])
         pd_ = []
         for dia in dias:
             k = [q for q, x in enumerate(lima) if x.date() == dia and x.hour in HORAS]
@@ -120,18 +134,36 @@ def precalcular(src):
             hs = [lima[q].hour for q in k]
             wm, wg = ventana(cm[k], hs), ventana(cg[k], hs)
             prim = next((q for q in k if cm[q] != 0 and (wm is None or lima[q].hour >= wm[1])), None)
-            pd_.append(dict(fecha=dia.isoformat(), ventana=wm, ventana_gfs=wg, texto=texto_ventana(wm), texto_gfs=texto_ventana(wg),
+            pd_.append(dict(fecha=dia.isoformat(), ventana=list(wm) if wm else None, ventana_gfs=list(wg) if wg else None,
+                            texto=texto_ventana(wm), texto_gfs=texto_ventana(wg),
                             motivo=motivo(dT[prim], v[prim]) if prim is not None else '',
                             horas=[dict(h=lima[q].hour, c=int(cm[q]), cg=int(cg[q]), dT=round(float(dT[q]), 1),
-                                        v=round(float(v[q])), T=round(float(T[q]), 1), RH=round(float(rh[q]))) for q in k]))
-        out['pueblos'][n] = dict(lat=la, lon=lo, pixel=[int(i), int(j)], alt_pixel=round(float(st['dem'][i, j])),
+                                        v=round(float(v[q])), d=int(dd[q]), T=round(float(T[q]), 1), RH=round(float(rh[q]))) for q in k]))
+        out['pueblos'][n] = dict(id=ident(n), nombre=n, lat=la, lon=lo, pixel=[int(i), int(j)], alt_pixel=round(z),
                                  confianza=conf.get('pueblos', {}).get(n), dias=pd_)
-        (SALIDAS / f'{n.lower().replace(" ", "_")}.json').write_text(json.dumps(out['pueblos'][n], ensure_ascii=False, indent=1))
+    return out
+
+
+def precalcular(src):
+    sys.path.insert(0, str(APP))
+    from pronosticar import cargar_static
+    import api
+    z = np.load(src, allow_pickle=False); Y, G, t = z['Y'], z['G'], z['times'].astype(str)
+    Xgfs = z['Xgfs'] if 'Xgfs' in z else None
+    if str(z['descargado']):   # se publica desde 24 h antes de la descarga; lo anterior es solo para app/ayer.py
+        k = t >= (datetime.strptime(str(z['descargado']), '%Y%m%d%H') - timedelta(hours=24)).strftime('%Y%m%d%H')
+        Y, G, t, Xgfs = Y[k], G[k], t[k], None if Xgfs is None else Xgfs[k]
+    st = cargar_static()
+    conf = json.loads((SALIDAS / 'confianza.json').read_text()) if (SALIDAS / 'confianza.json').exists() else {}
+    out = armar(Y, G, t, z['fuera'], str(z['descargado']), float(z['segundos']), z['huellas'], st, conf)
+    for n, p in out['pueblos'].items():
+        (SALIDAS / f'{ident(n)}.json').write_text(json.dumps(p, ensure_ascii=False, indent=1))
     (SALIDAS / 'pronostico.json').write_text(json.dumps(out, ensure_ascii=False))
     (SALIDAS / 'pronostico.js').write_text('window.PRONOSTICO = ' + json.dumps(out, ensure_ascii=False) + ';\n')
+    escritos = api.exportar(out, Y, t, st, SALIDAS / 'api', Xgfs=Xgfs, G=G)
     for n, p in out['pueblos'].items():
         print(f"{n:11s} " + ' | '.join(f"{x['fecha'][5:]}: {x['texto']} (GFS {x['texto_gfs']})" for x in p['dias']))
-    print('escrito', SALIDAS / 'pronostico.js')
+    print('escrito', SALIDAS / 'pronostico.js', 'y', len(escritos), 'archivos en', SALIDAS / 'api' / 'v1')
 
 
 def medir():
