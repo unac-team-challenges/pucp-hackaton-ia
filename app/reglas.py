@@ -1,6 +1,6 @@
 """¿A qué hora fumigo hoy? Regla de fumigación por pueblo sobre la salida del modelo y sobre el GFS crudo.
 
-Verde: ΔT (T − bulbo húmedo) 2–8 °C y viento 3–15 km/h. Ámbar: no verde, ΔT ≤ 10 y viento ≤ 20 km/h. Rojo: lo demás.
+Verde: ΔT (T − bulbo húmedo, corregido por la presión de la altitud) 2–8 °C y viento 3–15 km/h. Ámbar: no verde, ΔT ≤ 10 y viento ≤ 20 km/h. Rojo: lo demás.
 Ventana del día = tramo verde continuo más largo entre las 6 y las 17 h de Lima.
 (investigacion/rubrica/01_valor_para_el_usuario/05 §4; misma regla que 99_recomendaciones/prueba_decision.py)
 
@@ -32,15 +32,32 @@ def tw(T, RH):
             + 0.00391838 * RH ** 1.5 * np.arctan(0.023101 * RH) - 4.686035)
 
 
-def campos(P):
-    """P (...,4) físico -> ΔT (°C), viento (km/h), T (°C), RH (%)."""
+def presion(z):
+    """hPa de la atmósfera estándar a la cota z (m)."""
+    return 1013.25 * (1 - 2.25577e-5 * z) ** 5.25588
+
+
+def tw_psicro(T, RH, p, A=6.6e-4):
+    """Bulbo húmedo (°C) por la ecuación psicrométrica e = es(Tw) − A·p·(T − Tw), Newton desde Tw = T."""
+    es = lambda x: 6.112 * np.exp(17.67 * x / (x + 243.5))
+    e, Tw = RH / 100 * es(T), np.array(T, dtype=np.float64)
+    for _ in range(20):
+        Tw = Tw - (es(Tw) - A * p * (T - Tw) - e) / (es(Tw) * 17.67 * 243.5 / (Tw + 243.5) ** 2 + A * p)
+    return Tw
+
+
+def campos(P, z):
+    """P (...,4) físico y cota z (m, que se pueda difundir sobre P[..., 0]) -> ΔT (°C), viento (km/h), T (°C), RH (%).
+    ΔT = Stull (nivel del mar) + efecto de la presión de la cota: a 3 000 m la ΔT sube ~1 °C en tardes secas
+    (investigacion/rubrica/09_sustento_jurado_y_entidades/04)."""
     rh = np.clip(P[..., 0], 1, 100); T = P[..., 1] - 273.15; v = 3.6 * np.hypot(P[..., 2], P[..., 3])
-    return T - tw(T, rh), v, T, rh
+    corr = tw_psicro(T, rh, 1013.25) - tw_psicro(T, rh, presion(z))
+    return T - tw(T, rh) + corr, v, T, rh
 
 
-def clase(P):
+def clase(P, z):
     """0 = verde, 1 = ámbar, 2 = rojo."""
-    dT, v, _, _ = campos(P)
+    dT, v, _, _ = campos(P, z)
     verde = (dT >= 2) & (dT <= 8) & (v >= 3) & (v <= 15)
     ambar = ~verde & (dT <= 10) & (v <= 20)
     return np.where(verde, 0, np.where(ambar, 1, 2))
@@ -92,8 +109,9 @@ def precalcular(src):
                huellas=[str(k) for k in z['huellas']], modelo=conf.get('modelo', {}), pueblos={})
     for n, (la, lo) in PUEBLOS.items():
         i, j = pixel(la, lo, st['wlat'], st['wlon'])
-        cm, cg = clase(Y[:, i, j]), clase(G[:, i, j])
-        dT, v, T, rh = campos(Y[:, i, j])
+        z = float(st['dem'][i, j])
+        cm, cg = clase(Y[:, i, j], z), clase(G[:, i, j], z)
+        dT, v, T, rh = campos(Y[:, i, j], z)
         pd_ = []
         for dia in dias:
             k = [q for q, x in enumerate(lima) if x.date() == dia and x.hour in HORAS]
@@ -152,10 +170,10 @@ def medir():
     print('GFS crudo bilineal', round(sc(G)['score'], 4))
     M = P[('producto', True)]
     hl = (hv - 5) % 24; dia = np.isin(hl, (7, 10, 13, 16)); fechas = np.array([k[:8] for k in d['ttr'][ev]])
-    cY, cM, cG = (clase(x[dia]) == 0 for x in (Y, M, G))
+    cY, cM, cG = (clase(x[dia], d['dem'].astype(np.float64)) == 0 for x in (Y, M, G))
     sierra = d['dem'] >= 2500
     conf = dict(fuente='app/reglas.py --medir', val='16–30 jun 2024, horas 7, 10, 13 y 16 de Lima (3-horarias), 15 días',
-                regla='verde = ΔT 2–8 °C y viento 3–15 km/h; acierto = verde/no verde igual que el WRF',
+                regla='verde = ΔT 2–8 °C (bulbo húmedo corregido por la presión de la cota) y viento 3–15 km/h; acierto = verde/no verde igual que el WRF',
                 modelo=dict(miembros=list(pr.VIAJAN), **res, gfs_crudo_score=round(sc(G)['score'], 4),
                             nota=('producto = pesos de mezcla_v10a renormalizados sobre los 9 miembros que viajan; sin P14; RH recortada a [0,100]. '
                                   'Pesos ajustados en esta misma val (optimista). Con pesos F2 por validación cruzada de bloques de 7 días '

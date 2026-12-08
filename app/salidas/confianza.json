@@ -1,7 +1,7 @@
 {
  "fuente": "app/reglas.py --medir",
  "val": "16–30 jun 2024, horas 7, 10, 13 y 16 de Lima (3-horarias), 15 días",
- "regla": "verde = ΔT 2–8 °C y viento 3–15 km/h; acierto = verde/no verde igual que el WRF",
+ "regla": "verde = ΔT 2–8 °C (bulbo húmedo corregido por la presión de la cota) y viento 3–15 km/h; acierto = verde/no verde igual que el WRF",
  "modelo": {
   "miembros": [
    "unet_nodoy",
@@ -55,89 +55,89 @@
  },
  "sierra": {
   "celdas": 2009,
-  "acierto_modelo": 0.717,
-  "acierto_gfs": 0.507
+  "acierto_modelo": 0.72,
+  "acierto_gfs": 0.512
  },
  "pueblos": {
   "Huaraz": {
    "horas": 56,
-   "acierto_modelo": 0.732,
-   "acierto_gfs": 0.375,
-   "dias_todo_bien_modelo": 0.286,
-   "dias_todo_bien_gfs": 0.071,
-   "verde_wrf": 0.214
+   "acierto_modelo": 0.75,
+   "acierto_gfs": 0.411,
+   "dias_todo_bien_modelo": 0.357,
+   "dias_todo_bien_gfs": 0.0,
+   "verde_wrf": 0.179
   },
   "Carhuaz": {
    "horas": 56,
-   "acierto_modelo": 0.821,
-   "acierto_gfs": 0.375,
+   "acierto_modelo": 0.857,
+   "acierto_gfs": 0.268,
    "dias_todo_bien_modelo": 0.429,
    "dias_todo_bien_gfs": 0.0,
-   "verde_wrf": 0.536
+   "verde_wrf": 0.429
   },
   "Yungay": {
    "horas": 56,
-   "acierto_modelo": 0.804,
-   "acierto_gfs": 0.375,
-   "dias_todo_bien_modelo": 0.429,
-   "dias_todo_bien_gfs": 0.071,
-   "verde_wrf": 0.5
+   "acierto_modelo": 0.768,
+   "acierto_gfs": 0.321,
+   "dias_todo_bien_modelo": 0.357,
+   "dias_todo_bien_gfs": 0.0,
+   "verde_wrf": 0.375
   },
   "Caraz": {
    "horas": 56,
-   "acierto_modelo": 0.786,
-   "acierto_gfs": 0.339,
-   "dias_todo_bien_modelo": 0.429,
+   "acierto_modelo": 0.75,
+   "acierto_gfs": 0.357,
+   "dias_todo_bien_modelo": 0.357,
    "dias_todo_bien_gfs": 0.0,
-   "verde_wrf": 0.411
+   "verde_wrf": 0.339
   },
   "Recuay": {
    "horas": 56,
-   "acierto_modelo": 0.714,
+   "acierto_modelo": 0.804,
    "acierto_gfs": 0.411,
-   "dias_todo_bien_modelo": 0.286,
-   "dias_todo_bien_gfs": 0.0,
-   "verde_wrf": 0.571
+   "dias_todo_bien_modelo": 0.571,
+   "dias_todo_bien_gfs": 0.071,
+   "verde_wrf": 0.482
   },
   "Chacas": {
    "horas": 56,
-   "acierto_modelo": 0.839,
-   "acierto_gfs": 0.696,
-   "dias_todo_bien_modelo": 0.429,
-   "dias_todo_bien_gfs": 0.214,
-   "verde_wrf": 0.518
+   "acierto_modelo": 0.786,
+   "acierto_gfs": 0.625,
+   "dias_todo_bien_modelo": 0.286,
+   "dias_todo_bien_gfs": 0.071,
+   "verde_wrf": 0.482
   },
   "San Luis": {
    "horas": 56,
-   "acierto_modelo": 0.75,
-   "acierto_gfs": 0.714,
-   "dias_todo_bien_modelo": 0.286,
-   "dias_todo_bien_gfs": 0.214,
-   "verde_wrf": 0.554
+   "acierto_modelo": 0.821,
+   "acierto_gfs": 0.607,
+   "dias_todo_bien_modelo": 0.5,
+   "dias_todo_bien_gfs": 0.143,
+   "verde_wrf": 0.446
   },
   "Huari": {
    "horas": 56,
    "acierto_modelo": 0.75,
-   "acierto_gfs": 0.5,
-   "dias_todo_bien_modelo": 0.286,
+   "acierto_gfs": 0.571,
+   "dias_todo_bien_modelo": 0.429,
    "dias_todo_bien_gfs": 0.143,
    "verde_wrf": 0.482
   },
   "Pomabamba": {
    "horas": 56,
-   "acierto_modelo": 0.679,
-   "acierto_gfs": 0.589,
-   "dias_todo_bien_modelo": 0.143,
-   "dias_todo_bien_gfs": 0.071,
-   "verde_wrf": 0.429
+   "acierto_modelo": 0.75,
+   "acierto_gfs": 0.554,
+   "dias_todo_bien_modelo": 0.5,
+   "dias_todo_bien_gfs": 0.143,
+   "verde_wrf": 0.339
   },
   "Piscobamba": {
    "horas": 56,
-   "acierto_modelo": 0.732,
-   "acierto_gfs": 0.607,
-   "dias_todo_bien_modelo": 0.143,
-   "dias_todo_bien_gfs": 0.071,
-   "verde_wrf": 0.464
+   "acierto_modelo": 0.821,
+   "acierto_gfs": 0.625,
+   "dias_todo_bien_modelo": 0.357,
+   "dias_todo_bien_gfs": 0.143,
+   "verde_wrf": 0.429
   }
  }
 }
