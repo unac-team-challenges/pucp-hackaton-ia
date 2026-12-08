@@ -1,0 +1,43 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API pública de «¿A qué hora fumigo hoy?» (experimental)",
+    "version": "1",
+    "summary": "Archivos JSON estáticos, regenerados 4 veces al día. Solo lectura, sin clave.",
+    "description": "Pronóstico experimental a 3 km para el Callejón de Huaylas y Conchucos (Áncash, Perú), hecho por un modelo propio a partir del GFS (NOAA) vía Open-Meteo. No es un aviso oficial: los avisos oficiales son del SENAMHI. Horas en UTC 'AAAAMMDDHH'; el campo 'h' y las fechas en hora de Lima. Clases: 0 verde (fumiga), 1 ámbar, 2 rojo.",
+    "termsOfService": "/terminos",
+    "license": { "name": "CC BY 4.0 (uso no comercial por herencia de Open-Meteo)", "url": "https://creativecommons.org/licenses/by/4.0/" }
+  },
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "servers": [{ "url": "/api/v1" }],
+  "paths": {
+    "/pronostico.json": {
+      "get": {
+        "summary": "Pronóstico completo: metadatos, regla y los 10 pueblos",
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "pronostico.schema.json#/$defs/pronostico" } } } } }
+      }
+    },
+    "/pueblos/{id}.json": {
+      "get": {
+        "summary": "Un pueblo (huaraz, carhuaz, yungay, caraz, recuay, chacas, san_luis, huari, pomabamba, piscobamba)",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-z_]+$" } }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "pronostico.schema.json#/$defs/pueblo" } } } },
+          "404": { "description": "Pueblo no publicado" }
+        }
+      }
+    },
+    "/grilla.json": {
+      "get": {
+        "summary": "Campo 70×35 por hora (clase, viento, temperatura) y viento GFS crudo, para mapas",
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "pronostico.schema.json#/$defs/grilla" } } } } }
+      }
+    },
+    "/validacion.json": {
+      "get": {
+        "summary": "Comparación con 5 estaciones reales (SENAMHI y aeropuerto de Anta)",
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "pronostico.schema.json#/$defs/validacion" } } } } }
+      }
+    }
+  }
+}

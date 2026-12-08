@@ -1,0 +1,6 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "extraPaths": ["app", "tests", "train/bench"],
+  "pythonVersion": "3.12"
+}

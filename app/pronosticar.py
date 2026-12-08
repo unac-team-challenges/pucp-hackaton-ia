@@ -296,12 +296,13 @@ if __name__ == '__main__':
     ap.add_argument('--salida', default=str(APP / 'salidas' / 'pronostico.npz'))
     a = ap.parse_args()
     torch.set_num_threads(int(os.environ.get('NTHREADS', 2)))
-    z = np.load(a.gfs); X, t = z['X'], z['times'].astype(str)
+    z = np.load(a.gfs); X, t = z['X'], z['times'].astype(str); t_gfs = t
     hs = huellas()
     print('SHA-256 de los pesos:'); [print(f'  {v}  {k}') for k, v in hs.items()]
     t0 = time.time(); Y, G, t, fuera = pronosticar(X, t); seg = time.time() - t0
     print(f'{len(t)} horas ({t[0]}..{t[-1]} UTC) en {seg:.1f} s; entrada fuera de p1–p99 del train (RH,T,U,V): {np.round(fuera, 3).tolist()}')
     os.makedirs(os.path.dirname(a.salida), exist_ok=True)
     np.savez_compressed(a.salida, Y=Y, G=G, times=t, descargado=str(z['descargado']) if 'descargado' in z else '',
-                        fuera=fuera, huellas=np.array([f'{v}  {k}' for k, v in hs.items()]), segundos=seg)
+                        fuera=fuera, huellas=np.array([f'{v}  {k}' for k, v in hs.items()]), segundos=seg,
+                        Xgfs=X[np.isin(t_gfs, t)])   # GFS crudo de las horas publicadas (comparador del mapa)
     print('guardado', a.salida)
