@@ -112,7 +112,7 @@ export function Cinta({ dia }: { dia: Dia }) {
         <p class="mt-1 text-sm text-tinta-2">
           {dv.hacia
             ? `${dia.ventana ? 'En tu ventana, el' : 'Hoy el'} viento lleva el producto hacia el ${dv.hacia} (~${dv.kmh} km/h): cuida lo que haya en esa dirección (casas, agua, otras chacras).`
-            : dv.kmh < 3
+            : dv.calma
               ? 'Casi sin viento: el producto puede quedarse flotando en el aire.'
               : 'El viento cambia de rumbo: mira hacia dónde se mueven las hojas antes de empezar.'}
         </p>

@@ -5,7 +5,7 @@ import { miles } from '../lib/grafico'
 import { cambio, celdaEn, cono, sombreado } from '../lib/mapa'
 import { etiquetaHora, rumbo, SIGNIFICADO, SIMBOLO } from '../lib/texto'
 import { type Grilla, horaDe, type Muestra, muestreadores } from '../lib/viento'
-import { tema } from './Tema'
+import { sistemaOscuro, tema } from './Tema'
 
 // WCAG 2.2.2: la animación se puede pausar.
 const pausa = signal(false)
@@ -270,7 +270,8 @@ export function Mapa({
   const k = g ? horaDe(g, utcDe(fecha, h)) : -1
   const hora = k >= 0 ? g?.horas[k] : undefined
   const hayGfs = !!hora?.clase_gfs
-  const clase = (vista === 'gfs' && hora?.clase_gfs) || hora?.clase || ''
+  const verGlobal = vista === 'gfs' && hayGfs // una hora sin clase_gfs muestra (y rotula) el modelo
+  const clase = (verGlobal && hora?.clase_gfs) || hora?.clase || ''
   const iPueblo = pueblo.pixel[0] * (g?.columnas ?? 35) + pueblo.pixel[1]
   // el viento del pueblo sale del contrato, como en la cinta (redondeado a km/h); la grilla, para el resto de celdas
   const hp = pueblo.dias.find((x) => x.fecha === fecha)?.horas.find((x) => x.h === h)
@@ -284,7 +285,7 @@ export function Mapa({
   useEffect(() => {
     if (!g || !hora || !relieve || !mapa.current) return
     dibujarMapa(mapa.current, { g, clase, relieve, pueblos, pueblo, deriva })
-  }, [g, hora, clase, relieve, pueblos, pueblo, deriva?.hacia, deriva?.largo, tema.value])
+  }, [g, hora, clase, relieve, pueblos, pueblo, deriva?.hacia, deriva?.largo, tema.value, sistemaOscuro.value])
   useEffect(() => {
     if (!g || k < 0) return
     const m = muestreadores(g, k)
@@ -293,7 +294,7 @@ export function Mapa({
       for (const f of fin) if (f) f()
     }
     // tema: los colores del lienzo se leen de los tokens, hay que redibujar al cambiarlo
-  }, [g, k, tema.value])
+  }, [g, k, tema.value, sistemaOscuro.value])
 
   if (fallo) return <p class="mt-4">No se pudo cargar el mapa ahora.</p>
   if (!g)
@@ -352,8 +353,8 @@ export function Mapa({
   const cl = Number(clase[ic]) as Clase
   const lectura =
     hora &&
-    `${celda === null ? pueblo.nombre : 'Celda tocada'}: a ${miles(Math.round(g.dem[ic] ?? 0))} m, ${SIMBOLO[cl]} ${SIGNIFICADO[cl]}${vista === 'gfs' ? ' según el pronóstico global' : ''}; ${((hora.T[ic] ?? 0) / 10).toFixed(0)} °C del modelo; viento ${vientoDe(ic).kmh} km/h${vientoDe(ic).kmh >= 3 ? ` hacia el ${rumbo(vientoDe(ic).hacia)}` : ''}.`
-  const quien = vista === 'gfs' ? 'pronóstico global' : 'nuestro modelo'
+    `${celda === null ? pueblo.nombre : 'Celda tocada'}: a ${miles(Math.round(g.dem[ic] ?? 0))} m, ${SIMBOLO[cl]} ${SIGNIFICADO[cl]}${verGlobal ? ' según el pronóstico global' : ''}; ${((hora.T[ic] ?? 0) / 10).toFixed(0)} °C del modelo; viento ${vientoDe(ic).kmh} km/h${vientoDe(ic).kmh >= 3 ? ` hacia el ${rumbo(vientoDe(ic).hacia)}` : ''}.`
+  const quien = verGlobal ? 'pronóstico global' : 'nuestro modelo'
   const aqui = hora ? (Number(clase[iPueblo]) as Clase) : null
   return (
     <section aria-labelledby="t-mapa" class="entrar mt-6">

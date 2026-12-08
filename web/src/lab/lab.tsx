@@ -1,5 +1,7 @@
 import '../styles/index.css'
 import { type ComponentChildren, render } from 'preact'
+import ayerNormalJson from '../../../contrato/ejemplos/ayer_normal.json'
+import ayerSinMetarJson from '../../../contrato/ejemplos/ayer_sin_metar.json'
 import grillaJson from '../../../contrato/ejemplos/grilla_normal.json'
 import fueraRangoJson from '../../../contrato/ejemplos/pronostico_fuera_rango.json'
 import muyViejoJson from '../../../contrato/ejemplos/pronostico_muy_viejo.json'
@@ -10,12 +12,14 @@ import viejoJson from '../../../contrato/ejemplos/pronostico_viejo.json'
 import validacion from '../../../contrato/ejemplos/validacion_estaciones.json'
 import { Acciones } from '../componentes/Acciones'
 import { Avisos } from '../componentes/Avisos'
+import { HechoAyer, SelloAyer } from '../componentes/Ayer'
 import { Ciencia } from '../componentes/Ciencia'
 import { Cinta } from '../componentes/Cinta'
 import { Dias } from '../componentes/Dias'
 import { Mapa } from '../componentes/Mapa'
 import { Tablero } from '../componentes/Tablero'
 import { Veredicto } from '../componentes/Veredicto'
+import { leerAyer } from '../lib/ayer'
 import { type Dia, estado, horaLima, type Pronostico, type Pueblo } from '../lib/contrato'
 
 // Laboratorio visual (10_stack/09 §4): cada componente en sus estados, con los ejemplos del contrato y reloj fijo.
@@ -32,6 +36,7 @@ const huaraz = pueblo(normal, 'huaraz')
 // «Hoy no, otro día sí»: ningún ejemplo lo trae entero; hoy sale de sin_ventana y los otros días de normal.
 const hoyNoOtroSi: Pueblo = { ...carhuaz, dias: [dia(pueblo(P(sinVentanaJson), 'carhuaz')), ...carhuaz.dias.slice(1)] }
 const todoRojo = P(todoRojoJson)
+const ayerNormal = leerAyer(ayerNormalJson)
 const calma: Dia = { ...dia(carhuaz), horas: dia(carhuaz).horas.map((x) => ({ ...x, v: 1 })) } // ningún ejemplo trae calma
 
 // Datos fijos en memoria para los componentes que hacen fetch: data: y blob: chocarían con connect-src 'self' de la CSP.
@@ -121,6 +126,17 @@ function Lab() {
       </Estado>
       <Estado nombre="ciencia-sin-validacion" titulo="Ciencia · sin validacion.json">
         <Ciencia p={normal} url="/lab/sin-validacion.json" />
+      </Estado>
+      <Estado nombre="ayer-sello" titulo="Ayer · sello bajo la respuesta (ayer_normal)">
+        <SelloAyer a={ayerNormal} />
+      </Estado>
+      <Estado nombre="ayer-hecho" titulo="Ayer · hecho en «Cómo lo sabemos» (ayer_normal)">
+        <ul>
+          <HechoAyer a={ayerNormal} />
+        </ul>
+      </Estado>
+      <Estado nombre="ayer-sin-metar" titulo="Ayer · sin METAR (no se muestra nada)">
+        <SelloAyer a={leerAyer(ayerSinMetarJson)} />
       </Estado>
       <Estado nombre="tablero" titulo="Tablero · abierto">
         {/* abierto para que la captura muestre la tabla */}

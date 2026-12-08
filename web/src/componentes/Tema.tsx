@@ -11,6 +11,13 @@ const leer = (): Tema => {
 }
 export const tema = signal<Tema>(leer())
 
+/** Esquema del teléfono: con el tema «sistema», los lienzos se redibujan cuando cambia (por ejemplo, al anochecer). */
+const oscuroMq = typeof matchMedia === 'undefined' ? null : matchMedia('(prefers-color-scheme: dark)')
+export const sistemaOscuro = signal(!!oscuroMq?.matches)
+oscuroMq?.addEventListener('change', (e) => {
+  sistemaOscuro.value = e.matches
+})
+
 /** light-dark() sigue a color-scheme: basta con fijarlo en <html> (el script de index.html lo hace antes de pintar). */
 export function aplicarTema(t: Tema) {
   tema.value = t

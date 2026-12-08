@@ -29,14 +29,26 @@ describe('deriva', () => {
   })
   it('viento del noroeste (315°) lleva el producto al sureste, con la media de la ventana', () => {
     const dia = { ventana: [8, 10] as [number, number], horas: [h(7, 90, 9), h(8, 315, 6), h(9, 315, 8), h(10, 0, 20)] }
-    expect(deriva(dia)).toEqual({ hacia: 'sureste', grados: 135, kmh: 7 })
+    expect(deriva(dia)).toEqual({ hacia: 'sureste', grados: 135, kmh: 7, calma: false })
   })
   it('sin ventana usa todas las horas; viento casi quieto no da rumbo', () => {
-    expect(deriva({ ventana: null, horas: [h(8, 180, 2), h(9, 180, 2)] })).toEqual({ hacia: null, grados: 0, kmh: 2 })
+    expect(deriva({ ventana: null, horas: [h(8, 180, 2), h(9, 180, 2)] })).toEqual({
+      hacia: null,
+      grados: 0,
+      kmh: 2,
+      calma: true,
+    })
     expect(deriva({ ventana: null, horas: [h(8, 180, 8), h(9, 180, 10)] })?.hacia).toBe('norte')
   })
+  it('2,5 km/h de media es calma aunque se redondee a 3 (no «cambia de rumbo»)', () => {
+    expect(deriva({ ventana: null, horas: [h(8, 180, 2), h(9, 180, 3)] })).toMatchObject({
+      hacia: null,
+      kmh: 3,
+      calma: true,
+    })
+  })
   it('direcciones opuestas se anulan: sin rumbo claro', () => {
-    expect(deriva({ ventana: null, horas: [h(8, 0, 10), h(9, 180, 10)] })?.hacia).toBeNull()
+    expect(deriva({ ventana: null, horas: [h(8, 0, 10), h(9, 180, 10)] })).toMatchObject({ hacia: null, calma: false })
   })
   it('sin horas: null', () => {
     expect(deriva({ ventana: null, horas: [] })).toBeNull()

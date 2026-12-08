@@ -65,7 +65,9 @@ export function Afiche({ id, ahora = new Date() }: { id: string; ahora?: Date })
             <div class="bg-white p-1 [&>svg]:h-auto [&>svg]:w-full" role="img" aria-label={`Código QR que abre ${url}`}>
               <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: qr }} />
             </div>
-            <figcaption class="mt-1 text-xs text-tinta-2">Escanéalo: cambia cada 6 horas</figcaption>
+            <figcaption class="mt-1 text-xs text-tinta-2">
+              Escanéalo para ver la hora de hoy: el pronóstico se renueva 4 veces al día
+            </figcaption>
           </figure>
         ) : (
           <p class="w-32 shrink-0 break-all text-xs text-tinta-2">{url}</p>

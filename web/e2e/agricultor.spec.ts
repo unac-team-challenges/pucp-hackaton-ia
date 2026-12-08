@@ -64,6 +64,18 @@ test.describe('con service worker', () => {
     await page.reload()
     await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
   })
+  test('sin señal: el afiche de otro pueblo (con ?pueblo=) abre el afiche, no la portada', async ({
+    page,
+    context,
+  }) => {
+    await abrir(page)
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await page.reload()
+    await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
+    await context.setOffline(true)
+    await page.goto('/afiche.html?pueblo=yungay')
+    await expect(page.getByRole('heading', { name: '¿A qué hora fumigar en Yungay?' })).toBeVisible()
+  })
 })
 
 test('acciones: texto para radio al portapapeles, calendario y tabla de pueblos en CSV', async ({ page, context }) => {

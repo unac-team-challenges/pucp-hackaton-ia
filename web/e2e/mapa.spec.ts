@@ -93,6 +93,29 @@ test('grilla vieja sin clase_gfs: no hay conmutador y el mapa del modelo funcion
   await expect(page.getByText(/Verde en el \d+\s% de la región según nuestro modelo\./)).toBeVisible()
 })
 
+test('con «global» elegido, una hora sin clase_gfs vuelve a nuestro modelo (no rotula al global lo que es del modelo)', async ({
+  page,
+}) => {
+  const g = JSON.parse(GRILLA)
+  for (const h of g.horas) if (h.t === '2026120813') delete h.clase_gfs // 8 de la mañana en Lima
+  await conMapa(page, JSON.stringify(g))
+  await page.getByText('Pronóstico global (27 km)', { exact: true }).first().click()
+  await expect(page.getByRole('img', { name: /\(pronóstico global\)\.$/ })).toBeVisible()
+  await page.getByLabel('Hora del mapa').fill('8')
+  await expect(page.getByRole('img', { name: /a las 8 de la mañana.*\(nuestro modelo\)\.$/ })).toBeVisible()
+  await expect(page.getByText(/según nuestro modelo\./)).toBeVisible()
+  await expect(page.getByText(/según el pronóstico global/)).toHaveCount(0)
+})
+
+test('tema «del teléfono»: si el teléfono pasa a oscuro, el mapa se vuelve a pintar', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await conMapa(page)
+  const lienzo = page.getByRole('img', { name: /^Mapa de 3 km/ })
+  const antes = await lienzo.evaluate((c) => (c as HTMLCanvasElement).toDataURL())
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect.poll(() => lienzo.evaluate((c) => (c as HTMLCanvasElement).toDataURL())).not.toBe(antes)
+})
+
 test('mapa en oscuro: accesible', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await conMapa(page)

@@ -41,6 +41,10 @@ test('afiche A4: 3 días, QR legible, accesible y listo para imprimir', async ({
   await expect(page.getByRole('heading', { name: '¿A qué hora fumigar en Carhuaz?' })).toBeVisible()
   await expect(page.getByRole('list', { name: /^Hora por hora/ })).toHaveCount(3)
   await expect(page.locator('main svg')).toBeVisible()
+  // el QR no cambia: lo que se actualiza es el pronóstico al que lleva
+  await expect(
+    page.getByText('Escanéalo para ver la hora de hoy: el pronóstico se renueva 4 veces al día'),
+  ).toBeVisible()
   expect(await leerQr(page, 'main svg')).toBe(`${new URL(page.url()).origin}/?pueblo=carhuaz`)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])

@@ -37,6 +37,12 @@ export function deriva(dia: Pick<Dia, 'ventana' | 'horas'>) {
     n += x.v * Math.cos(a)
   }
   const grados = Math.round(((Math.atan2(e, n) * 180) / Math.PI + 360) % 360)
-  const kmh = Math.round(hs.reduce((s, x) => s + x.v, 0) / hs.length)
-  return { hacia: Math.hypot(e, n) / hs.length < QUIETO_KMH ? null : rumbo(grados), grados, kmh }
+  const media = hs.reduce((s, x) => s + x.v, 0) / hs.length
+  // calma se decide con la media sin redondear: 2,5 km/h se muestra «~3» pero sigue siendo casi sin viento
+  return {
+    hacia: Math.hypot(e, n) / hs.length < QUIETO_KMH ? null : rumbo(grados),
+    grados,
+    kmh: Math.round(media),
+    calma: media < QUIETO_KMH,
+  }
 }
