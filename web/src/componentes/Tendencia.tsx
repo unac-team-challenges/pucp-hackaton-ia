@@ -230,7 +230,16 @@ export function Tendencia({
               {puntos.map((p) => (
                 <tr key={k(p)} class={`border-t border-surco ${p === sel ? 'bg-suelo-2 font-bold' : ''}`}>
                   <td class="px-2 py-1 capitalize">{fechaCorta(p.dia.fecha)}</td>
-                  <td class="px-2 py-1">{p.x.h}:00</td>
+                  <td class="px-2 py-1">
+                    <button
+                      type="button"
+                      class="min-h-9 underline"
+                      aria-label={`Elegir ${fechaCorta(p.dia.fecha)} a las ${p.x.h}:00`}
+                      onClick={() => elegir(p.dia.fecha, p.x.h)}
+                    >
+                      {p.x.h}:00
+                    </button>
+                  </td>
                   <td class="px-2 py-1">{coma(p.x.dT)}</td>
                   <td class="px-2 py-1">{p.x.v}</td>
                   <td class="px-2 py-1">{coma(p.x.T)}</td>

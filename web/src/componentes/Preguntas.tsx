@@ -9,7 +9,9 @@ export function Preguntas({ p }: { p: Pronostico }) {
   const pueblos = Object.values(p.pueblos)
   const conf = pueblos
     .map((x) => x.confianza)
-    .filter((c): c is Record<string, number> => !!c && typeof c.acierto_modelo === 'number')
+    .filter(
+      (c): c is Record<string, number> => typeof c?.acierto_modelo === 'number' && typeof c?.acierto_gfs === 'number',
+    )
   const media = (k: string) => conf.reduce((s, c) => s + (c[k] ?? 0), 0) / (conf.length || 1)
   const horas = pueblos.flatMap((x) => x.dias.flatMap((d) => d.horas))
   const distintas = horas.filter((x) => x.c !== x.cg).length
@@ -78,7 +80,7 @@ export function Preguntas({ p }: { p: Pronostico }) {
       <>
         ΔT junta la temperatura y la humedad en un solo número: dice qué tan rápido se evapora la gota. Con ΔT menor de
         2 la gota no seca; con más de 8 se evapora antes de llegar
-        <Cita id="grdc" />. Lo calculamos con la fórmula de bulbo húmedo de Stull
+        <Cita id="bom" />. Lo calculamos con la fórmula de bulbo húmedo de Stull
         <Cita id="stull" />.
       </>,
     ],
@@ -88,7 +90,7 @@ export function Preguntas({ p }: { p: Pronostico }) {
     ],
     [
       '¿Qué datos míos usa?',
-      'Ninguno. No pide cuenta, ni ubicación, ni teléfono. Lo que eliges se queda en tu teléfono.',
+      'No pide cuenta, ni ubicación, ni teléfono, y lo que eliges se queda en tu teléfono. Solo si abres el mapa real, las imágenes de satélite y del mapa topográfico se piden a Esri y a OpenTopoMap, que ven tu dirección de internet.',
     ],
   ]
   return (

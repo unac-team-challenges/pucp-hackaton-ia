@@ -26,7 +26,7 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
     .map((x: Pueblo) => {
       const d = x.dias.find((y) => y.fecha === dia)
       const buenas = d ? d.horas.filter((h) => h.c === 0).length : 0
-      const vmax = d ? Math.max(...d.horas.map((h) => h.v)) : 0
+      const vmax = d?.horas.length ? Math.max(...d.horas.map((h) => h.v)) : 0
       return { x, d, buenas, vmax }
     })
     .filter((f) => solo === 'todos' || (solo === 'si' ? f.d?.ventana : !f.d?.ventana))

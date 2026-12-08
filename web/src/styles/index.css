@@ -459,7 +459,9 @@ html[data-listo] #carga {
   @page {
     margin: 14mm;
   }
-  html {
+  html,
+  html[data-tema] {
+    color-scheme: light !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }

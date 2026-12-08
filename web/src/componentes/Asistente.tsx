@@ -5,6 +5,11 @@ import { Cita } from './Cita'
 
 type Turno = { quien: 'yo' | 'app'; r: Respuesta }
 export const asistenteAbierto = signal(false)
+const cerrar = () => {
+  asistenteAbierto.value = false
+  // el panel se desmonta con el foco dentro: vuelve al botón que lo abrió
+  requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-guia="asistente"]')?.focus())
+}
 
 /**
  * Asistente de preguntas cerradas: reconoce la pregunta por palabras clave y responde con el pronóstico cargado.
@@ -34,7 +39,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
           aria-labelledby="t-asistente"
           class="flex max-h-[min(34rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-surco bg-suelo shadow-2xl"
           onKeyDown={(e) => {
-            if (e.key === 'Escape') asistenteAbierto.value = false
+            if (e.key === 'Escape') cerrar()
           }}
         >
           <header class="flex items-start justify-between gap-2 bg-fumiga px-4 py-3 text-suelo">
@@ -50,7 +55,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
               type="button"
               class="grid size-10 shrink-0 place-items-center rounded-full text-xl hover:bg-white/15"
               aria-label="Cerrar el asistente"
-              onClick={() => (asistenteAbierto.value = false)}
+              onClick={cerrar}
             >
               ×
             </button>

@@ -127,7 +127,7 @@ export function Comparativa({ p }: { p: Pronostico }) {
       antesNota: 'temprano, como dice la costumbre',
       despues: '76 %',
       despuesNota: 'a las 10 de la mañana',
-      fuente: 'Cálculo del equipo con los datos WRF del reto',
+      fuente: 'Cálculo del equipo con los datos oficiales del reto (simulación WRF a 3 km, feb–mar)',
     },
     {
       que: 'Producto que se va de lado con la mochila',

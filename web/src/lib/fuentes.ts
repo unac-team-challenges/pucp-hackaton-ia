@@ -27,7 +27,7 @@ export const FUENTES: Fuente[] = [
     quien: 'GRDC (Grains Research and Development Corporation), Australia',
     anio: '2025',
     url: 'https://grdc.com.au/__data/assets/pdf_file/0025/618811/practical-tips-for-spraying-grdc-20250131.pdf',
-    dice: 'Pulverizar con ΔT entre 2 y 8, con precaución por debajo de 2 o por encima de 10. De día, viento constante sobre 4–5 km/h y siempre por debajo de 15–20 km/h; de noche, con aire estable, sale mucho más producto fuera del campo.',
+    dice: 'Pulverizar con ΔT entre 2 y 8, con precaución por debajo de 2 o por encima de 10; por encima de 12, no aplicar. De día, viento constante sobre 4–5 km/h y siempre por debajo de 15–20 km/h; de noche, con aire estable, sale mucho más producto fuera del campo.',
   },
   {
     id: 'fao',
@@ -36,7 +36,7 @@ export const FUENTES: Fuente[] = [
     quien: 'FAO, Roma',
     anio: '2001',
     url: 'https://www.fao.org/3/y2767e/y2767e.pdf',
-    dice: 'Con calma o aire ligero (menos de 3 km/h): no pulverizar. De 3 a 7 km/h, condiciones ideales; de 10 a 15, moderadas.',
+    dice: 'Con calma o aire ligero (menos de 3 km/h): no pulverizar. De 3 a 7 km/h, condiciones ideales; de 10 a 15, moderadas. Para la mayoría de productos, una lluvia 2 horas después de aplicar no obliga a repetir.',
   },
   {
     id: 'senasa',
@@ -54,7 +54,7 @@ export const FUENTES: Fuente[] = [
     quien: 'J. Nowatzki, NDSU Extension, EE. UU.',
     anio: '2022',
     url: 'https://www.ndsu.edu/agriculture/extension/publications/understanding-air-temperature-inversions-relating-pesticide-drift',
-    dice: 'Con poco viento el aire frío queda atrapado junto al suelo (inversión): las gotas finas caen apenas unos centímetros por segundo y pueden recorrer cientos de metros.',
+    dice: 'Las inversiones son estables con vientos de menos de 5 mph (unos 8 km/h) y empiezan al atardecer: las gotas finas caen apenas unos centímetros por segundo y pueden recorrer cientos de metros.',
   },
   {
     id: 'cip-percepciones',
@@ -167,7 +167,7 @@ export const CASOS: { cifra: string; texto: string; fuente: string }[] = [
   {
     cifra: '77,8 %',
     texto:
-      'de los agricultores encuestados en Carhuaz aplica cada ocho días sin protección; reportan intoxicaciones de personas y animales.',
+      'de los productores de maíz encuestados en Carhuaz aplica cada ocho días sin protección; reportan intoxicaciones de personas y animales.',
     fuente: 'unasam',
   },
   {
@@ -183,7 +183,7 @@ export const CASOS: { cifra: string; texto: string; fuente: string }[] = [
   {
     cifra: '1 515',
     texto:
-      'intoxicaciones agudas por plaguicidas notificadas en el Perú en 2026, sobre todo entre quienes trabajan en el campo.',
+      'intoxicaciones agudas por plaguicidas notificadas en el Perú en 2026 hasta la semana 39, sobre todo entre quienes trabajan en el campo.',
     fuente: 'minsa',
   },
 ]

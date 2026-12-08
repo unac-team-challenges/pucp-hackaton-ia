@@ -26,12 +26,21 @@ export function responder(pregunta: string, ctx: Contexto): Respuesta {
   const otro = pueblos.find((x) => q.includes(limpio(x.nombre)))
   const pb = otro ?? pueblos.find((x) => x.id === ctx.pueblo)
   if (!pb) return { texto: 'Todavía no hay pronóstico para este pueblo.' }
-  const i = Math.max(
+  const hoyI = Math.max(
     0,
-    pb.dias.findIndex((d) => d.fecha === ctx.fecha),
+    pb.dias.findIndex((x) => x.fecha === ctx.fecha),
   )
-  const frase = (d = pb.dias[i]) =>
-    d ? (d.ventana ? `fumiga el ${fechaCorta(d.fecha)} ${d.texto}` : `el ${fechaCorta(d.fecha)} no hay hora buena`) : ''
+  // «mañana» es el día siguiente salvo en «por la mañana» / «de la mañana» / «en la mañana»
+  const pide = tiene(q, 'pasado manana')
+    ? 2
+    : /(^|[^a-z])manana/.test(q.replace(/(por|de|en) la manana/g, ''))
+      ? 1
+      : null
+  const i = pide ?? hoyI
+  const d = pb.dias[i]
+  if (pide !== null && !d) return { texto: 'No hay pronóstico para ese día.' }
+  const frase = (x: typeof d) =>
+    x ? (x.ventana ? `fumiga el ${fechaCorta(x.fecha)} ${x.texto}` : `el ${fechaCorta(x.fecha)} no hay hora buena`) : ''
 
   if (tiene(q, 'llov', 'lluvia', 'llueve'))
     return {
@@ -53,7 +62,7 @@ export function responder(pregunta: string, ctx: Contexto): Respuesta {
         'ΔT es la temperatura del aire menos la de bulbo húmedo: dice qué tan rápido se seca la gota. Entre 2 y 8 °C es bueno; con menos, la gota no seca; con más, se evapora antes de llegar.',
       fuente: 'bom',
     }
-  if (tiene(q, 'confi', 'seguro', 'acierta', 'exact', 'preciso')) {
+  if (tiene(q, 'confi', 'acierta', 'exact')) {
     const c = pb.confianza
     return typeof c?.acierto_modelo === 'number'
       ? {
@@ -63,14 +72,13 @@ export function responder(pregunta: string, ctx: Contexto): Respuesta {
   }
   const hora = q.match(/\b(?:a las|las|a la)\s*(\d{1,2})\b/)
   if (hora || tiene(q, 'por que')) {
-    const d = pb.dias[i]
     let h = hora ? Number(hora[1]) : (d?.horas.find((x) => x.c !== 0)?.h ?? 12)
     if (h < 6) h += 12
     const x = d?.horas.find((y) => y.h === h)
-    if (x) {
+    if (x && d) {
       const r = porQue(x)[0]
       return {
-        texto: `A las ${etiquetaHora(h)} en ${pb.nombre}: ${SIGNIFICADO[x.c]}. ${r?.texto ?? ''}`,
+        texto: `El ${fechaCorta(d.fecha)} a las ${etiquetaHora(h)} en ${pb.nombre}: ${SIGNIFICADO[x.c]}. ${r?.texto ?? ''}`,
         fuente: r?.fuente,
       }
     }
@@ -86,11 +94,9 @@ export function responder(pregunta: string, ctx: Contexto): Respuesta {
         : `En ${pb.nombre} ningún día de los 3 tiene hora buena.`,
     }
   }
-  if (tiene(q, 'pasado manana')) return { texto: `En ${pb.nombre}, ${frase(pb.dias[2])}.` }
-  if (tiene(q, 'manana')) return { texto: `En ${pb.nombre}, ${frase(pb.dias[1])}.` }
+  if (pide !== null) return { texto: `En ${pb.nombre}, ${frase(d)}.` }
   if (tiene(q, 'viento')) {
-    const d = pb.dias[i]
-    const max = d ? Math.max(...d.horas.map((x) => x.v)) : 0
+    const max = d?.horas.length ? Math.max(...d.horas.map((x) => x.v)) : 0
     const fuerte = d?.horas.find((x) => x.v > 15)
     return {
       texto: `En ${pb.nombre} el viento llega a ${max} km/h${fuerte ? `; desde las ${fuerte.h} pasa de 15 km/h y el producto se va a otra parcela` : ', sin pasar de 15 km/h'}.`,
@@ -98,6 +104,8 @@ export function responder(pregunta: string, ctx: Contexto): Respuesta {
     }
   }
   if (otro || tiene(q, 'hoy', 'ahora', 'hora', 'fumig', 'cuando'))
-    return { texto: `En ${pb.nombre}, ${frase()}. ${pb.dias[i]?.motivo ? `${pb.dias[i]?.motivo}.` : ''}`.trim() }
+    return d
+      ? { texto: `En ${pb.nombre}, ${frase(d)}. ${d.motivo ? `${d.motivo}.` : ''}`.trim() }
+      : { texto: `Todavía no hay pronóstico para ${pb.nombre}.` }
   return { texto: 'No entendí. Prueba con una de estas preguntas:', sugerir: SUGERENCIAS.slice(0, 5) }
 }
