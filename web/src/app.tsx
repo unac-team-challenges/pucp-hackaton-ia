@@ -2,6 +2,7 @@ import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
 import { Acciones } from './componentes/Acciones'
 import { Avisos } from './componentes/Avisos'
+import { SelloAyer } from './componentes/Ayer'
 import { Ciencia } from './componentes/Ciencia'
 import { Cinta } from './componentes/Cinta'
 import { Dias } from './componentes/Dias'
@@ -10,6 +11,7 @@ import { Previa } from './componentes/Previa'
 import { Tablero } from './componentes/Tablero'
 import { BotonTema } from './componentes/Tema'
 import { Veredicto } from './componentes/Veredicto'
+import { cargarAyer } from './lib/ayer'
 import { cargar, diaDe, estado, horaLima, type Pronostico, proximaCorrida } from './lib/contrato'
 
 // Estado global mínimo (04_stack: solo pueblo y día; sin router). El pueblo viaja en ?pueblo=carhuaz para compartir.
@@ -75,6 +77,7 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('pueblo')
     if (id) pueblo.value = id
+    cargarAyer() // aparte: si no está (404) o no hubo METAR, el sello no se muestra
     cargar().then(
       (p) => {
         // ?pueblo= desconocido: se ignora para que la URL no diga un pueblo y la página muestre otro
@@ -155,6 +158,7 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
               <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
             )}
           </Avisos>
+          {e.frescura !== 'muy_viejo' && <SelloAyer />}
         </div>
         {e.frescura !== 'muy_viejo' && dia && (
           <div>

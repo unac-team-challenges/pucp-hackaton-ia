@@ -1,7 +1,9 @@
 import '../styles/index.css'
 import { render } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
+import { ayer, cargarAyer, exactas } from '../lib/ayer'
 import { cargar, estado, type Pronostico, proximaCorrida } from '../lib/contrato'
+import { fechaCorta, SIGNIFICADO, SIMBOLO } from '../lib/texto'
 
 const LIMA = new Intl.DateTimeFormat('es-PE', {
   weekday: 'long',
@@ -23,6 +25,7 @@ export function Estado({ ahora = new Date() }: { ahora?: Date }) {
   const [err, setErr] = useState('')
   useEffect(() => {
     cargar().then(setP, (e: Error) => setErr(e.message))
+    cargarAyer()
   }, [])
   const cab = (
     <nav class="flex gap-2">
@@ -161,6 +164,49 @@ export function Estado({ ahora = new Date() }: { ahora?: Date }) {
           })}
         </ul>
       </section>
+
+      {ayer.value && (
+        <section aria-labelledby="e7">
+          <h2 id="e7">Ayer contra una estación real</h2>
+          <p>
+            {fechaCorta(ayer.value.fecha)}, {ayer.value.estacion.nombre} ({ayer.value.estacion.id},{' '}
+            {ayer.value.estacion.alt} m). Misma decisión (fumigar o no): modelo {ayer.value.resumen.acierto_modelo},
+            global {ayer.value.resumen.acierto_gfs} de {ayer.value.resumen.n} horas con METAR. Clase exacta: modelo{' '}
+            {exactas(ayer.value, 'modelo')}, global {exactas(ayer.value, 'gfs')}.
+          </p>
+          <table class="mt-2">
+            <thead>
+              <tr>
+                <th scope="col">Hora</th>
+                <th scope="col">Medido</th>
+                <th scope="col">Modelo</th>
+                <th scope="col">Global</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ayer.value.horas.map((x) => (
+                <tr key={x.h}>
+                  <th scope="row">{x.h}:00</th>
+                  <td>
+                    {x.obs
+                      ? `${SIMBOLO[x.obs.clase]} ${SIGNIFICADO[x.obs.clase]} (${String(x.obs.T).replace('.', ',')} °C, ${x.obs.HR} %, ${x.obs.v} km/h)`
+                      : 'sin METAR'}
+                  </td>
+                  <td>
+                    {SIMBOLO[x.modelo]} {SIGNIFICADO[x.modelo]}
+                  </td>
+                  <td>
+                    {SIMBOLO[x.gfs]} {SIGNIFICADO[x.gfs]}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="mt-2 text-sm text-tinta-2">
+            {ayer.value.nota} Fuente: {ayer.value.fuente}
+          </p>
+        </section>
+      )}
 
       <section aria-labelledby="e5">
         <h2 id="e5">Procedencia</h2>

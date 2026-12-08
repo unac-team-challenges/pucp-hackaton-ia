@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { Pronostico } from '../lib/contrato'
 import { pct, type Validacion } from '../lib/grafico'
+import { HechoAyer } from './Ayer'
 import { Contador } from './Contador'
 import { Previa } from './Previa'
 
@@ -37,7 +38,7 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
         Detrás de la frase hay un modelo de inteligencia artificial que afina el pronóstico global de 27 km a 3 km. Esto
         es lo que se puede comprobar.
       </p>
-      <ul class="mt-4 grid gap-6 sm:grid-cols-3">
+      <ul class="mt-4 grid gap-6 sm:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
         {v && (
           <li class="revelar border-l-2 border-fumiga pl-3">
             <p class="text-3xl font-bold">
@@ -67,6 +68,7 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
             </a>
           </li>
         )}
+        <HechoAyer />
         <li class="revelar border-l-2 border-tinta-2 pl-3">
           <p class="text-3xl font-bold">PUCP, 2025</p>
           <p class="mt-1">
