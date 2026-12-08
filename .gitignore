@@ -26,3 +26,6 @@ kaggle.json
 train/bench/out*/
 train/bench/submits*/
 pruebas/api/resultados.xml
+
+# store de pnpm (contenedores)
+.pnpm-store/

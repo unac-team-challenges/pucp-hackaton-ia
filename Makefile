@@ -41,5 +41,7 @@ contenedor:  ## demo + pytest dentro del contenedor, igual que en CI
 
 PLAYWRIGHT ?= mcr.microsoft.com/playwright:v1.65.2-noble
 web-contenedor:  ## E2E de la web (Playwright + axe) dentro de Podman, con la misma versión que web/package.json
-	podman run --rm --init --cpuset-cpus 0-3 --memory 3g --ipc=host --label proyecto=thetigers -v $(CURDIR):/repo:Z -w /repo/web $(PLAYWRIGHT) \
+	# node_modules y el store de pnpm van en volúmenes propios del contenedor: no tocan los del host ni entran al repo
+	podman run --rm --init --cpuset-cpus 0-3 --memory 3g --ipc=host --label proyecto=thetigers -v $(CURDIR):/repo:Z \
+	  -v /repo/web/node_modules -e npm_config_store_dir=/tmp/pnpm-store -w /repo/web $(PLAYWRIGHT) \
 	  bash -c "npm i -g -s pnpm@12.23.0 && pnpm install --frozen-lockfile && pnpm exec playwright test"
