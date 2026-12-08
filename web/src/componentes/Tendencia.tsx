@@ -148,14 +148,14 @@ export function Tendencia({
         Los 3 días de un vistazo
       </h2>
       <p class="mt-1 max-w-[60ch] text-tinta-2">
-        Las dos cosas que deciden si se puede fumigar, hora por hora. Cuando las dos líneas pasan por la franja verde,
-        es buena hora. Toca una hora para elegirla en toda la página.
+        Las dos cosas que deciden si se puede fumigar, hora por hora. Cuando las dos líneas pasan por la franja azul, es
+        buena hora. Toca una hora para elegirla en toda la página.
       </p>
       <div class="mt-4 grid grid-cols-3 gap-[3%] text-sm font-bold capitalize">
         {dias.slice(0, 3).map((d) => (
           <span key={d.fecha} class={d.fecha === fecha ? 'text-tinta' : 'text-tinta-2'}>
             {fechaCorta(d.fecha)}
-            <span class={`ml-1 font-normal normal-case ${d.ventana ? 'text-fumiga' : 'text-no'}`}>
+            <span class={`block font-normal normal-case sm:ml-1 sm:inline ${d.ventana ? 'text-fumiga' : 'text-no-tx'}`}>
               {d.ventana ? `${d.ventana[0]}–${d.ventana[1]} h` : 'sin hora buena'}
             </span>
           </span>
@@ -206,7 +206,7 @@ export function Tendencia({
           <>
             <b class="capitalize">{fechaCorta(ver.dia.fecha)}</b>, {etiquetaHora(ver.x.h)}: ΔT {coma(ver.x.dT)} °C ·
             viento {ver.x.v} km/h · {coma(ver.x.T)} °C · humedad {ver.x.RH} % ·{' '}
-            <b class={['text-fumiga', 'text-cuidado', 'text-no'][ver.x.c]}>
+            <b class={['text-fumiga', 'text-cuidado', 'text-no-tx'][ver.x.c]}>
               {SIMBOLO[ver.x.c]} {SIGNIFICADO[ver.x.c]}
             </b>
           </>
@@ -235,7 +235,7 @@ export function Tendencia({
                   <td class="px-2 py-1">{p.x.v}</td>
                   <td class="px-2 py-1">{coma(p.x.T)}</td>
                   <td class="px-2 py-1">{p.x.RH}</td>
-                  <td class={`px-2 py-1 ${['text-fumiga', 'text-cuidado', 'text-no'][p.x.c]}`}>
+                  <td class={`px-2 py-1 ${['text-fumiga', 'text-cuidado', 'text-no-tx'][p.x.c]}`}>
                     {SIMBOLO[p.x.c]} {SIGNIFICADO[p.x.c]}
                   </td>
                 </tr>

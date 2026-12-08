@@ -18,7 +18,7 @@ export function Dias({ dias, elegido, elegir }: { dias: Dia[]; elegido: string; 
           tarjeta={
             <>
               <span class="block font-bold capitalize">{fechaCorta(d.fecha)}</span>
-              <span class={`block ${d.ventana ? 'text-fumiga' : 'text-no'}`}>
+              <span class={`block ${d.ventana ? 'text-fumiga' : 'text-no-tx'}`}>
                 {d.ventana ? `Hora buena: ${d.texto}` : 'Sin hora buena'}
               </span>
               <span aria-hidden="true" class="mt-2 grid w-48 grid-cols-12 gap-px">

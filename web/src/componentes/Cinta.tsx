@@ -18,7 +18,7 @@ export function DetalleHora({ x }: { x: Dia['horas'][number] }) {
     >
       <p class="text-xl font-bold">
         A las {etiquetaHora(x.h)}:{' '}
-        <span class={['text-fumiga', 'text-cuidado', 'text-no'][x.c]}>
+        <span class={['text-fumiga', 'text-cuidado', 'text-no-tx'][x.c]}>
           {SIMBOLO[x.c]} {SIGNIFICADO[x.c]}
         </span>
       </p>
@@ -136,7 +136,7 @@ export function Cinta({ dia, hora, elegir }: { dia: Dia; hora?: number; elegir?:
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 12 12"
-                  class={`size-6 ${x.v > 15 ? 'text-no' : ''}`}
+                  class={`size-6 ${x.v > 15 ? 'text-no-tx' : ''}`}
                   data-flecha
                   style={{ rotate: `${x.d + 180}deg`, '--r': `${x.d + 180}deg`, '--i': i }}
                 >
@@ -150,7 +150,7 @@ export function Cinta({ dia, hora, elegir }: { dia: Dia; hora?: number; elegir?:
                   />
                 </svg>
               )}
-              <span aria-hidden="true" class={`text-sm leading-4 ${x.v > 15 ? 'font-bold text-no' : ''}`}>
+              <span aria-hidden="true" class={`text-sm leading-4 ${x.v > 15 ? 'font-bold text-no-tx' : ''}`}>
                 {x.v}
               </span>
             </li>

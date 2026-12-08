@@ -69,7 +69,7 @@ export function Estado({ ahora = new Date() }: { ahora?: Date }) {
       {cab}
       <h1 class="mt-6 text-[clamp(1.8rem,6vw,2.6rem)] font-bold leading-tight">Estado del sistema</h1>
       <p
-        class={`mt-2 text-lg font-bold ${e.frescura === 'fresco' ? 'text-fumiga' : e.frescura === 'viejo' ? 'text-cuidado' : 'text-no'}`}
+        class={`mt-2 text-lg font-bold ${e.frescura === 'fresco' ? 'text-fumiga' : e.frescura === 'viejo' ? 'text-cuidado' : 'text-no-tx'}`}
       >
         {e.frescura === 'fresco' ? '✔ Al día' : e.frescura === 'viejo' ? '! Atrasado' : '✕ Sin actualizar'}: el
         pronóstico tiene {e.horas} h.

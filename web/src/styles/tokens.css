@@ -11,6 +11,7 @@
   --fumiga: light-dark(#1f5fa6, #7cc4f2); /* azul glaciar */
   --cuidado: light-dark(#8a600a, #e8bf5a); /* dorado */
   --no: light-dark(#2a3038, #5d6774); /* granito, siempre rayado */
+  --no-tx: light-dark(#2a3038, #d3dbe3); /* «no» como texto: legible en oscuro */
   --global: light-dark(#5f6c79, #8492a0);
   --hielo: light-dark(#2f6f9f, #a9d8f5); /* foco, enlaces y citas */
   --tono: var(--fumiga); /* lo pone la página según la hora elegida */

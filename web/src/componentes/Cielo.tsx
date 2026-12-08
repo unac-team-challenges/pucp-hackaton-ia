@@ -7,7 +7,7 @@ const TRAZO = ['var(--fumiga-cielo)', 'var(--cuidado-cielo)', 'var(--no-cielo)']
 
 /**
  * La portada: el cielo de la hora elegida sobre la Cordillera Blanca, con el arco del sol de 6:00 a 18:00 pintado según
- * la regla (verde fumiga, ámbar con cuidado, rojo rayado no). Tocar o pasar por un tramo elige esa hora. Es la misma
+ * la regla (azul fumiga, dorado con cuidado, granito rayado no). Tocar o pasar por un tramo elige esa hora. Es la misma
  * información que la cinta (que es la versión accesible): por eso el dibujo va con aria-hidden.
  */
 export function Cielo({

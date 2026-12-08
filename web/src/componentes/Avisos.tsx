@@ -6,7 +6,7 @@ export function Avisos({ e, children }: { e: ReturnType<typeof estado>; children
   return (
     <>
       {e.frescura === 'muy_viejo' ? (
-        <p class="rounded-2xl bg-suelo p-4 text-xl font-bold text-no" role="alert">
+        <p class="rounded-2xl bg-suelo p-4 text-xl font-bold text-no-tx" role="alert">
           El pronóstico tiene {e.horas} h: no lo uses para decidir hoy.
         </p>
       ) : (

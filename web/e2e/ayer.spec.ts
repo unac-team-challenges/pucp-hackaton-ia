@@ -30,7 +30,7 @@ test('sello «ayer» bajo la respuesta y el hecho vivo en «Cómo lo sabemos»',
   const hecho = page.locator('#ayer')
   await expect(hecho).toBeInViewport()
   await expect(hecho).toContainText('11 de 11')
-  await expect(hecho).toContainText('Con la clase exacta (verde, ámbar o rojo): 8 y 4')
+  await expect(hecho).toContainText('Con la clase exacta (fumiga, con cuidado o no): 8 y 4')
   await expect(hecho).toContainText('no el pronóstico publicado el día anterior')
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])

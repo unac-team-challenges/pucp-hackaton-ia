@@ -80,7 +80,7 @@ export function HechoAyer({ a = ayer.value }: { a?: Ayer | null }) {
       </p>
       <p class="mt-1">
         horas de ayer ({fechaCorta(a.fecha)}) en que la decisión del modelo (fumigar o no) coincidió con lo medido en{' '}
-        {lugar}. El pronóstico global: {r.acierto_gfs} de {r.n}. Con la clase exacta (verde, ámbar o rojo):{' '}
+        {lugar}. El pronóstico global: {r.acierto_gfs} de {r.n}. Con la clase exacta (fumiga, con cuidado o no):{' '}
         {exactas(a, 'modelo')} y {exactas(a, 'gfs')}.
       </p>
       <FilasAyer a={a} />

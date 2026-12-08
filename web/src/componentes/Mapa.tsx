@@ -512,7 +512,7 @@ export function Mapa({
         ) : (
           <>
             <p class="mt-2 text-sm text-tinta-2">
-              Verde en el {pct(verdes(clase))} de la región según {quien}.
+              Se puede fumigar en el {pct(verdes(clase))} de la región según {quien}.
               {hayGfs &&
                 hora.clase_gfs &&
                 ` A esta hora, el modelo cambia la clase en el ${pct(cambio(hora.clase, hora.clase_gfs))} de las celdas.`}

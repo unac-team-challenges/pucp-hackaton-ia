@@ -78,7 +78,7 @@ export function Afiche({ id, ahora = new Date() }: { id: string; ahora?: Date })
         <section key={d.fecha} aria-labelledby={`d-${d.fecha}`} class="mt-6 border-t border-surco pt-3">
           <h2 id={`d-${d.fecha}`} class="flex flex-wrap items-baseline gap-x-3 text-xl font-bold">
             <span class="first-letter:uppercase">{fechaCorta(d.fecha)}</span>
-            <span class={d.ventana ? 'text-fumiga' : 'text-no'}>
+            <span class={d.ventana ? 'text-fumiga' : 'text-no-tx'}>
               {d.ventana ? `✔ Fumiga ${d.texto}` : '✕ No hay hora buena'}
             </span>
           </h2>
