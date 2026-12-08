@@ -5,6 +5,7 @@ import { Asistente } from './componentes/Asistente'
 import { Avisos } from './componentes/Avisos'
 import { SelloAyer } from './componentes/Ayer'
 import { Fondo, Indice } from './componentes/Capas'
+import { Chacra } from './componentes/Chacra'
 import { Cielo } from './componentes/Cielo'
 import { Ciencia } from './componentes/Ciencia'
 import { Cinta, DetalleHora } from './componentes/Cinta'
@@ -276,6 +277,11 @@ export function App({ ahora: fija }: { ahora?: Date }) {
       {vivo && pb && (
         <div class="capa mt-10">
           <Consejos dias={pb.dias} fecha={dia.fecha} hoy={l.fecha} />
+        </div>
+      )}
+      {vivo && pb && (
+        <div class="capa mt-6">
+          <Chacra pueblos={pueblos} abrirMapa={abrirMapa} />
         </div>
       )}
       {vivo && pb && (

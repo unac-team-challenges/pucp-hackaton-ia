@@ -771,15 +771,23 @@ select {
   vector-effect: non-scaling-stroke;
 }
 .flujo-base {
-  stroke: rgb(11 22 34 / 0.4);
-  stroke-width: 3;
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1.5;
+}
+/* el tramo que corre: halo oscuro debajo y blanco encima, se lee sobre satélite y sobre colores claros */
+.flujo-halo,
+.flujo-tramo {
+  stroke-dasharray: 0.3 0.7;
+  stroke-dashoffset: 1;
+  animation: fluir 2s linear infinite;
+}
+.flujo-halo {
+  stroke: rgb(11 22 34 / 0.55);
+  stroke-width: 5.5;
 }
 .flujo-tramo {
   stroke: #fff;
-  stroke-width: 2.5;
-  stroke-dasharray: 0.35 0.65;
-  stroke-dashoffset: 1;
-  animation: fluir 2s linear infinite;
+  stroke-width: 3;
 }
 @keyframes fluir {
   to {
@@ -787,6 +795,7 @@ select {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .flujo-halo,
   .flujo-tramo {
     animation: none;
     stroke-dasharray: none;
@@ -844,4 +853,24 @@ select {
   .marcador-barrido {
     display: none;
   }
+}
+
+.conocer > summary::before {
+  content: none;
+}
+.conocer > summary > span {
+  transition: rotate 200ms;
+}
+.conocer[open] > summary > span {
+  rotate: 90deg;
+}
+
+/* Páginas de texto (términos, estado): cada parte en su hoja, legible sobre el fondo de montañas. */
+.hoja > section {
+  @apply mt-5 rounded-3xl border border-surco p-5 sm:p-7;
+  background: color-mix(in oklab, var(--suelo) 93%, transparent);
+  box-shadow: 0 18px 40px -28px rgb(11 22 34 / 0.45);
+}
+.hoja > section > h2:first-child {
+  @apply mt-0;
 }

@@ -105,32 +105,28 @@
   @apply border-b border-surco py-1 pr-2;
 }
 
-/* Movimiento ligado al scroll: solo opacity y transform, solo si el navegador lo soporta y la persona no pidió menos movimiento. */
+/* Las partes como tarjetas sobre el fondo vivo (igual que el manual): el texto nunca queda encima de las montañas.
+   La entrada al bajar termina pronto (cover 15 %), así la última parte se ve entera aunque ya no haya más página. */
+.como > section {
+  @apply mt-5 rounded-3xl border border-surco p-5 sm:p-7;
+  background: color-mix(in oklab, var(--suelo) 93%, transparent);
+  box-shadow: 0 18px 40px -28px rgb(11 22 34 / 0.45);
+}
+.como > section > h2:first-child {
+  @apply mt-0;
+}
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .al-scroll {
-      animation: aparecer linear both;
+      animation: subir-tarjeta linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 30%;
-    }
-    .fondo {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(180deg, transparent, color-mix(in oklch, var(--fumiga) 14%, transparent));
-      animation: hacia-verde linear both;
-      animation-timeline: scroll(root);
+      animation-range: entry 0% entry 90%;
     }
   }
 }
-@keyframes aparecer {
+@keyframes subir-tarjeta {
   from {
-    opacity: 0;
-    transform: translateY(1.5rem);
-  }
-}
-@keyframes hacia-verde {
-  from {
-    opacity: 0;
+    opacity: 0.4;
+    translate: 0 1.5rem;
   }
 }

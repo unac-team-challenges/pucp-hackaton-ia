@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 export const SECCIONES = [
   ['t-hoy', 'Hoy'],
   ['t-consejos', 'Consejos'],
+  ['t-chacra', 'Tu chacra'],
   ['t-cinta', 'Hora por hora'],
   ['t-tendencia', '3 días'],
   ['t-zona', 'Mapa'],

@@ -6,6 +6,8 @@ import { miles } from '../lib/grafico'
 import { cambio, celdaEn, cono, sombreado } from '../lib/mapa'
 import { etiquetaHora, rumbo, SIGNIFICADO, SIMBOLO } from '../lib/texto'
 import { type Grilla, horaDe, type Muestra, muestreadores } from '../lib/viento'
+import { irA } from './Capas'
+import { fijarChacra } from './Chacra'
 import { Icono, type NombreIcono } from './Icono'
 import type { MapaReal } from './MapaReal'
 import type { Relieve3D } from './Relieve3D'
@@ -702,6 +704,18 @@ export function Mapa({
             <p aria-live="polite" class="mt-2 min-h-11 rounded-md border border-surco p-2 text-sm">
               {lectura}
             </p>
+            {celda !== null && (
+              <button
+                type="button"
+                class="boton mt-2 min-h-11 rounded-full bg-tinta px-5 font-bold text-suelo"
+                onClick={() => {
+                  fijarChacra(celda)
+                  irA('t-chacra')
+                }}
+              >
+                Ver las horas de esta chacra en los 3 días
+              </button>
+            )}
             {capa === 'plano' && !deriva && (
               <p class="text-sm text-tinta-2">
                 En {pueblo.nombre} casi no hay viento a esa hora: no se dibuja el cono.

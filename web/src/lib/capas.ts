@@ -210,18 +210,30 @@ export function pintarVariable(
           dy = (Math.sin(ang) * largo) / 2
         if (fase !== undefined) {
           // trazo tenue de toda la celda y un tramo brillante que corre hacia donde sopla
-          c.globalAlpha = 0.3
+          c.globalAlpha = 0.25
           c.beginPath()
           c.moveTo(cx - dx, cy - dy)
           c.lineTo(cx + dx, cy + dy)
           c.stroke()
-          c.globalAlpha = 0.95
-          const t0 = Math.max(0, fase - 0.35),
-            t1 = fase
-          c.beginPath()
-          c.moveTo(cx - dx + 2 * dx * t0, cy - dy + 2 * dy * t0)
-          c.lineTo(cx - dx + 2 * dx * t1, cy - dy + 2 * dy * t1)
-          c.stroke()
+          const t0 = Math.max(0, Math.min(1, fase - 0.35)),
+            t1 = Math.min(1, fase)
+          if (t1 > t0) {
+            const ancho = c.lineWidth
+            for (const [color, w, al] of [
+              ['rgb(11 22 34)', ancho * 2.6, 0.5],
+              [tinta, ancho * 1.6, 1],
+            ] as const) {
+              c.strokeStyle = color
+              c.lineWidth = w
+              c.globalAlpha = al
+              c.beginPath()
+              c.moveTo(cx - dx + 2 * dx * t0, cy - dy + 2 * dy * t0)
+              c.lineTo(cx - dx + 2 * dx * t1, cy - dy + 2 * dy * t1)
+              c.stroke()
+            }
+            c.strokeStyle = tinta
+            c.lineWidth = ancho
+          }
           continue
         }
         c.beginPath()
@@ -262,8 +274,9 @@ export function flujoSvg(g: Grilla, k: number): string {
         dy = (Math.sin(ang) * largo) / 2
       const d = `M${(cx - dx).toFixed(2)} ${(cy - dy).toFixed(2)}L${(cx + dx).toFixed(2)} ${(cy + dy).toFixed(2)}`
       const dur = Math.max(0.5, 3 - vel / 8).toFixed(2)
+      const t = `animation-duration:${dur}s;animation-delay:-${((i * 7 + j * 3) % 10) / 10}s`
       partes.push(
-        `<path d="${d}" class="flujo-base"/><path d="${d}" pathLength="1" class="flujo-tramo" style="animation-duration:${dur}s;animation-delay:-${((i * 7 + j * 3) % 10) / 10}s"/>`,
+        `<path d="${d}" class="flujo-base"/>${['flujo-halo', 'flujo-tramo'].map((c) => `<path d="${d}" pathLength="1" class="${c}" style="${t}"/>`).join('')}`,
       )
     }
   return partes.join('')

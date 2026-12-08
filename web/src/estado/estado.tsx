@@ -28,20 +28,10 @@ export function Estado({ ahora = new Date() }: { ahora?: Date }) {
     cargar().then(setP, (e: Error) => setErr(e.message))
     cargarAyer()
   }, [])
-  const cab = (
-    <nav class="flex gap-2">
-      <a class="min-h-12 rounded-md border border-surco px-3 leading-[3rem]" href="/">
-        Volver a la página
-      </a>
-    </nav>
-  )
   if (err)
     return (
       <main class="mx-auto max-w-3xl p-4">
-        {cab}
-        <p role="alert" class="mt-6">
-          {err}
-        </p>
+        <p role="alert">{err}</p>
       </main>
     )
   if (!p)
@@ -66,9 +56,8 @@ export function Estado({ ahora = new Date() }: { ahora?: Date }) {
     ],
   ]
   return (
-    <main class="estado mx-auto max-w-3xl p-4">
-      {cab}
-      <h1 class="mt-6 text-[clamp(1.8rem,6vw,2.6rem)] font-bold leading-tight">Estado del sistema</h1>
+    <main class="estado hoja mx-auto max-w-3xl p-4 pb-16">
+      <h1 class="mt-2 text-[clamp(1.8rem,6vw,2.6rem)] font-bold leading-tight">Estado del sistema</h1>
       <p
         class={`mt-2 text-lg font-bold ${e.frescura === 'fresco' ? 'text-fumiga' : e.frescura === 'viejo' ? 'text-cuidado' : 'text-no-tx'}`}
       >

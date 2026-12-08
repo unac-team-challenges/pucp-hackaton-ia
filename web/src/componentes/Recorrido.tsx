@@ -173,7 +173,7 @@ function Paseo() {
       transition: reducido() ? 'none' : 'top 350ms, left 350ms',
     }
   }
-  const btn = 'min-h-11 rounded-md px-4 outline-hielo focus-visible:outline-2 focus-visible:outline-offset-2'
+  const btn = 'min-h-11 rounded-full px-5 outline-hielo focus-visible:outline-2 focus-visible:outline-offset-2'
   return (
     <>
       {/* aria-hidden: solo decora; el fondo absorbe los toques para no cerrar ni tocar la página por error */}

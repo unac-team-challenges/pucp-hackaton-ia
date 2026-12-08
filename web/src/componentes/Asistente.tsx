@@ -143,6 +143,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
               value={texto}
               onInput={(e) => setTexto((e.target as HTMLInputElement).value)}
               placeholder="Escribe tu pregunta…"
+              maxLength={300}
               autocomplete="off"
               class="min-h-11 min-w-0 flex-1 rounded-full border border-surco bg-suelo px-4"
             />

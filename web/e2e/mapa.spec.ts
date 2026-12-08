@@ -236,3 +236,16 @@ test('«Ver el día»: la hora del mapa avanza sola hasta las 5 de la tarde y se
   await page.getByText('Temperatura', { exact: true }).first().click()
   await expect(page.locator('svg.barrido g').first()).toBeAttached()
 })
+
+test('tu chacra: tocar un cuadro del mapa da sus horas de los 3 días frente al pueblo, y se recuerda', async ({
+  page,
+}) => {
+  await conMapa(page)
+  await page.getByRole('img', { name: /^Mapa de 3 km/ }).click({ position: { x: 40, y: 60 } })
+  await page.getByRole('button', { name: 'Ver las horas de esta chacra en los 3 días' }).click()
+  const s = page.locator('section[aria-labelledby="t-chacra"]')
+  await expect(s.getByRole('img', { name: /^Corte del terreno: .+ y tu chacra a/ })).toBeVisible()
+  await expect(s.getByRole('img', { name: /^Tu chacra, / })).toHaveCount(3)
+  await page.reload()
+  await expect(s.getByRole('img', { name: /^Tu chacra, / })).toHaveCount(3)
+})

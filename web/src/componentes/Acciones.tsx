@@ -95,7 +95,7 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
       <dialog
         ref={dialogo}
         aria-labelledby="t-qr"
-        class="m-auto max-w-[min(22rem,92vw)] rounded-md border border-surco bg-suelo p-4 text-tinta backdrop:bg-black/50"
+        class="m-auto max-w-[min(22rem,92vw)] rounded-2xl border border-surco bg-suelo p-4 text-tinta backdrop:bg-black/50"
       >
         <h2 id="t-qr" class="font-bold">
           {pueblo.nombre}: escanéalo con otro teléfono
@@ -106,7 +106,7 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
         </div>
         <p class="mt-2 text-sm break-all text-tinta-2">{enlace()}</p>
         <form method="dialog" class="mt-3">
-          <button type="submit" class="min-h-11 w-full rounded-md border border-surco px-3">
+          <button type="submit" class="min-h-11 w-full rounded-full border border-surco px-3">
             Cerrar
           </button>
         </form>

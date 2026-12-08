@@ -48,7 +48,7 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
               de las horas acertadas al compararlo con {v.estaciones.length} estaciones reales (julio 2024 a marzo
               2025). El pronóstico global: {pct(v.total.acierto_gfs)}.
             </p>
-            <a class="mt-1 inline-block min-h-6 underline" href="/como-funciona.html">
+            <a class="mt-1 inline-flex min-h-11 items-center underline underline-offset-4" href="/como-funciona.html">
               Ver estación por estación
             </a>
           </li>
@@ -92,7 +92,7 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
             }
           >
             <a
-              class="boton inline-flex min-h-11 items-center rounded-md border border-tinta px-3 font-bold"
+              class="boton inline-flex min-h-11 items-center rounded-full border border-tinta px-5 font-bold"
               href={PAPER.url}
               target="_blank"
               rel="noopener"

@@ -44,10 +44,10 @@ export function Afiche({ id, ahora = new Date() }: { id: string; ahora?: Date })
   return (
     <main class="afiche mx-auto p-4">
       <nav class="no-imprimir mb-6 flex flex-wrap gap-2">
-        <a class="min-h-12 rounded-md border border-surco px-3 leading-[3rem]" href={`/?pueblo=${pb.id}`}>
+        <a class="boton min-h-12 rounded-full border border-surco px-5 leading-[3rem]" href={`/?pueblo=${pb.id}`}>
           Volver a la página
         </a>
-        <button type="button" class="min-h-12 rounded-md border border-surco px-3" onClick={() => print()}>
+        <button type="button" class="boton min-h-12 rounded-full border border-surco px-5" onClick={() => print()}>
           Imprimir
         </button>
       </nav>

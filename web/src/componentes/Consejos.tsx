@@ -1,6 +1,16 @@
 import { consejos } from '../lib/consejos'
 import type { Dia } from '../lib/contrato'
+import { FUENTES } from '../lib/fuentes'
 import { Cita } from './Cita'
+
+// «Conocer más»: casos y estudios donde pasó lo mismo, para que el consejo no sea solo nuestra palabra
+const CASOS: Record<string, string[]> = {
+  'hoy-no': ['nepena', 'unasam', 'minsa'],
+  mejor: ['senasa', 'grdc'],
+  temprano: ['grdc', 'cip-dss'],
+  calma: ['ndsu', 'wageningen'],
+  global: ['mateo', 'cip-percepciones'],
+}
 
 const ICONO = { bien: '✔', ojo: '!', dato: 'i' } as const
 // Un dibujo por consejo para entenderlo de un vistazo (64×64, trazo del color del texto, acentos en los tokens).
@@ -70,7 +80,7 @@ export function Consejos({ dias, fecha, hoy }: { dias: Dia[]; fecha: string; hoy
       <h2 id="t-consejos" class="text-xl font-bold">
         Lo que te recomendamos
       </h2>
-      <ul class="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+      <ul class="mt-3 grid items-start gap-2 md:grid-cols-2 xl:grid-cols-3">
         {c.map((x) => (
           <li key={x.id} class="flex items-start gap-3 levanta rounded-2xl border border-surco bg-suelo p-3">
             <span aria-hidden="true" class="relative shrink-0 rounded-xl bg-suelo-2 p-1.5">
@@ -91,10 +101,39 @@ export function Consejos({ dias, fecha, hoy }: { dias: Dia[]; fecha: string; hoy
                 {ICONO[x.tono]}
               </span>
             </span>
-            <p>
-              {x.texto}
-              <Cita id={x.fuente} />
-            </p>
+            <div class="min-w-0">
+              <p>
+                {x.texto}
+                <Cita id={x.fuente} />
+              </p>
+              <details class="conocer mt-2">
+                <summary class="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 rounded-full border border-surco px-3 text-sm font-bold">
+                  Conocer más <span aria-hidden="true">→</span>
+                </summary>
+                <ul class="mt-3 space-y-3">
+                  {[...new Set([x.fuente, ...(CASOS[x.id] ?? [])])]
+                    .map((id) => FUENTES.find((f) => f.id === id))
+                    .filter((f) => f !== undefined)
+                    .map((f) => (
+                      <li key={f.id} class="border-l-[3px] border-hielo pl-3 text-sm">
+                        <p class="text-xs text-tinta-2">
+                          <b class="text-tinta">{f.quien}</b> ({f.tipo.charAt(0).toLowerCase() + f.tipo.slice(1)})
+                        </p>
+                        <p class="mt-0.5">{f.dice}</p>
+                        <a
+                          class="mt-1 inline-flex min-h-9 items-center gap-1 font-bold underline"
+                          href={f.url}
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          Leer «{f.titulo}»<span aria-hidden="true"> ↗</span>
+                          <span class="sr-only"> (se abre en otra pestaña)</span>
+                        </a>
+                      </li>
+                    ))}
+                </ul>
+              </details>
+            </div>
           </li>
         ))}
       </ul>

@@ -17,14 +17,15 @@
     <script type="module" src="/src/como/como.ts"></script>
   </head>
   <body>
-    <div class="fondo" aria-hidden="true"></div>
-    <main class="como mx-auto max-w-3xl p-4">
-      <nav class="flex gap-2">
-        <a class="min-h-12 rounded-md border border-surco px-3 leading-[3rem]" href="/">Volver a la página</a>
-        <a class="min-h-12 rounded-md border border-surco px-3 leading-[3rem]" href="/manual.html">Manual</a>
-      </nav>
-      <h1 class="mt-6 text-[clamp(1.8rem,6vw,2.8rem)] font-bold leading-tight text-balance">Cómo funciona</h1>
-      <p class="text-tinta-2">En 5 pasos, de la nube de datos a la hora de fumigar.</p>
+    <main class="como mx-auto max-w-3xl p-4 pb-24">
+      <header class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-[clamp(1.8rem,6vw,2.8rem)] font-bold leading-tight text-balance">Cómo funciona</h1>
+        <nav class="flex gap-2 print:hidden">
+          <a class="boton min-h-10 rounded-full border border-surco bg-suelo px-4 text-sm leading-10" href="/">Volver a la página</a>
+          <a class="boton min-h-10 rounded-full border border-surco bg-suelo px-4 text-sm leading-10" href="/manual.html">Manual</a>
+        </nav>
+      </header>
+      <p class="mt-1 text-tinta-2">En 5 pasos, de la nube de datos a la hora de fumigar.</p>
 
       <section class="al-scroll">
         <h2>1. El pronóstico global ve el valle borroso</h2>
@@ -50,7 +51,7 @@
           y sin supercomputadora. Nosotros la llevamos a una decisión diaria del campo.
         </p>
         <p class="mt-3">
-          <a class="inline-flex min-h-12 items-center rounded-md border border-tinta px-3 font-bold" href="https://doi.org/10.1016/j.aiig.2025.100143" target="_blank" rel="noopener">Leer el paper<span class="sr-only"> (se abre en otra pestaña)</span></a>
+          <a class="boton inline-flex min-h-12 items-center rounded-full border border-tinta px-5 font-bold" href="https://doi.org/10.1016/j.aiig.2025.100143" target="_blank" rel="noopener">Leer el paper<span class="sr-only"> (se abre en otra pestaña)</span></a>
         </p>
         <p class="mt-2 text-sm text-tinta-2">
           Carhuancho, Villanueva, Yarlequé y Príncipe (2025). Generating high-resolution climate data in the Andes using
