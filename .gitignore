@@ -3,10 +3,14 @@ data/*
 !data/README.md
 *.npz
 *.csv
+!app/tests/datos/*.csv
+!models/*.npz
+!app/datos_demo/*.npz
 
 # Caché del GFS y salidas del producto
 gfs_cache.npz
-salidas/
+**/salidas/*
+!app/salidas/confianza.json
 
 # Python
 __pycache__/
@@ -22,3 +26,7 @@ kaggle.json
 # Salidas del entrenamiento (train/bench): se regeneran, no se suben
 train/bench/out*/
 train/bench/submits*/
+app/pruebas/api/resultados.xml
+
+# store de pnpm (contenedores)
+.pnpm-store/

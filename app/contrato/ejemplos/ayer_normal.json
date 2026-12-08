@@ -1,0 +1,160 @@
+{
+ "version": "1",
+ "fecha": "2026-12-07",
+ "estacion": {
+  "id": "SPHZ",
+  "nombre": "Aeropuerto de Anta",
+  "alt": 2760,
+  "lat": -9.347,
+  "lon": -77.598
+ },
+ "horas": [
+  {
+   "h": 6,
+   "obs": {
+    "T": 13.0,
+    "HR": 88,
+    "v": 2,
+    "d": null,
+    "clase": 1
+   },
+   "modelo": 1,
+   "gfs": 1
+  },
+  {
+   "h": 7,
+   "obs": {
+    "T": 13.0,
+    "HR": 94,
+    "v": 4,
+    "d": null,
+    "clase": 1
+   },
+   "modelo": 1,
+   "gfs": 1
+  },
+  {
+   "h": 8,
+   "obs": {
+    "T": 14.0,
+    "HR": 88,
+    "v": 7,
+    "d": 340,
+    "clase": 1
+   },
+   "modelo": 1,
+   "gfs": 0
+  },
+  {
+   "h": 9,
+   "obs": {
+    "T": 17.0,
+    "HR": 77,
+    "v": 11,
+    "d": 0,
+    "clase": 0
+   },
+   "modelo": 0,
+   "gfs": 0
+  },
+  {
+   "h": 10,
+   "obs": {
+    "T": 19.0,
+    "HR": 60,
+    "v": 15,
+    "d": 0,
+    "clase": 0
+   },
+   "modelo": 0,
+   "gfs": 0
+  },
+  {
+   "h": 11,
+   "obs": {
+    "T": 21.0,
+    "HR": 49,
+    "v": 20,
+    "d": 350,
+    "clase": 2
+   },
+   "modelo": 1,
+   "gfs": 0
+  },
+  {
+   "h": 12,
+   "obs": {
+    "T": 23.0,
+    "HR": 47,
+    "v": 22,
+    "d": 0,
+    "clase": 2
+   },
+   "modelo": 2,
+   "gfs": 0
+  },
+  {
+   "h": 13,
+   "obs": {
+    "T": 23.0,
+    "HR": 44,
+    "v": 19,
+    "d": 10,
+    "clase": 1
+   },
+   "modelo": 2,
+   "gfs": 0
+  },
+  {
+   "h": 14,
+   "obs": {
+    "T": 23.0,
+    "HR": 47,
+    "v": 24,
+    "d": 10,
+    "clase": 2
+   },
+   "modelo": 2,
+   "gfs": 0
+  },
+  {
+   "h": 15,
+   "obs": {
+    "T": 21.0,
+    "HR": 56,
+    "v": 19,
+    "d": 0,
+    "clase": 1
+   },
+   "modelo": 2,
+   "gfs": 0
+  },
+  {
+   "h": 16,
+   "obs": {
+    "T": 18.0,
+    "HR": 64,
+    "v": 31,
+    "d": 330,
+    "clase": 2
+   },
+   "modelo": 2,
+   "gfs": 0
+  },
+  {
+   "h": 17,
+   "obs": null,
+   "modelo": 1,
+   "gfs": 1
+  }
+ ],
+ "resumen": {
+  "n": 11,
+  "acierto_modelo": 11,
+  "acierto_gfs": 4,
+  "criterio": "acierto = misma decisión que la estación: verde (fumigar) o no verde"
+ },
+ "fuente": "METAR de SPHZ: NOAA (aviationweather.gov). Modelo y GFS (NOAA vía Open-Meteo): esta corrida.",
+ "nota": "Repaso, no pronóstico: comparamos lo que midió ayer el aeropuerto de Anta con lo que el modelo y el GFS dicen para esas mismas horas, calculado hoy con el GFS más reciente. No es el pronóstico que se publicó el día anterior. Es una sola estación y un solo día: sirve para ver cómo va, no para medir el acierto del modelo.",
+ "generado_utc": "2026-12-08T14:00:00Z"
+}

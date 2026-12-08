@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/unac-team-challenges/pucp-hackaton-ia/contrato/pronostico.schema.json",
+  "title": "Contrato v1 de «¿A qué hora fumigo hoy?»",
+  "description": "Archivos estáticos que publica el motor (app/) y lee la web (web/). Horas en UTC como 'AAAAMMDDHH'; 'h' de cada hora y fechas en hora de Lima (UTC-5). Clases: 0 = verde (fumiga), 1 = ámbar (con cuidado), 2 = rojo (no). Viento en km/h; 'd' = dirección de donde viene, en grados (0 = norte, 90 = este).",
+  "$ref": "#/$defs/pronostico",
+  "$defs": {
+    "hora_utc": { "type": "string", "pattern": "^[0-9]{10}$" },
+    "clase": { "enum": [0, 1, 2] },
+    "ventana": {
+      "description": "Tramo verde continuo más largo del día: [desde, hasta) en hora de Lima, o null si no hay.",
+      "oneOf": [
+        { "type": "null" },
+        { "type": "array", "prefixItems": [{ "type": "integer", "minimum": 0, "maximum": 23 }, { "type": "integer", "minimum": 1, "maximum": 24 }], "items": false, "minItems": 2 }
+      ]
+    },
+    "hora": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["h", "c", "cg", "dT", "v", "d", "T", "RH"],
+      "properties": {
+        "h": { "type": "integer", "minimum": 0, "maximum": 23, "description": "Hora de Lima" },
+        "c": { "$ref": "#/$defs/clase", "description": "Clase con nuestro modelo" },
+        "cg": { "$ref": "#/$defs/clase", "description": "Clase con el GFS crudo (27 km), para comparar" },
+        "dT": { "type": "number", "minimum": -5, "maximum": 40, "description": "ΔT = T − bulbo húmedo (°C), corregido por la presión de la cota" },
+        "v": { "type": "number", "minimum": 0, "maximum": 150, "description": "Viento a 10 m (km/h)" },
+        "d": { "type": "integer", "minimum": 0, "maximum": 359, "description": "Dirección de donde viene el viento (grados)" },
+        "T": { "type": "number", "minimum": -30, "maximum": 50, "description": "Temperatura a 2 m (°C)" },
+        "RH": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Humedad relativa (%)" }
+      }
+    },
+    "dia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fecha", "ventana", "ventana_gfs", "texto", "texto_gfs", "motivo", "horas"],
+      "properties": {
+        "fecha": { "type": "string", "format": "date" },
+        "ventana": { "$ref": "#/$defs/ventana" },
+        "ventana_gfs": { "$ref": "#/$defs/ventana" },
+        "texto": { "type": "string" },
+        "texto_gfs": { "type": "string" },
+        "motivo": { "type": "string", "description": "Por qué deja de ser verde (vacío si todo el día es verde)" },
+        "horas": { "type": "array", "items": { "$ref": "#/$defs/hora" }, "minItems": 1, "maxItems": 24 }
+      }
+    },
+    "pueblo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nombre", "lat", "lon", "pixel", "alt_pixel", "confianza", "dias"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z_]+$" },
+        "nombre": { "type": "string" },
+        "lat": { "type": "number", "minimum": -11, "maximum": -8 },
+        "lon": { "type": "number", "minimum": -79, "maximum": -76 },
+        "pixel": { "type": "array", "prefixItems": [{ "type": "integer", "minimum": 0, "maximum": 69 }, { "type": "integer", "minimum": 0, "maximum": 34 }], "items": false, "minItems": 2 },
+        "alt_pixel": { "type": "integer", "minimum": 0, "maximum": 7000 },
+        "confianza": { "type": ["object", "null"], "description": "Acierto medido (app/salidas/confianza.json)" },
+        "dias": { "type": "array", "items": { "$ref": "#/$defs/dia" } }
+      }
+    },
+    "regla": {
+      "type": "object",
+      "required": ["verde", "ambar", "horas_lima"],
+      "properties": {
+        "verde": { "type": "object", "required": ["dT_min", "dT_max", "v_min", "v_max"] },
+        "ambar": { "type": "object", "required": ["dT_max", "v_max"] },
+        "horas_lima": { "type": "array", "items": { "type": "integer" } }
+      }
+    },
+    "pronostico": {
+      "type": "object",
+      "required": ["version", "generado_utc", "descargado_utc", "horas_utc", "segundos", "fuera_rango", "huellas", "modelo", "regla", "atribucion", "pueblos"],
+      "properties": {
+        "version": { "const": "1" },
+        "generado_utc": { "type": "string", "format": "date-time" },
+        "descargado_utc": { "$ref": "#/$defs/hora_utc" },
+        "horas_utc": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/hora_utc" }, { "$ref": "#/$defs/hora_utc" }], "items": false, "minItems": 2 },
+        "segundos": { "type": "number", "minimum": 0 },
+        "fuera_rango": { "type": "object", "required": ["RH", "T", "U", "V"], "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
+        "huellas": { "type": "array", "items": { "type": "string" } },
+        "modelo": { "type": "object" },
+        "regla": { "$ref": "#/$defs/regla" },
+        "atribucion": { "type": "string" },
+        "pueblos": { "type": "object", "additionalProperties": { "$ref": "#/$defs/pueblo" }, "minProperties": 1 }
+      }
+    },
+    "grilla": {
+      "description": "Campo del modelo para el mapa y las partículas. Fila 0 = sur (WRF) y columna 0 = oeste. 'clase' es una cadena de filas×columnas dígitos 0/1/2; u, v en décimas de m/s; T en décimas de °C. 'gfs' trae el viento crudo a 0,25° (fila 0 = norte) para el comparador.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "filas", "columnas", "lat", "lon", "dem", "horas", "gfs"],
+      "properties": {
+        "version": { "const": "1" },
+        "filas": { "const": 70 },
+        "columnas": { "const": 35 },
+        "lat": { "type": "array", "items": { "type": "number" }, "minItems": 70, "maxItems": 70 },
+        "lon": { "type": "array", "items": { "type": "number" }, "minItems": 35, "maxItems": 35 },
+        "dem": { "type": "array", "items": { "type": "integer" }, "minItems": 2450, "maxItems": 2450 },
+        "horas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["t", "clase", "u", "v", "T"],
+            "properties": {
+              "t": { "$ref": "#/$defs/hora_utc" },
+              "clase": { "type": "string", "pattern": "^[012]{2450}$" },
+              "clase_gfs": { "type": "string", "pattern": "^[012]{2450}$", "description": "Opcional: la misma regla sobre el GFS interpolado a 3 km (comparador del mapa)." },
+              "u": { "type": "array", "items": { "type": "integer" }, "minItems": 2450, "maxItems": 2450 },
+              "v": { "type": "array", "items": { "type": "integer" }, "minItems": 2450, "maxItems": 2450 },
+              "T": { "type": "array", "items": { "type": "integer" }, "minItems": 2450, "maxItems": 2450 }
+            }
+          }
+        },
+        "gfs": {
+          "type": "object",
+          "required": ["filas", "columnas", "lat", "lon", "horas"],
+          "properties": {
+            "filas": { "const": 17 },
+            "columnas": { "const": 13 },
+            "lat": { "type": "array", "items": { "type": "number" } },
+            "lon": { "type": "array", "items": { "type": "number" } },
+            "horas": { "type": "array", "items": { "type": "object", "required": ["t", "u", "v"] } }
+          }
+        }
+      }
+    },
+    "validacion": {
+      "description": "Resumen de la comparación con estaciones reales (app/validacion).",
+      "type": "object",
+      "required": ["version", "periodo", "estaciones", "total"],
+      "properties": {
+        "version": { "const": "1" },
+        "periodo": { "type": "string" },
+        "fuente": { "type": "string" },
+        "estaciones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["nombre", "horas", "acierto_modelo", "acierto_gfs"],
+            "properties": {
+              "nombre": { "type": "string" },
+              "horas": { "type": "integer", "minimum": 1 },
+              "acierto_modelo": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "[%, IC95 inf, IC95 sup]" },
+              "acierto_gfs": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+              "precision_verde_modelo": { "type": ["number", "null"] },
+              "precision_verde_gfs": { "type": ["number", "null"] }
+            }
+          }
+        },
+        "total": { "type": "object", "required": ["horas", "acierto_modelo", "acierto_gfs"] }
+      }
+    },
+    "ayer": {
+      "description": "«¿Cómo le fue ayer?» (app/ayer.py): en el aeropuerto de Anta, clase observada (METAR) frente a la del modelo y la del GFS crudo, de 6 a 17 h de Lima. Repaso con el GFS de esta corrida, no el pronóstico del día anterior.",
+      "type": "object",
+      "required": ["version", "fecha", "estacion", "horas", "resumen", "fuente", "nota", "generado_utc"],
+      "properties": {
+        "version": { "const": "1" },
+        "fecha": { "type": "string", "format": "date", "description": "Ayer, en hora de Lima" },
+        "estacion": {
+          "type": "object",
+          "required": ["id", "nombre", "alt"],
+          "properties": {
+            "id": { "type": "string" },
+            "nombre": { "type": "string" },
+            "alt": { "type": "number", "description": "m; la regla de la observación usa esta cota, la del modelo y el GFS la de la celda" },
+            "lat": { "type": "number" },
+            "lon": { "type": "number" }
+          }
+        },
+        "horas": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["h", "obs", "modelo", "gfs"],
+            "properties": {
+              "h": { "type": "integer", "minimum": 6, "maximum": 17 },
+              "obs": {
+                "description": "null si no hubo METAR a ±30 min de esa hora",
+                "oneOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "required": ["T", "HR", "v", "d", "clase"],
+                    "properties": {
+                      "T": { "type": "number", "description": "°C" },
+                      "HR": { "type": "number", "minimum": 0, "maximum": 100 },
+                      "v": { "type": "number", "minimum": 0, "description": "km/h" },
+                      "d": { "type": ["integer", "null"], "minimum": 0, "maximum": 359, "description": "de donde viene; null = variable" },
+                      "clase": { "$ref": "#/$defs/clase" }
+                    }
+                  }
+                ]
+              },
+              "modelo": { "$ref": "#/$defs/clase" },
+              "gfs": { "$ref": "#/$defs/clase" }
+            }
+          }
+        },
+        "resumen": {
+          "type": "object",
+          "required": ["n", "acierto_modelo", "acierto_gfs"],
+          "properties": {
+            "n": { "type": "integer", "minimum": 0, "maximum": 12, "description": "horas con METAR" },
+            "acierto_modelo": { "type": "integer", "minimum": 0, "maximum": 12, "description": "de esas n horas, cuántas el modelo dio la misma decisión (verde o no verde)" },
+            "acierto_gfs": { "type": "integer", "minimum": 0, "maximum": 12 },
+            "criterio": { "type": "string" }
+          }
+        },
+        "fuente": { "type": "string" },
+        "nota": { "type": "string" },
+        "generado_utc": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

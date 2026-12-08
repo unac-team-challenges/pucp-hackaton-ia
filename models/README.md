@@ -24,6 +24,13 @@ guarda:
 - `pesos[h, v, m]`: peso F2 por hora UTC 3-horaria `h` (0, 3, …, 21), variable `v` (RH, T, U, V) y miembro `m`;
 - `miembros` (11) y `p14_a` = [0,9; 1,15; 1; 1] (escala de la anomalía media semanal de RH y T).
 
+## Parámetros de inferencia del producto (`inferencia_v10a.npz`, 8-dic)
+
+`app/exportar_inferencia.py` guarda las estadísticas de normalización de las redes (`mu_x`, `sd_x`, `clim`, `anom_sd`),
+la normalización de las tablas físicas y los coeficientes del MOS por píxel y hora (`beta_todo`, `beta_t60_todo`).
+Con ellos, `app/pronosticar.py` reproduce las predicciones del test de Kaggle de los 7 miembros que viajan
+(máx |dif| 0,0; 3e-5 en `fu_dil_s0`). Lo que sigue describe lo que faltaba antes de ese archivo.
+
 ## Lo que falta para predecir con un GFS nuevo
 
 - Estadísticas de normalización de cada red (`mu_x`, `sd_x`, `CLIM`, `anom_sd`): `train_nn.py` las calcula al arrancar

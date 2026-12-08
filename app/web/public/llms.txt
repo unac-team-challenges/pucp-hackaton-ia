@@ -1,0 +1,7 @@
+# ¿A qué hora fumigo hoy?
+
+> Pronóstico experimental (no oficial) a 3 km de las horas buenas para fumigar en 10 pueblos del Callejón de Huaylas y Conchucos (Áncash, Perú). Avisos oficiales: SENAMHI.
+
+- [API pública (OpenAPI 3.1)](/api/v1/openapi.json): JSON estáticos, 4 veces al día, CC BY 4.0, uso no comercial.
+- [Pronóstico completo](/api/v1/pronostico.json)
+- [Comparación con 5 estaciones](/api/v1/validacion.json)

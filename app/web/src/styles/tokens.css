@@ -1,0 +1,18 @@
+/* Paleta de la Cordillera Blanca: azul del glaciar, dorado del sol de la tarde, blanco hielo y negro granito.
+   Los tres estados (fumiga, con cuidado, no) se distinguen también con daltonismo (validados: ΔE ≥ 20 en claro y en
+   oscuro) y además llevan símbolo (✔ ! ✕) y el «no» va rayado. Texto: contraste WCAG AA ≥ 4,5 contra --suelo. */
+:root {
+  color-scheme: light dark;
+  --suelo: light-dark(#f7fafc, #08111b); /* hielo / noche de altura */
+  --suelo-2: light-dark(#e8eff5, #101d2b); /* paneles */
+  --tinta: light-dark(#0b1622, #eef4fa); /* granito */
+  --tinta-2: light-dark(#3f4f5e, #a7b6c4);
+  --surco: light-dark(#cbd8e3, #22364a);
+  --fumiga: light-dark(#1f5fa6, #7cc4f2); /* azul glaciar */
+  --cuidado: light-dark(#8a600a, #e8bf5a); /* dorado */
+  --no: light-dark(#2a3038, #5d6774); /* granito, siempre rayado */
+  --no-tx: light-dark(#2a3038, #d3dbe3); /* «no» como texto: legible en oscuro */
+  --global: light-dark(#5f6c79, #8492a0);
+  --hielo: light-dark(#2f6f9f, #a9d8f5); /* foco, enlaces y citas */
+  --tono: var(--fumiga); /* lo pone la página según la hora elegida */
+}

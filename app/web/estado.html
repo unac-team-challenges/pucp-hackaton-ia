@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Estado de «¿A qué hora fumigo hoy?»: última corrida, huellas de los pesos del modelo y procedencia." />
+    <!-- Tema antes de pintar, sin destello -->
+    <script>
+      try {
+        var t = localStorage.getItem('tema')
+        if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.tema = t
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="/icono.svg?v=2" type="image/svg+xml" />
+    <title>Estado del sistema · ¿A qué hora fumigo hoy?</title>
+    <script type="module" src="/src/estado/estado.tsx"></script>
+  </head>
+  <body>
+    <header class="mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-2 px-4 pt-4">
+      <nav class="flex gap-2 print:hidden">
+        <a class="boton min-h-10 rounded-full border border-surco bg-suelo px-4 text-sm leading-10" href="/">Volver a la página</a>
+      </nav>
+    </header>
+    <div id="app"></div>
+  </body>
+</html>

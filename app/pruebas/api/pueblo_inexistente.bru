@@ -1,0 +1,15 @@
+meta {
+  name: pueblo inexistente
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base}}/pueblos/lima.json
+}
+
+tests {
+  test("404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

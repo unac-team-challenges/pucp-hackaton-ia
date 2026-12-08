@@ -1,0 +1,876 @@
+/* Atkinson Hyperlegible Next (OFL), auto-alojada: solo latín 400 y 700 = 24,8 KB (tope de 25 KB, 10_stack/05 §4). */
+@import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-700.css";
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Utilidades de Tailwind sobre los tokens semánticos: bg-suelo, text-tinta, text-fumiga, border-surco… */
+@theme inline {
+  --color-suelo: var(--suelo);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-surco: var(--surco);
+  --color-fumiga: var(--fumiga);
+  --color-cuidado: var(--cuidado);
+  --color-no: var(--no);
+  --color-no-tx: var(--no-tx);
+  --color-global: var(--global);
+  --color-hielo: var(--hielo);
+  --color-suelo-2: var(--suelo-2);
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --dur-0: 0ms;
+  --dur-1: 150ms;
+  --dur-2: 300ms;
+}
+
+@layer base {
+  html {
+    font-size: 112.5%; /* 18 px: se lee al sol y hay usuarios mayores (05 §4) */
+    font-variant-numeric: tabular-nums;
+  }
+  body {
+    @apply text-tinta font-sans antialiased;
+    /* El fondo toma el color de la hora elegida (verde, ámbar o rojo) y cambia con suavidad al elegir otra. */
+    background: var(--suelo);
+    transition: --tono 700ms ease;
+  }
+  :focus-visible {
+    outline: 3px solid var(--hielo);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0ms !important;
+      transition-duration: 0ms !important;
+    }
+  }
+}
+
+/* Tema elegido a mano: light-dark() sigue a color-scheme. */
+[data-tema="claro"] {
+  color-scheme: light;
+}
+[data-tema="oscuro"] {
+  color-scheme: dark;
+}
+
+/* ✕ también se distingue sin color (deuteranopia, 05 §3). */
+@utility trama {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(255 255 255 / 0.16) 5px 7px);
+  /* el granito oscuro del modo oscuro necesita letra clara encima */
+  color: light-dark(var(--suelo), #f3f6f9) !important;
+}
+
+/* Páginas de texto (estado): títulos, tablas y huellas largas que no rompen 320 px. */
+.estado h2 {
+  @apply mt-10 mb-2 text-xl font-bold;
+}
+.estado ul {
+  @apply list-disc space-y-1 pl-6;
+}
+.estado table {
+  @apply w-full border-collapse text-left;
+}
+.estado th,
+.estado td {
+  @apply border-b border-surco py-2 pr-3 align-top;
+}
+.estado .huellas {
+  @apply list-none space-y-2 pl-0;
+}
+.estado .huellas code,
+.estado pre {
+  @apply block text-sm whitespace-pre-wrap text-tinta-2;
+  overflow-wrap: anywhere;
+}
+
+/* ── Movimiento ──────────────────────────────────────────────────────────────────────────────────────────
+   Solo transform/opacity (CLS 0). Un momento orquestado al cargar (la cinta se «enciende» de la mañana a la tarde),
+   respuestas a lo que la persona hace (cambiar de día, abrir el QR, desplegar) y revelado suave al bajar.
+   Con «reducir movimiento» la regla de base deja todo en 0 ms; lo atado al scroll ni se declara. */
+@keyframes entrar {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@keyframes salir {
+  to {
+    opacity: 0;
+    translate: 0 -0.35rem;
+  }
+}
+@keyframes encender {
+  from {
+    opacity: 0;
+    scale: 1 0.35;
+  }
+}
+@keyframes girar {
+  from {
+    opacity: 0;
+    rotate: calc(var(--r) - 140deg);
+  }
+}
+@keyframes revelar {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@layer components {
+  .entrar {
+    animation: entrar 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: var(--retraso, 0ms);
+  }
+  /* Cada hora se enciende en orden: el día se lee de izquierda a derecha. */
+  .encender > * > [data-celda] {
+    transform-origin: bottom;
+    animation: encender 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 32ms + 140ms);
+  }
+  .encender > * > [data-flecha] {
+    rotate: var(--r);
+    animation: girar 600ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    animation-delay: calc(var(--i, 0) * 32ms + 420ms);
+  }
+
+  /* Botones: responden al dedo y al ratón sin moverse de su sitio. */
+  .boton {
+    transition:
+      background-color var(--dur-1),
+      border-color var(--dur-1),
+      translate var(--dur-1),
+      box-shadow var(--dur-1),
+      scale var(--dur-1);
+  }
+  .boton:active {
+    scale: 0.97;
+  }
+  @media (hover: hover) {
+    .boton:hover {
+      border-color: var(--fumiga);
+      translate: 0 -2px;
+      box-shadow: 0 8px 18px -10px color-mix(in oklab, var(--fumiga) 70%, transparent);
+    }
+    summary:hover {
+      color: var(--fumiga);
+    }
+    tbody tr:hover {
+      background: color-mix(in oklab, var(--fumiga) 10%, transparent);
+    }
+    .levanta {
+      transition:
+        translate var(--dur-1),
+        border-color var(--dur-1),
+        box-shadow var(--dur-1);
+    }
+    .levanta:hover {
+      translate: 0 -3px;
+      border-color: color-mix(in oklab, var(--fumiga) 60%, var(--surco));
+      box-shadow: 0 14px 30px -18px color-mix(in oklab, var(--tinta) 60%, transparent);
+    }
+  }
+
+  /* Vista previa al pasar el ratón (o al llegar con el teclado). En el teléfono no aparece: no hay «pasar por encima». */
+  .previa {
+    position: relative;
+    --px: -50%;
+  }
+  .previa[data-lado="inicio"] {
+    --px: 0%;
+  }
+  .previa[data-lado="fin"] {
+    --px: 0%;
+  }
+  /* Oculta = display:none (no ensancha la página en 320 px); entra y sale con @starting-style + allow-discrete. */
+  .previa-tarjeta {
+    display: none;
+    position: absolute;
+    z-index: 30;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    width: max-content;
+    max-width: min(18rem, 86vw);
+    translate: var(--px) 0.35rem;
+    opacity: 0;
+    pointer-events: none;
+    text-align: left;
+    transition:
+      opacity 140ms ease-out,
+      translate 140ms ease-out,
+      display 140ms allow-discrete;
+    @apply rounded-md border border-surco bg-suelo p-3 text-sm leading-snug font-normal text-tinta normal-case shadow-[0_10px_28px_-10px_rgb(0_0_0/0.45)];
+  }
+  .previa[data-lado="inicio"] .previa-tarjeta {
+    left: 0;
+  }
+  .previa[data-lado="fin"] .previa-tarjeta {
+    left: auto;
+    right: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .previa:hover .previa-tarjeta {
+      display: block;
+      opacity: 1;
+      translate: var(--px) 0;
+      transition-delay: 200ms;
+      @starting-style {
+        opacity: 0;
+        translate: var(--px) 0.35rem;
+      }
+    }
+  }
+  .previa:has(:focus-visible) .previa-tarjeta {
+    display: block;
+    opacity: 1;
+    translate: var(--px) 0;
+    @starting-style {
+      opacity: 0;
+      translate: var(--px) 0.35rem;
+    }
+  }
+
+  /* Diálogo del QR: entra y sale (no aparece de golpe). */
+  dialog {
+    opacity: 0;
+    scale: 0.96;
+    transition:
+      opacity 200ms ease-out,
+      scale 200ms ease-out,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  dialog[open] {
+    opacity: 1;
+    scale: 1;
+  }
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  dialog::backdrop {
+    transition:
+      background-color 200ms,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  @starting-style {
+    dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  /* «Todos los pueblos» y la guía se despliegan en vez de saltar. */
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      content-visibility 300ms allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+  summary::marker {
+    content: "";
+  }
+  summary::before {
+    content: "▸";
+    display: inline-block;
+    margin-inline-end: 0.5rem;
+    transition: rotate var(--dur-2);
+  }
+  details[open] > summary::before {
+    rotate: 90deg;
+  }
+}
+
+:root {
+  interpolate-size: allow-keywords;
+}
+
+/* Al cambiar de día o de pueblo, la respuesta y la cinta se reemplazan con un fundido corto (View Transitions). */
+.vt-veredicto {
+  view-transition-name: veredicto;
+}
+.vt-cinta {
+  view-transition-name: cinta;
+}
+::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(veredicto),
+::view-transition-old(cinta) {
+  animation: salir 160ms ease-in both;
+}
+::view-transition-new(veredicto),
+::view-transition-new(cinta) {
+  animation: entrar 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both;
+}
+
+/* Revelado al bajar: solo donde el navegador anima con el scroll y la persona no pidió reducir movimiento. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .revelar {
+      animation: revelar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* ── Portada: el cielo y el arco del sol ───────────────────────────────────────────────────────────────── */
+@property --tono {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1f5fa6;
+}
+@property --cielo-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2668b8;
+}
+@property --cielo-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a0cef2;
+}
+:root {
+  /* colores del arco y de los montes: deben leerse sobre el cielo, no sobre la página */
+  --fumiga-cielo: #bfe9ff;
+  --cuidado-cielo: #ffc94a;
+  --no-cielo: #101a26;
+  --nieve: #f7fbff;
+  --monte-lejos: light-dark(#5d7590, #2a3c55);
+  --monte-cerca: light-dark(#1b2633, #0b131d);
+}
+.cielo {
+  transition:
+    --cielo-a 800ms ease,
+    --cielo-b 800ms ease;
+}
+.cielo-fondo {
+  background:
+    radial-gradient(40% 50% at 70% 95%, rgb(255 255 255 / 0.18), transparent 70%),
+    linear-gradient(var(--cielo-a), var(--cielo-b));
+}
+[data-tema="oscuro"] .cielo-fondo {
+  filter: brightness(0.55) saturate(0.9);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .cielo-fondo {
+    filter: brightness(0.55) saturate(0.9);
+  }
+}
+.cielo .sombra-texto {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.sol {
+  transition: transform 750ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes latir {
+  50% {
+    scale: 1.12;
+    opacity: 0.6;
+  }
+}
+@keyframes trazar {
+  from {
+    opacity: 0;
+    stroke-width: 4;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sol-halo {
+    animation: latir 3.2s ease-in-out infinite;
+  }
+  /* el momento orquestado de la carga: el arco se pinta de la mañana a la tarde */
+  .arco-tramo {
+    animation: trazar 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 250ms);
+  }
+}
+
+/* Al bajar: los montes se mueven a distinta velocidad y el cielo se aleja (paralaje). */
+@keyframes lejos {
+  to {
+    translate: 0 18%;
+  }
+}
+@keyframes cerca {
+  to {
+    translate: 0 6%;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .monte-lejos {
+      animation: lejos linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+    .monte-cerca {
+      animation: cerca linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+  }
+}
+
+/* ── Pantalla de carga (está en el HTML, antes de que llegue el JS) ────────────────────────────────────── */
+#carga {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: var(--suelo);
+  color: var(--tinta-2);
+  transition:
+    opacity 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s 700ms;
+  /* si el JS no llega a arrancar, la pantalla de carga se retira sola y deja ver lo que haya */
+  animation: retirarse 400ms 12s forwards;
+}
+@keyframes retirarse {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+html[data-listo] #carga {
+  opacity: 0;
+  visibility: hidden;
+}
+/* la pantalla de carga entra despacio y, al irse, su contenido sube un poco mientras la página aparece debajo */
+#carga > * {
+  animation: aparecer 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition:
+    translate 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 500ms;
+}
+html[data-listo] #carga > * {
+  translate: 0 -12px;
+  opacity: 0;
+}
+/* solo opacidad: un translate en main volvería relativos a main los elementos fijos de dentro (guía, asistente)
+   mientras dura la animación, y enfocar la guía bajaría la página hasta el final */
+html[data-listo] main {
+  animation: fundir 700ms ease-out both;
+}
+@keyframes fundir {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #carga > *,
+  html[data-listo] main {
+    animation: none;
+  }
+}
+/* listas desplegables: la flecha propia, con margen, igual en claro y en oscuro */
+select {
+  appearance: none;
+  padding-right: 2.75rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8b99' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.1rem;
+}
+@keyframes amanecer {
+  from {
+    translate: 0 34px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #carga .sol-carga {
+    animation: amanecer 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite alternate;
+  }
+}
+
+/* Viñetas cerca del borde de arriba: se abren hacia abajo (lo decide Previa al pasar el ratón). */
+.previa[data-abajo] .previa-tarjeta {
+  bottom: auto;
+  top: calc(100% + 0.5rem);
+}
+
+/* Informe en PDF (Imprimir → Guardar como PDF): la página entera como reporte, sin botones ni ayudas flotantes. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  html[data-tema] {
+    color-scheme: light !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body {
+    background: #fff !important;
+  }
+  #carga,
+  header nav,
+  [data-guia="asistente"],
+  [data-guia="acciones"],
+  [data-guia="mapa"],
+  [data-guia="conecta"],
+  .monte-lejos,
+  .monte-cerca,
+  select,
+  button.boton,
+  [role="status"] {
+    display: none !important;
+  }
+  .revelar,
+  .entrar {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  section,
+  li,
+  tr {
+    break-inside: avoid;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.75em;
+    word-break: break-all;
+  }
+}
+
+/* ── Capas: un solo fondo vivo (cielo de la hora + cordillera) y el contenido encima, cada bloque con su fondo ── */
+@property --fondo-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2668b8;
+}
+@property --fondo-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a0cef2;
+}
+:root {
+  transition:
+    --fondo-a 900ms ease,
+    --fondo-b 900ms ease;
+}
+.fondo-cielo {
+  background: linear-gradient(var(--fondo-a), var(--fondo-b));
+  opacity: 0.55;
+}
+.fondo {
+  background: var(--suelo);
+  contain: strict;
+}
+.fondo-sol {
+  background: radial-gradient(
+    circle,
+    #ffe08a 0 22%,
+    color-mix(in oklab, #ffc94a 45%, transparent) 30%,
+    transparent 68%
+  );
+  opacity: 0.6;
+  transition:
+    left 900ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fondo-monte.lejos {
+  fill: color-mix(in oklab, var(--monte-lejos) 70%, var(--suelo));
+}
+.fondo-monte.cerca {
+  fill: color-mix(in oklab, var(--monte-cerca) 75%, var(--suelo));
+}
+.fondo-monte .nieve {
+  fill: var(--nieve);
+  opacity: 0.8;
+}
+[data-tema="oscuro"] .fondo-cielo {
+  opacity: 0.32;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .fondo-cielo {
+    opacity: 0.32;
+  }
+}
+/* al bajar, la cordillera sube despacio: la lejana menos que la cercana (profundidad) */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fondo-monte {
+      animation: subir linear both;
+      animation-timeline: scroll(root);
+    }
+    .fondo-monte.lejos {
+      --desde: 14vh;
+    }
+    .fondo-monte.cerca {
+      --desde: 26vh;
+    }
+  }
+}
+@keyframes subir {
+  from {
+    translate: 0 var(--desde);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+.capa {
+  position: relative;
+  border: 1px solid color-mix(in oklab, var(--surco) 80%, transparent);
+  border-radius: 1.75rem;
+  /* sin backdrop-filter: con muchos bloques grandes, el desenfoque hace que al bajar rápido se vean destellos */
+  background: color-mix(in oklab, var(--suelo) 93%, transparent);
+  padding: clamp(1rem, 2.6vw, 2rem);
+  box-shadow: 0 24px 48px -36px rgb(0 0 0 / 0.55);
+}
+.capa .revelar {
+  animation: none !important;
+}
+.indice {
+  background: color-mix(in oklab, var(--suelo) 72%, transparent);
+  box-shadow: 0 10px 30px -20px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(12px);
+}
+.sin-barra {
+  scrollbar-width: none;
+}
+.sin-barra::-webkit-scrollbar {
+  display: none;
+}
+[id^="t-"] {
+  scroll-margin-top: 4.5rem;
+}
+@media print {
+  html[data-imprimir] main > :not([data-guia="comparar"]) {
+    display: none !important;
+  }
+  .capa {
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    background: none;
+    padding: 0;
+  }
+}
+
+/* ── Clima de la hora en el fondo ── */
+.fondo-nubes span {
+  position: absolute;
+  left: -30%;
+  width: 26rem;
+  height: 6rem;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.55), transparent);
+  opacity: 0.5;
+  will-change: transform;
+  animation: cruzar var(--vel, 90s) linear infinite;
+}
+[data-tema="oscuro"] .fondo-nubes span {
+  opacity: 0.16;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .fondo-nubes span {
+    opacity: 0.16;
+  }
+}
+@keyframes cruzar {
+  to {
+    translate: 160vw 0;
+  }
+}
+.fondo-rachas {
+  opacity: 0;
+  transition: opacity 900ms;
+}
+
+.fondo-rachas span {
+  position: absolute;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--tinta) 30%, transparent), transparent);
+  translate: -20vw 0;
+  will-change: transform;
+}
+.clima-rachas .fondo-rachas {
+  opacity: 1;
+}
+.clima-rachas .fondo-rachas span {
+  animation: racha linear infinite;
+}
+@keyframes racha {
+  from {
+    translate: -20vw 0;
+  }
+  to {
+    translate: 120vw 1.5vh;
+  }
+}
+.fondo-neblina {
+  opacity: 0;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--suelo) 70%, white 30%));
+  transition: opacity 1.2s;
+}
+.clima-neblina .fondo-neblina,
+.clima-calma .fondo-neblina {
+  opacity: 0.55;
+  animation: respirar 9s ease-in-out infinite alternate;
+}
+@keyframes respirar {
+  to {
+    opacity: 0.25;
+    translate: 0 4%;
+  }
+}
+.clima-seco .fondo-sol {
+  animation: reverbero 3s ease-in-out infinite alternate;
+}
+@keyframes reverbero {
+  from {
+    scale: 1.4;
+  }
+  to {
+    scale: 1.6;
+    opacity: 0.9;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fondo-nubes span,
+  .fondo-rachas,
+  .fondo-neblina,
+  .fondo-sol {
+    animation: none !important;
+  }
+}
+
+/* viento que corre sobre los mapas: la tinta clara se lee sobre el satélite y sobre los colores */
+.flujo path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.flujo-base {
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1.5;
+}
+/* el tramo que corre: halo oscuro debajo y blanco encima, se lee sobre satélite y sobre colores claros */
+.flujo-halo,
+.flujo-tramo {
+  stroke-dasharray: 0.3 0.7;
+  stroke-dashoffset: 1;
+  animation: fluir 2s linear infinite;
+}
+.flujo-halo {
+  stroke: rgb(11 22 34 / 0.55);
+  stroke-width: 5.5;
+}
+.flujo-tramo {
+  stroke: #fff;
+  stroke-width: 3;
+}
+@keyframes fluir {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flujo-halo,
+  .flujo-tramo {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+/* barrido de temperatura y altura: cada paso de la escala se ilumina a su turno y el marcador de la leyenda lo sigue */
+.barrido g {
+  opacity: 0;
+  animation: barrer 6s linear infinite;
+}
+.barrido path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.barrido .curva-fondo {
+  stroke: rgb(11 22 34 / 0.7);
+  stroke-width: 4;
+}
+.barrido .curva {
+  stroke: #fff;
+  stroke-width: 2;
+}
+@keyframes barrer {
+  0%,
+  16% {
+    opacity: 0;
+  }
+  2%,
+  9% {
+    opacity: 1;
+  }
+}
+.marcador-barrido {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: calc(100% + 6px);
+  border-radius: 2px;
+  background: var(--tinta);
+  box-shadow: 0 0 0 2px var(--suelo);
+  animation: marcar 6s linear infinite;
+}
+@keyframes marcar {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .barrido,
+  .marcador-barrido {
+    display: none;
+  }
+}
+
+.conocer > summary::before {
+  content: none;
+}
+.conocer > summary > span {
+  transition: rotate 200ms;
+}
+.conocer[open] > summary > span {
+  rotate: 90deg;
+}
+
+/* Páginas de texto (términos, estado): cada parte en su hoja, legible sobre el fondo de montañas. */
+.hoja > section {
+  @apply mt-5 rounded-3xl border border-surco p-5 sm:p-7;
+  background: color-mix(in oklab, var(--suelo) 93%, transparent);
+  box-shadow: 0 18px 40px -28px rgb(11 22 34 / 0.45);
+}
+.hoja > section > h2:first-child {
+  @apply mt-0;
+}
