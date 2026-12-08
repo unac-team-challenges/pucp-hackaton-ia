@@ -436,8 +436,8 @@
   background: var(--suelo);
   color: var(--tinta-2);
   transition:
-    opacity 500ms ease,
-    visibility 0s 500ms;
+    opacity 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s 700ms;
   /* si el JS no llega a arrancar, la pantalla de carga se retira sola y deja ver lo que haya */
   animation: retirarse 400ms 12s forwards;
 }
@@ -450,6 +450,41 @@
 html[data-listo] #carga {
   opacity: 0;
   visibility: hidden;
+}
+/* la pantalla de carga entra despacio y, al irse, su contenido sube un poco mientras la página aparece debajo */
+#carga > * {
+  animation: aparecer 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition:
+    translate 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 500ms;
+}
+html[data-listo] #carga > * {
+  translate: 0 -12px;
+  opacity: 0;
+}
+html[data-listo] main {
+  animation: aparecer 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #carga > *,
+  html[data-listo] main {
+    animation: none;
+  }
+}
+/* listas desplegables: la flecha propia, con margen, igual en claro y en oscuro */
+select {
+  appearance: none;
+  padding-right: 2.75rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8b99' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.1rem;
 }
 @keyframes amanecer {
   from {
@@ -538,6 +573,7 @@ html[data-listo] #carga {
 }
 .fondo {
   background: var(--suelo);
+  contain: strict;
 }
 .fondo-sol {
   background: radial-gradient(
@@ -582,10 +618,6 @@ html[data-listo] #carga {
     .fondo-monte.cerca {
       --desde: 26vh;
     }
-    .fondo-cielo {
-      animation: atardecer linear both;
-      animation-timeline: scroll(root);
-    }
   }
 }
 @keyframes subir {
@@ -596,17 +628,12 @@ html[data-listo] #carga {
     translate: 0 0;
   }
 }
-@keyframes atardecer {
-  to {
-    filter: saturate(1.25) hue-rotate(-12deg);
-  }
-}
 .capa {
   position: relative;
   border: 1px solid color-mix(in oklab, var(--surco) 80%, transparent);
   border-radius: 1.75rem;
-  background: color-mix(in oklab, var(--suelo) 86%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
+  /* sin backdrop-filter: con muchos bloques grandes, el desenfoque hace que al bajar rápido se vean destellos */
+  background: color-mix(in oklab, var(--suelo) 93%, transparent);
   padding: clamp(1rem, 2.6vw, 2rem);
   box-shadow: 0 24px 48px -36px rgb(0 0 0 / 0.55);
 }
@@ -648,8 +675,8 @@ html[data-listo] #carga {
   height: 6rem;
   border-radius: 999px;
   background: radial-gradient(closest-side, rgb(255 255 255 / 0.55), transparent);
-  filter: blur(6px);
   opacity: 0.5;
+  will-change: transform;
   animation: cruzar var(--vel, 90s) linear infinite;
 }
 [data-tema="oscuro"] .fondo-nubes span {
@@ -667,22 +694,30 @@ html[data-listo] #carga {
 }
 .fondo-rachas {
   opacity: 0;
-  background: repeating-linear-gradient(
-    172deg,
-    transparent 0 46px,
-    color-mix(in oklab, var(--tinta) 14%, transparent) 46px 47px,
-    transparent 47px 140px
-  );
-  background-size: 400px 300px;
   transition: opacity 900ms;
+}
+
+.fondo-rachas span {
+  position: absolute;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--tinta) 30%, transparent), transparent);
+  translate: -20vw 0;
+  will-change: transform;
 }
 .clima-rachas .fondo-rachas {
   opacity: 1;
-  animation: rachas 1.6s linear infinite;
 }
-@keyframes rachas {
+.clima-rachas .fondo-rachas span {
+  animation: racha linear infinite;
+}
+@keyframes racha {
+  from {
+    translate: -20vw 0;
+  }
   to {
-    background-position: 400px 60px;
+    translate: 120vw 1.5vh;
   }
 }
 .fondo-neblina {
@@ -702,13 +737,15 @@ html[data-listo] #carga {
   }
 }
 .clima-seco .fondo-sol {
-  scale: 1.5;
   animation: reverbero 3s ease-in-out infinite alternate;
 }
 @keyframes reverbero {
+  from {
+    scale: 1.4;
+  }
   to {
+    scale: 1.6;
     opacity: 0.9;
-    filter: blur(3px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -717,5 +754,34 @@ html[data-listo] #carga {
   .fondo-neblina,
   .fondo-sol {
     animation: none !important;
+  }
+}
+
+/* viento que corre sobre los mapas: la tinta clara se lee sobre el satélite y sobre los colores */
+.flujo path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.flujo-base {
+  stroke: rgb(11 22 34 / 0.4);
+  stroke-width: 3;
+}
+.flujo-tramo {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-dasharray: 0.35 0.65;
+  stroke-dashoffset: 1;
+  animation: fluir 2s linear infinite;
+}
+@keyframes fluir {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flujo-tramo {
+    animation: none;
+    stroke-dasharray: none;
   }
 }

@@ -146,7 +146,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
   // al volver de otra página (términos, API, manual…) la portada queda donde la dejaste, no arriba del todo
   useEffect(() => {
     history.scrollRestoration = 'manual'
-    const guardar = () => sessionStorage.setItem(`scroll:${location.search}`, String(Math.round(scrollY)))
+    const guardar = () => sessionStorage.setItem('scroll', String(Math.round(scrollY)))
     addEventListener('pagehide', guardar)
     return () => removeEventListener('pagehide', guardar)
   }, [])
@@ -160,7 +160,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         if (!Object.values(p.pueblos).some((x) => x.id === pueblo.value)) pueblo.value = 'huaraz'
         pronostico.value = p
         if (sessionStorage.getItem('mapa')) abrirMapa()
-        volverA(Number(sessionStorage.getItem(`scroll:${location.search}`)))
+        volverA(Number(sessionStorage.getItem('scroll')))
       })
       .catch((e: Error) => {
         error.value = e.message

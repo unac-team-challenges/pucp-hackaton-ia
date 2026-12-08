@@ -29,8 +29,10 @@ for (const [esquema, dir] of [
     await page.addStyleTag({
       content: '[data-guia="asistente"]{display:none!important}.indice{position:static!important}',
     })
-    const a = await page.locator('label', { hasText: 'Pueblo' }).boundingBox()
-    const b = await page.locator('fieldset').boundingBox()
+    await page.evaluate(() => scrollTo(0, 0))
+    await page.waitForTimeout(800) // la página termina de aparecer
+    const a = await page.locator('label', { hasText: 'Pueblo' }).first().boundingBox()
+    const b = await page.getByRole('group', { name: 'Día' }).boundingBox()
     if (!a || !b) throw new Error('no se ven el pueblo o los días')
     await page.screenshot({ ...foto('pueblo'), clip: { x: a.x, y: a.y, width: a.width, height: b.y + b.height - a.y } })
     await page.locator('[data-guia="respuesta"]').screenshot(foto('veredicto'))

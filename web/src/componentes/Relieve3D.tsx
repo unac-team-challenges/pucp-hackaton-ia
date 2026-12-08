@@ -73,6 +73,8 @@ export function Relieve3D({
     escena = useRef<Escena | null>(null)
   const [sinWebgl, setSinWebgl] = useState(false)
   const [conSatelite, setConSatelite] = useState(true)
+  const fondo = useRef<HTMLCanvasElement | null>(null),
+    componer = useRef<((fase?: number) => void) | null>(null)
   const [foto, setFoto] = useState<HTMLImageElement | null>(null)
   // la foto de satélite se baja una vez por grilla; si no llega (sin señal), el relieve sigue con colores
   useEffect(() => {
@@ -198,7 +200,12 @@ export function Relieve3D({
     const e = escena.current
     if (!e) return
     const tela = e.tex.image as HTMLCanvasElement
-    const c = tela.getContext('2d')
+    // fondo fijo de la hora (satélite + colores + sombra) en un lienzo aparte; encima, cada cuadro, las flechas
+    if (!fondo.current) fondo.current = document.createElement('canvas')
+    const base = fondo.current
+    base.width = tela.width
+    base.height = tela.height
+    const c = base.getContext('2d')
     if (!c) return
     const sat = conSatelite && foto
     const css = getComputedStyle(document.documentElement)
@@ -214,6 +221,7 @@ export function Relieve3D({
       tinta: sat ? '#ffffff' : css.getPropertyValue('--tinta').trim(),
       clases: ['--fumiga', '--cuidado', '--no'].map((v) => css.getPropertyValue(v).trim()),
       clase,
+      flechas: false,
     })
     // sombreado suave: las quebradas se leen también sin satélite
     const cw = tela.width / (g.columnas - 1),
@@ -229,7 +237,16 @@ export function Relieve3D({
           y0 = Math.round((g.filas - 1 - i - 0.5) * ch)
         c.fillRect(x0, y0, Math.round((j + 0.5) * cw) - x0, Math.round((g.filas - i - 0.5) * ch) - y0)
       }
-    e.tex.needsUpdate = true
+    const tinta = sat ? '#ffffff' : css.getPropertyValue('--tinta').trim()
+    componer.current = (fase?: number) => {
+      const t = tela.getContext('2d')
+      if (!t) return
+      t.drawImage(base, 0, 0)
+      if (variable === 'viento') pintarVariable(t, g, k, 'viento', { centros: true, celdas: false, tinta, fase })
+      e.tex.needsUpdate = true
+      e.pintar()
+    }
+    componer.current()
     const marca = new Color().setRGB(...rgb('--tinta'), SRGBColorSpace)
     e.pin.material.color.copy(marca)
     e.bola.material.color.copy(marca)
@@ -242,6 +259,17 @@ export function Relieve3D({
     t.copy(p)
     e.pintar()
   }, [g, clase, k, variable, foto, conSatelite, pueblo.pixel[0], pueblo.pixel[1], tema.value, sistemaOscuro.value])
+
+  // viento: las flechas corren sobre el relieve (unos 14 cuadros por segundo); con movimiento reducido, quietas
+  useEffect(() => {
+    if (variable !== 'viento' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let fase = 0
+    const id = setInterval(() => {
+      fase = (fase + 0.05) % 1.35
+      componer.current?.(fase)
+    }, 70)
+    return () => clearInterval(id)
+  }, [variable, g, k, foto, conSatelite])
 
   if (sinWebgl)
     return (

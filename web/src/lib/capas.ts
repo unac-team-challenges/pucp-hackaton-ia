@@ -90,7 +90,19 @@ export function pintarVariable(
     tinta = '#0b1622',
     clases = [],
     clase,
-  }: { centros?: boolean; alfa?: number; tinta?: string; clases?: (string | CanvasPattern)[]; clase?: string } = {},
+    flechas = true,
+    celdas = true,
+    fase,
+  }: {
+    celdas?: boolean // false: solo las flechas, encima de algo ya pintado
+    centros?: boolean
+    alfa?: number
+    tinta?: string
+    clases?: (string | CanvasPattern)[]
+    clase?: string
+    flechas?: boolean
+    fase?: number // 0–1: con valor, cada flecha es un trazo que avanza (animación); sin él, flecha quieta
+  } = {},
 ) {
   const W = c.canvas.width,
     H = c.canvas.height
@@ -102,7 +114,7 @@ export function pintarVariable(
   const y = (i: number) => (centros ? (g.filas - 1 - i - 0.5) * ch : (g.filas - 1 - i) * ch)
   c.save()
   c.globalAlpha = alfa
-  for (let i = 0; i < g.filas; i++)
+  for (let i = 0; i < (celdas ? g.filas : 0); i++)
     for (let j = 0; j < g.columnas; j++) {
       const idx = i * g.columnas + j
       c.fillStyle =
@@ -115,7 +127,7 @@ export function pintarVariable(
       c.fillRect(x0, y0, Math.round(x(j) + cw) - x0, Math.round(y(i) + ch) - y0)
     }
   const h = g.horas[k]
-  if (variable === 'viento' && h) {
+  if (variable === 'viento' && h && flechas) {
     c.globalAlpha = 0.9
     c.strokeStyle = tinta
     c.lineWidth = Math.max(1.2, cw * 0.09)
@@ -133,6 +145,22 @@ export function pintarVariable(
           cy = y(i) + ch / 2
         const dx = (Math.cos(ang) * largo) / 2,
           dy = (Math.sin(ang) * largo) / 2
+        if (fase !== undefined) {
+          // trazo tenue de toda la celda y un tramo brillante que corre hacia donde sopla
+          c.globalAlpha = 0.3
+          c.beginPath()
+          c.moveTo(cx - dx, cy - dy)
+          c.lineTo(cx + dx, cy + dy)
+          c.stroke()
+          c.globalAlpha = 0.95
+          const t0 = Math.max(0, fase - 0.35),
+            t1 = fase
+          c.beginPath()
+          c.moveTo(cx - dx + 2 * dx * t0, cy - dy + 2 * dy * t0)
+          c.lineTo(cx - dx + 2 * dx * t1, cy - dy + 2 * dy * t1)
+          c.stroke()
+          continue
+        }
         c.beginPath()
         c.moveTo(cx - dx, cy - dy)
         c.lineTo(cx + dx, cy + dy)
@@ -146,4 +174,34 @@ export function pintarVariable(
       }
   }
   c.restore()
+}
+
+/**
+ * El viento en movimiento como SVG (viewBox de columnas×filas, norte arriba): un trazo por cada 2 celdas por el que
+ * corre un tramo claro hacia donde sopla, más rápido cuanto más viento. Sirve encima del mapa de 3 km y del mapa real.
+ */
+export function flujoSvg(g: Grilla, k: number): string {
+  const h = g.horas[k]
+  if (!h) return ''
+  const partes: string[] = []
+  for (let i = 1; i < g.filas; i += 2)
+    for (let j = 1; j < g.columnas; j += 2) {
+      const idx = i * g.columnas + j
+      const u = h.u[idx] ?? 0,
+        v = h.v[idx] ?? 0
+      const vel = kmh(u, v)
+      if (vel < 1) continue
+      const largo = Math.min(1.8, 0.5 + vel / 15)
+      const ang = ((haciaDe(u, v) - 90) * Math.PI) / 180
+      const cx = j + 0.5,
+        cy = g.filas - 1 - i + 0.5
+      const dx = (Math.cos(ang) * largo) / 2,
+        dy = (Math.sin(ang) * largo) / 2
+      const d = `M${(cx - dx).toFixed(2)} ${(cy - dy).toFixed(2)}L${(cx + dx).toFixed(2)} ${(cy + dy).toFixed(2)}`
+      const dur = Math.max(0.5, 3 - vel / 8).toFixed(2)
+      partes.push(
+        `<path d="${d}" class="flujo-base"/><path d="${d}" pathLength="1" class="flujo-tramo" style="animation-duration:${dur}s;animation-delay:-${((i * 7 + j * 3) % 10) / 10}s"/>`,
+      )
+    }
+  return partes.join('')
 }

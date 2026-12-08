@@ -15,6 +15,21 @@ export const SECCIONES = [
   ['t-fuentes', 'Fuentes'],
 ] as const
 
+// rachas cortas: [alto en %, largo en px, segundos en cruzar, desfase]; cada una entra y sale fuera de la pantalla,
+// así el bucle no se nota
+const RACHAS = [
+  [8, 60, 2.6, 0.4],
+  [17, 90, 3.1, 1.9],
+  [26, 50, 2.4, 1.1],
+  [34, 80, 2.9, 2.5],
+  [43, 40, 2.2, 0.7],
+  [51, 70, 3.4, 1.6],
+  [60, 55, 2.7, 2.2],
+  [68, 85, 3.2, 0.2],
+  [77, 45, 2.5, 1.4],
+  [86, 65, 3, 2.8],
+] as const
+
 /** Lleva a una sección (lo usan el índice y el asistente). */
 export function irA(id: string) {
   const el = document.getElementById(id)
@@ -114,7 +129,19 @@ export function Fondo({ hora, x }: { hora: number; x?: { v: number; dT: number; 
         <span style={{ top: '45%', animationDelay: `-${vel / 2}s`, scale: '1.4' }} />
         <span style={{ top: '70%', animationDelay: `-${vel / 1.3}s`, scale: '0.8' }} />
       </div>
-      <div class="fondo-rachas absolute inset-0" />
+      <div class="fondo-rachas absolute inset-0">
+        {RACHAS.map(([top, ancho, dur, retraso]) => (
+          <span
+            key={`${top}-${retraso}`}
+            style={{
+              top: `${top}%`,
+              width: `${ancho}px`,
+              animationDuration: `${dur}s`,
+              animationDelay: `-${retraso}s`,
+            }}
+          />
+        ))}
+      </div>
       <div class="fondo-neblina absolute inset-x-0 bottom-0 h-[55%]" />
       <div class="fondo-sol absolute size-40 rounded-full" style={{ left: `calc(${sx}% - 5rem)`, top: `${y}%` }} />
       <svg

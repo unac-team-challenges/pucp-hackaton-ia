@@ -4,6 +4,7 @@ import { render } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { cargar, horaLima, type Pronostico } from '../lib/contrato'
 import { miles } from '../lib/grafico'
+import { volverSinPerder } from '../lib/paginas'
 import { enlacePueblo, qrSvg } from '../lib/qr'
 import { fechaCorta, horaCorta, SIGNIFICADO, SIMBOLO } from '../lib/texto'
 
@@ -121,4 +122,5 @@ export function Afiche({ id, ahora = new Date() }: { id: string; ahora?: Date })
 }
 
 const raiz = document.getElementById('app')
+volverSinPerder()
 if (raiz) render(<Afiche id={new URLSearchParams(location.search).get('pueblo') ?? 'huaraz'} />, raiz)

@@ -2,7 +2,7 @@
 import 'leaflet/dist/leaflet.css'
 import * as L from 'leaflet/dist/leaflet-src.esm.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { pintarVariable, type Variable } from '../lib/capas'
+import { flujoSvg, pintarVariable, type Variable } from '../lib/capas'
 import type { Pueblo } from '../lib/contrato'
 import type { Grilla } from '../lib/viento'
 import { sistemaOscuro, tema } from './Tema'
@@ -22,7 +22,7 @@ function imagenVariable(g: Grilla, k: number, variable: Variable, clase: string)
   const css = getComputedStyle(document.documentElement)
   pintarVariable(c, g, k, variable, {
     alfa: 1,
-    tinta: '#0b1622',
+    flechas: false,
     clases: ['--fumiga', '--cuidado', '--no'].map((v) => css.getPropertyValue(v).trim()),
     clase,
   })
@@ -62,7 +62,8 @@ export function MapaReal({
 }) {
   const caja = useRef<HTMLDivElement>(null),
     mapa = useRef<L.Map | null>(null),
-    cuadros = useRef<L.ImageOverlay | null>(null)
+    cuadros = useRef<L.ImageOverlay | null>(null),
+    flujo = useRef<L.SVGOverlay | null>(null)
   const [verCuadros, setVerCuadros] = useState(true)
 
   useEffect(() => {
@@ -77,6 +78,7 @@ export function MapaReal({
     return () => {
       mapa.current = null
       cuadros.current = null
+      flujo.current = null
       m.remove()
     }
   }, [g])
@@ -94,9 +96,20 @@ export function MapaReal({
     )
     cuadros.current?.remove()
     cuadros.current = null
+    flujo.current?.remove()
+    flujo.current = null
     if (!verCuadros) return
     const capa = L.imageOverlay(imagenVariable(g, k, variable, clase), caja, { opacity: 0.55 }).addTo(m)
     cuadros.current = capa
+    if (variable === 'viento') {
+      // el viento corre encima, en SVG: se mantiene nítido a cualquier acercamiento
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      svg.setAttribute('viewBox', `0 0 ${columnas} ${filas}`)
+      svg.setAttribute('preserveAspectRatio', 'none')
+      svg.setAttribute('class', 'flujo')
+      svg.innerHTML = flujoSvg(g, k)
+      flujo.current = L.svgOverlay(svg, caja, { interactive: false }).addTo(m)
+    }
   }, [g, clase, k, variable, verCuadros, tema.value, sistemaOscuro.value])
 
   // pueblos: tocar (o Enter) elige; el mapa se centra en el elegido. `pueblos` llega como arreglo nuevo en cada

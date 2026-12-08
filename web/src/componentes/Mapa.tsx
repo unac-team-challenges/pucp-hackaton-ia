@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { ESCALAS, pintarVariable, VARIABLES, type Variable } from '../lib/capas'
+import { ESCALAS, flujoSvg, pintarVariable, VARIABLES, type Variable } from '../lib/capas'
 import type { Clase, Pueblo } from '../lib/contrato'
 import { miles } from '../lib/grafico'
 import { cambio, celdaEn, cono, sombreado } from '../lib/mapa'
@@ -102,7 +102,7 @@ function dibujarMapa(cv: HTMLCanvasElement, d: Dibujo) {
   // bordes en píxeles enteros: sin solaparse, la transparencia no deja costuras de cuadrícula
   const X = (j: number) => Math.round(j * w),
     Y = (i: number) => Math.round(cv.height - i * a)
-  if (d.variable !== 'clase') pintarVariable(c, g, d.k, d.variable, { alfa: 0.85, tinta: color('--tinta') })
+  if (d.variable !== 'clase') pintarVariable(c, g, d.k, d.variable, { alfa: 0.85, flechas: false })
   else
     for (let i = 0; i < g.filas; i++)
       for (let j = 0; j < g.columnas; j++) {
@@ -454,7 +454,9 @@ export function Mapa({
       <span>
         {esc.paradas.at(-1)?.[0]} {esc.unidad}
       </span>
-      {variable === 'viento' && <span>· las flechas van hacia donde sopla; dorado: más de 15 km/h</span>}
+      {variable === 'viento' && (
+        <span>· los trazos corren hacia donde sopla, más rápido con más viento; dorado: más de 15 km/h</span>
+      )}
     </span>
   )
   const leyenda =
@@ -625,6 +627,15 @@ export function Mapa({
                   role="img"
                   aria-label={`Mapa de 3 km: en ${pueblo.nombre} a las ${etiquetaHora(h)}, ${dato} (${quien}).`}
                 />
+                {variable === 'viento' && g && (
+                  <svg
+                    aria-hidden="true"
+                    class="flujo pointer-events-none absolute inset-x-0 top-0 aspect-[1/2] w-full"
+                    viewBox={`0 0 ${g.columnas} ${g.filas}`}
+                    preserveAspectRatio="none"
+                    dangerouslySetInnerHTML={{ __html: flujoSvg(g, k) }}
+                  />
+                )}
                 <figcaption class="mt-2 text-sm text-tinta-2">
                   <span class="flex flex-wrap gap-x-3 gap-y-1">
                     {leyenda}

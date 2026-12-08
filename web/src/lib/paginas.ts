@@ -38,12 +38,15 @@ export function montarPagina() {
     nav.append(b)
   }
 
-  // «Volver a la página»: si vienes de la portada, regresa a ella tal como la dejaste (pueblo, día y altura)
-  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="/"]'))
-    a.addEventListener('click', (e) => {
-      if (history.length > 1 && document.referrer.startsWith(location.origin)) {
-        e.preventDefault()
-        history.back()
-      }
-    })
+  volverSinPerder()
+}
+
+/** «Volver a la página»: si vienes de la portada, regresa a ella tal como la dejaste (pueblo, día y altura). */
+export function volverSinPerder() {
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element | null)?.closest?.('a[href="/"]')
+    if (!a || !document.referrer.startsWith(location.origin) || history.length < 2) return
+    e.preventDefault()
+    history.back()
+  })
 }
