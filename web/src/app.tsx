@@ -69,7 +69,10 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
   return (
     <main class="mx-auto max-w-5xl p-4">
       <header class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-lg font-bold sm:text-xl">¿A qué hora fumigo hoy?</h1>
+        <h1 class="flex items-center gap-2 text-lg font-bold sm:text-xl">
+          <img src="/icono.svg" alt="" width="32" height="32" class="h-8 w-8" />
+          ¿A qué hora fumigo hoy?
+        </h1>
         <div class="flex flex-wrap gap-1.5 sm:gap-2">
           <button
             type="button"
