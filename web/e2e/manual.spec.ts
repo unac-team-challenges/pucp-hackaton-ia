@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test'
 import { abrir } from './apoyo'
 
 const PUBLICO = new URL('../public/', import.meta.url)
+const EJ = (n: string) => readFileSync(new URL(`../../contrato/ejemplos/${n}`, import.meta.url), 'utf8')
 
 // GENERAR_MANUAL=1 pnpm manual: rehace las capturas de public/manual/ y public/manual.pdf desde la página real.
 test('genera capturas y PDF del manual', async ({ page }) => {
@@ -21,6 +22,30 @@ test('genera capturas y PDF del manual', async ({ page }) => {
   await page.locator('section[aria-live]').screenshot(foto('veredicto'))
   await page.locator('section[aria-labelledby="t-cinta"]').screenshot(foto('cinta'))
   await page.locator('header').screenshot(foto('botones'))
+  await page.getByRole('button', { name: 'Compartir' }).locator('xpath=..').screenshot(foto('acciones'))
+  await page
+    .context()
+    .route('**/api/v1/validacion.json', (r) =>
+      r.fulfill({ contentType: 'application/json', body: EJ('validacion_estaciones.json') }),
+    )
+  await page
+    .context()
+    .route('**/api/v1/grilla.json', (r) =>
+      r.fulfill({ contentType: 'application/json', body: EJ('grilla_normal.json') }),
+    )
+  await page.reload()
+  await page.locator('section[aria-labelledby="t-ciencia"]').screenshot(foto('ciencia'))
+  await page.getByRole('button', { name: 'Ver el mapa y el viento' }).click()
+  await page.getByLabel('Hora del mapa').fill('10')
+  await expect(page.getByRole('img', { name: /^Mapa de 3 km/ })).toBeVisible()
+  // del título del mapa a la lectura de la celda, en coordenadas de la página (no de la ventana)
+  const clip = await page.evaluate(() => {
+    const sec = document.querySelector('section[aria-labelledby="t-mapa"]') as HTMLElement
+    const a = (sec.querySelector('h2') as HTMLElement).getBoundingClientRect()
+    const b = (sec.querySelector('p[aria-live]') as HTMLElement).getBoundingClientRect()
+    return { x: a.x, y: a.y + scrollY, width: sec.getBoundingClientRect().width, height: b.bottom - a.top }
+  })
+  await page.screenshot({ ...foto('mapa'), fullPage: true, clip })
 
   // Las capturas recién hechas se sirven desde disco (el build en preview puede ser anterior).
   await page.route('**/manual/*.png', (r) =>
