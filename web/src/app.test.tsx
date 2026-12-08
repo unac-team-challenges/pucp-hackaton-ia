@@ -25,6 +25,16 @@ describe('App', () => {
     for (const n of ['Nuestro pronóstico', /Pronóstico global/, /Viento/])
       expect(screen.getByRole('list', { name: n })).toBeTruthy()
   })
+  it('sin reloj fijo, la cuenta atrás avanza sola cada minuto', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    vi.setSystemTime(new Date('2026-12-08T10:00:00Z')) // 5:00 en Lima; Huaraz fumiga de 6 a 8
+    con(normal)
+    render(<App />)
+    expect(await screen.findByText('Empieza en 1 h')).toBeTruthy()
+    vi.advanceTimersByTime(60_000)
+    expect(await screen.findByText('Empieza en 59 min')).toBeTruthy()
+    vi.useRealTimers()
+  })
   it('sin ventana', async () => {
     con(sinVentana)
     render(<App ahora={AHORA} />)

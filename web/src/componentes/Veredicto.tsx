@@ -38,11 +38,14 @@ export function Veredicto({
   const otro = otroDia(pueblo.dias, dia.fecha, hoy)
   const cuenta = ahora ? cuentaAtras(ahora, dia) : null
   return (
-    <section aria-live="polite" class="vt-veredicto entrar sombra-texto">
+    <section class="vt-veredicto entrar sombra-texto">
       <p class="text-white/90">
         {pueblo.nombre} · celda de 3 km a {miles(pueblo.alt_pixel)} m
       </p>
-      <p class="mt-1 text-[clamp(2.4rem,7.5vw,4.6rem)] leading-[0.95] font-bold tracking-tight text-balance">
+      <p
+        aria-live="polite"
+        class="mt-1 text-[clamp(2.4rem,7.5vw,4.6rem)] leading-[0.95] font-bold tracking-tight text-balance"
+      >
         {si ? `✔ Fumiga ${dia.texto}` : '✕ Hoy no hay hora buena'}
       </p>
       {cuenta && (
@@ -93,7 +96,9 @@ export function Confianza({ pueblo }: { pueblo: Pueblo }) {
       <p class="mt-1 text-tinta-2">En la prueba de junio, de cada 10 horas, acertaron aquí:</p>
       <div class="mt-3 grid gap-2">
         <Marcas n={Math.round(c.acierto_modelo * 10)} quien="nuestro modelo" clase="bg-fumiga" />
-        <Marcas n={Math.round((c.acierto_gfs ?? 0) * 10)} quien="pronóstico global" clase="bg-global" />
+        {typeof c.acierto_gfs === 'number' && (
+          <Marcas n={Math.round(c.acierto_gfs * 10)} quien="pronóstico global" clase="bg-global" />
+        )}
       </div>
     </section>
   )

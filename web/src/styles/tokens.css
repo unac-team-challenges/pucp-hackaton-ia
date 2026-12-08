@@ -11,7 +11,7 @@
   --fumiga: light-dark(#2c7a4b, #6dcf93); /* chacra */
   --cuidado: light-dark(#8f6200, #e6b544); /* ichu */
   --no: light-dark(#b13f2b, #f2876d); /* tierra quemada */
-  --global: light-dark(#7a8794, #6f7d8b);
+  --global: light-dark(#5f6c79, #8492a0);
   --hielo: light-dark(#6a4aa0, #bfa8ee); /* flor de papa: foco y marca */
   --tono: var(--fumiga); /* lo pone la página según la hora elegida */
 }

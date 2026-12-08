@@ -32,6 +32,18 @@ describe('Recorrido', () => {
     expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
   })
 
+  it('mientras está abierto, el resto de la página queda inerte; al cerrar vuelve', () => {
+    const pagina = document.createElement('main')
+    const resto = document.createElement('section')
+    pagina.append(resto)
+    document.body.append(pagina)
+    render(<Recorrido />, { container: pagina })
+    expect(resto.hasAttribute('inert')).toBe(true)
+    expect(screen.getByRole('dialog').hasAttribute('inert')).toBe(false)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(resto.hasAttribute('inert')).toBe(false)
+  })
+
   it('no pinta nada si está cerrado', () => {
     recorridoAbierto.value = false
     const { container } = render(<Recorrido />)

@@ -418,6 +418,14 @@
   transition:
     opacity 500ms ease,
     visibility 0s 500ms;
+  /* si el JS no llega a arrancar, la pantalla de carga se retira sola y deja ver lo que haya */
+  animation: retirarse 400ms 12s forwards;
+}
+@keyframes retirarse {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 html[data-listo] #carga {
   opacity: 0;

@@ -87,6 +87,20 @@ function Paseo() {
     return () => document.removeEventListener('keydown', f)
   }, [])
 
+  // el resto de la página queda inerte mientras dura el recorrido: el lector de pantalla no se escapa del diálogo
+  const hay = Boolean(paso)
+  useEffect(() => {
+    const yo = tarjeta.current
+    if (!yo?.parentElement) return
+    const resto = [...yo.parentElement.children].filter(
+      (x): x is HTMLElement => x !== yo && x instanceof HTMLElement && !x.hasAttribute('aria-hidden'),
+    )
+    for (const x of resto) x.setAttribute('inert', '')
+    return () => {
+      for (const x of resto) x.removeAttribute('inert')
+    }
+  }, [hay])
+
   const id = paso?.[0]
   useEffect(() => {
     const el = id ? objetivo(id) : null

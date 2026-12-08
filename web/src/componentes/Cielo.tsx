@@ -55,6 +55,15 @@ export function Cielo({
           )}
           {dia.horas.map((x) => (
             <g key={x.h}>
+              {/* borde oscuro bajo cada tramo: el color se distingue del cielo claro del mediodía (WCAG 1.4.11) */}
+              <path
+                d={tramo(x.h + 0.07, x.h + 0.93)}
+                fill="none"
+                stroke="rgb(19 32 44 / 0.7)"
+                stroke-width="38"
+                class="arco-tramo"
+                style={{ '--i': x.h - 6 }}
+              />
               <path
                 d={tramo(x.h + 0.07, x.h + 0.93)}
                 fill="none"

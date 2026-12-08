@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals'
-import { useEffect } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { Acciones } from './componentes/Acciones'
 import { Avisos } from './componentes/Avisos'
 import { SelloAyer } from './componentes/Ayer'
@@ -89,23 +89,31 @@ const PIE = [
 
 const TONO = ['var(--fumiga)', 'var(--cuidado)', 'var(--no)'] as const
 
-export function App({ ahora = new Date() }: { ahora?: Date }) {
+export function App({ ahora: fija }: { ahora?: Date }) {
+  // la cuenta atrás y la raya de «ahora» avanzan solas, sin esperar a que se toque algo
+  const [reloj, tic] = useState(() => new Date())
+  useEffect(() => {
+    if (fija) return
+    const id = setInterval(() => tic(new Date()), 60_000)
+    return () => clearInterval(id)
+  }, [fija])
+  const ahora = fija ?? reloj
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('pueblo')
     if (id) pueblo.value = id
     cargarAyer() // aparte: si no está (404) o no hubo METAR, el sello no se muestra
-    cargar().then(
-      (p) => {
+    cargar()
+      .then((p) => {
         // ?pueblo= desconocido: se ignora para que la URL no diga un pueblo y la página muestre otro
         if (!Object.values(p.pueblos).some((x) => x.id === pueblo.value)) pueblo.value = 'huaraz'
         pronostico.value = p
-        document.documentElement.dataset.listo = '' // se va la pantalla de carga
-      },
-      (e: Error) => {
+      })
+      .catch((e: Error) => {
         error.value = e.message
-        document.documentElement.dataset.listo = ''
-      },
-    )
+      })
+      .finally(() => {
+        document.documentElement.dataset.listo = '' // se va la pantalla de carga, pase lo que pase
+      })
   }, [])
 
   const p = pronostico.value
