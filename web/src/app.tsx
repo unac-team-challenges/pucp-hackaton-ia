@@ -103,7 +103,7 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
               El pronóstico tiene {e.horas} h: no lo uses para decidir hoy.
             </p>
           ) : dia && pb ? (
-            <Veredicto dia={dia} pueblo={pb} />
+            <Veredicto dia={dia} pueblo={pb} elegir={(f) => (fecha.value = f)} />
           ) : (
             <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
           )}

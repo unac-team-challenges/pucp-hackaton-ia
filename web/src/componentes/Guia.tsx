@@ -9,7 +9,7 @@ const PASOS = [
   ],
   [
     'Cuánto confiar',
-    '«8 de cada 10» quiere decir que, en la prueba, acertó 8 de cada 10 horas. Es experimental: mira también el cielo.',
+    'Las 10 marcas: en la prueba, de cada 10 horas, cuántas acertó nuestro modelo y cuántas el pronóstico global. Es experimental: mira también el cielo.',
   ],
 ] as const
 

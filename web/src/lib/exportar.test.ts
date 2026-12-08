@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import normal from '../../../contrato/ejemplos/pronostico_normal.json'
-import type { Pronostico, Pueblo } from './contrato'
+import type { Dia, Pronostico, Pueblo } from './contrato'
 import { csv, ics, textoCorto, textoRadio, tsv } from './exportar'
 
 const P = normal as unknown as Pronostico
 const C = P.pueblos.Carhuaz as Pueblo
-const D = C.dias[0]!
+const D = C.dias[0] as Dia
 
 describe('textos para compartir', () => {
   it('corto, con pueblo, día y hora', () => {

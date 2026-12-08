@@ -22,7 +22,7 @@ describe('App', () => {
     con(normal)
     render(<App ahora={AHORA} />)
     expect(await screen.findByText(/✔ Fumiga de \d+:00 a \d+:00/)).toBeTruthy()
-    expect(screen.getAllByRole('list')).toHaveLength(2)
+    expect(screen.getAllByRole('list')).toHaveLength(3) // modelo, GFS y viento
   })
   it('sin ventana', async () => {
     con(sinVentana)

@@ -17,7 +17,7 @@ export const textoRadio = (p: Pueblo, d: Dia) =>
 const utc = (fecha: string, h: number) => {
   const t = new Date(`${fecha}T00:00:00Z`)
   t.setUTCHours(h + 5)
-  return t.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
+  return `${t.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`
 }
 
 // RFC 5545 §3.3.11 (escapar \ ; , y saltos) y §3.1 (líneas de 75 octetos como máximo, continuación con espacio).
