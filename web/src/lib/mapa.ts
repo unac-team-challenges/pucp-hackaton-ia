@@ -3,8 +3,12 @@
 const PASO_M = 3000 // lado de la celda del modelo
 const SOL = { az: (315 * Math.PI) / 180, alt: (45 * Math.PI) / 180 } // luz del noroeste, convención cartográfica
 
-/** Relieve sombreado del DEM: 0 = sombra, 1 = luz plena. Diferencias centradas; en el borde, la celda vecina que exista. */
-export function sombreado(dem: number[], filas: number, columnas: number) {
+/**
+ * Relieve sombreado del DEM: 0 = sombra, 1 = luz plena (terreno plano ≈ 0,71). Diferencias centradas; en el borde, la
+ * celda vecina que exista. `exagera` = exageración vertical: con celdas de 3 km el relieve sale plano sin ella (p10–p90
+ * 0,63–0,78 en la grilla real; con 3, 0,46–0,87).
+ */
+export function sombreado(dem: number[], filas: number, columnas: number, exagera = 3) {
   const z = (i: number, j: number) =>
     dem[Math.min(filas - 1, Math.max(0, i)) * columnas + Math.min(columnas - 1, Math.max(0, j))] as number
   const sx = Math.sin(SOL.az) * Math.cos(SOL.alt),
@@ -13,8 +17,8 @@ export function sombreado(dem: number[], filas: number, columnas: number) {
   const s = new Float32Array(filas * columnas)
   for (let i = 0; i < filas; i++)
     for (let j = 0; j < columnas; j++) {
-      const dx = (z(i, j + 1) - z(i, j - 1)) / (2 * PASO_M) // hacia el este
-      const dy = (z(i + 1, j) - z(i - 1, j)) / (2 * PASO_M) // hacia el norte (fila 0 = sur)
+      const dx = (exagera * (z(i, j + 1) - z(i, j - 1))) / (2 * PASO_M) // hacia el este
+      const dy = (exagera * (z(i + 1, j) - z(i - 1, j))) / (2 * PASO_M) // hacia el norte (fila 0 = sur)
       const n = Math.hypot(dx, dy, 1)
       s[i * columnas + j] = Math.max(0, (-dx * sx - dy * sy + sz) / n)
     }

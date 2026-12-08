@@ -1,9 +1,21 @@
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { abrir } from './apoyo'
 
 const GRILLA = readFileSync(new URL('../../contrato/ejemplos/grilla_normal.json', import.meta.url), 'utf8')
+const PRONOSTICO = JSON.parse(
+  readFileSync(new URL('../../contrato/ejemplos/pronostico_normal.json', import.meta.url), 'utf8'),
+)
+
+async function conMapa(page: Page, grilla = GRILLA) {
+  await abrir(page) // abrir() limpia las rutas: la de la grilla va después
+  await page
+    .context()
+    .route('**/api/v1/grilla.json', (r) => r.fulfill({ contentType: 'application/json', body: grilla }))
+  await page.getByRole('button', { name: 'Ver el mapa y el viento' }).click()
+  await expect(page.getByRole('img', { name: /^Mapa de 3 km/ })).toBeVisible()
+}
 
 for (const movimiento of ['no-preference', 'reduce'] as const) {
   test(`mapa y viento bajo demanda (${movimiento})`, async ({ page }) => {
@@ -20,8 +32,10 @@ for (const movimiento of ['no-preference', 'reduce'] as const) {
     const mapa = page.getByRole('img', { name: /Mapa de 3 km: en Carhuaz a las 10 de la mañana/ })
     await expect(mapa).toBeVisible()
     await page.getByLabel('Hora del mapa').fill('15')
-    await expect(page.getByRole('img', { name: /a las 3 de la tarde, no fumigues/ })).toBeVisible()
-    // los tres lienzos tienen dibujo (no están en blanco)
+    await expect(page.getByRole('img', { name: /a las 3 de la tarde, no fumigues \(nuestro modelo\)/ })).toBeVisible()
+    // los tres lienzos tienen dibujo (no están en blanco); las partículas solo corren a la vista
+    await page.getByRole('img', { name: 'Viento de nuestro modelo (3 km)' }).scrollIntoViewIfNeeded()
+    await page.waitForTimeout(400)
     const pintados = await page.locator('canvas').evaluateAll((cs) =>
       cs.map((c) => {
         const d = (c as HTMLCanvasElement).getContext('2d')?.getImageData(0, 0, 175, 350).data ?? []
@@ -29,8 +43,11 @@ for (const movimiento of ['no-preference', 'reduce'] as const) {
       }),
     )
     expect(pintados).toEqual([true, true, true])
-    const r = await new AxeBuilder({ page }).include('#t-mapa').withTags(['wcag2a', 'wcag2aa']).analyze()
-    expect(r.violations).toEqual([])
+    const r = await new AxeBuilder({ page })
+      .include('#t-mapa')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
     if (movimiento === 'no-preference') {
       const pausar = page.getByRole('button', { name: 'Pausar el viento' })
       await pausar.click()
@@ -41,3 +58,48 @@ for (const movimiento of ['no-preference', 'reduce'] as const) {
     await page.locator('section[aria-labelledby="t-mapa"]').screenshot({ path: `e2e/capturas/mapa_${movimiento}.png` })
   })
 }
+
+test('conmutador modelo / pronóstico global sobre la misma grilla, con la cifra de cambio', async ({ page }) => {
+  await conMapa(page)
+  await expect(page.getByText(/el modelo cambia la clase en el \d+ % de las celdas/)).toBeVisible()
+  await page.getByText('Pronóstico global (27 km)', { exact: true }).first().click()
+  await expect(page.getByRole('img', { name: /\(pronóstico global\)\.$/ })).toBeVisible()
+  await expect(page.getByText(/según pronóstico global/)).toBeVisible()
+  // con el teclado: flechas sobre los radios
+  await page.getByRole('radio', { name: 'Pronóstico global (27 km)' }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('img', { name: /\(nuestro modelo\)\.$/ })).toBeVisible()
+})
+
+test('tocar un pueblo en el mapa lo elige; tocar una zona muestra su dato', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 1600 })
+  await conMapa(page)
+  const cv = page.getByRole('img', { name: /^Mapa de 3 km/ })
+  const caja = await cv.boundingBox()
+  if (!caja) throw new Error('sin mapa')
+  const [i, j] = PRONOSTICO.pueblos.Yungay.pixel as [number, number]
+  await cv.click({ position: { x: ((j + 0.5) / 35) * caja.width, y: caja.height - ((i + 0.5) / 70) * caja.height } })
+  await expect(page.getByRole('combobox')).toHaveValue('yungay')
+  await expect(page).toHaveURL(/pueblo=yungay/)
+  await cv.click({ position: { x: 5, y: 5 } })
+  await expect(page.getByText(/^Celda tocada: a [\d.,\s]+ m, /)).toBeVisible()
+})
+
+test('grilla vieja sin clase_gfs: no hay conmutador y el mapa del modelo funciona', async ({ page }) => {
+  const g = JSON.parse(GRILLA)
+  for (const h of g.horas) delete h.clase_gfs
+  await conMapa(page, JSON.stringify(g))
+  await expect(page.getByRole('radio')).toHaveCount(0)
+  await expect(page.getByText(/Verde en el \d+ % de la región según nuestro modelo\./)).toBeVisible()
+})
+
+test('mapa en oscuro: accesible', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await conMapa(page)
+  const r = await new AxeBuilder({ page })
+    .include('#t-mapa')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
+  await page.locator('section[aria-labelledby="t-mapa"]').screenshot({ path: 'e2e/capturas/mapa_oscuro.png' })
+})

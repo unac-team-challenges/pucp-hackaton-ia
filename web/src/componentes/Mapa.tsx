@@ -1,7 +1,9 @@
 import { signal } from '@preact/signals'
-import { useEffect, useRef, useState } from 'preact/hooks'
-import type { Pueblo } from '../lib/contrato'
-import { etiquetaHora, SIGNIFICADO } from '../lib/texto'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import type { Clase, Pueblo } from '../lib/contrato'
+import { miles } from '../lib/grafico'
+import { cambio, celdaEn, cono, sombreado } from '../lib/mapa'
+import { etiquetaHora, rumbo, SIGNIFICADO, SIMBOLO } from '../lib/texto'
 import { type Grilla, horaDe, type Muestra, muestreadores } from '../lib/viento'
 import { tema } from './Tema'
 
@@ -16,38 +18,137 @@ const utcDe = (fecha: string, h: number) => {
 }
 const reducido = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Mapa de clases 70×35 (fila 0 = sur, se dibuja de abajo hacia arriba) con el pueblo marcado. */
-function dibujarClases(cv: HTMLCanvasElement, g: Grilla, k: number, p: Pueblo) {
-  const c = cv.getContext('2d'),
-    h = g.horas[k]
-  if (!c || !h) return
-  // El rojo lleva trama diagonal, como en la cinta: no depende solo del color (rojo y ámbar se parecen en el mapa).
+type Vista = 'modelo' | 'gfs'
+const ANCHO = 600 // resolución interna del lienzo (1:2, como la grilla 35×70); se ve nítido hasta ~300 px de CSS a 2x
+const ALTO = 1200
+
+/** Relieve en un lienzo de 35×70: sombra negra y luz blanca con transparencia, sirve en claro y en oscuro. */
+function lienzoRelieve(g: Grilla) {
+  const s = sombreado(g.dem, g.filas, g.columnas)
+  const r = document.createElement('canvas')
+  r.width = g.columnas
+  r.height = g.filas
+  const c = r.getContext('2d')
+  if (!c) return r
+  for (let i = 0; i < g.filas; i++)
+    for (let j = 0; j < g.columnas; j++) {
+      const v = s[i * g.columnas + j] as number
+      // plano ≈ 0,71: más oscuro en la sombra, un brillo suave al sol
+      c.fillStyle =
+        v < 0.71
+          ? `rgb(0 0 0 / ${((0.71 - v) * 1.3).toFixed(3)})`
+          : `rgb(255 255 255 / ${((v - 0.71) * 1.2).toFixed(3)})`
+      c.fillRect(j, g.filas - 1 - i, 1, 1)
+    }
+  return r
+}
+
+interface Dibujo {
+  g: Grilla
+  clase: string
+  relieve: HTMLCanvasElement
+  pueblos: Pueblo[]
+  pueblo: Pueblo
+  deriva: ReturnType<typeof cono>
+}
+
+/** Relieve + clases (con trama en rojo) + cono de deriva + pueblos con nombre. Fila 0 = sur, abajo. */
+function dibujarMapa(cv: HTMLCanvasElement, d: Dibujo) {
+  const c = cv.getContext('2d')
+  if (!c) return
+  const { g } = d
+  const w = cv.width / g.columnas,
+    a = cv.height / g.filas
+  const k = cv.width / (cv.clientWidth || 300) // px internos por px de CSS: textos y trazos legibles
+  c.globalAlpha = 1
+  c.fillStyle = color('--suelo')
+  c.fillRect(0, 0, cv.width, cv.height)
+  // clases: celdas nítidas
   const rayas = document.createElement('canvas')
-  rayas.width = rayas.height = 6
+  rayas.width = rayas.height = Math.round(6 * k)
   const r = rayas.getContext('2d')
   if (r) {
     r.fillStyle = color('--no')
-    r.fillRect(0, 0, 6, 6)
-    r.strokeStyle = 'rgb(0 0 0 / 0.35)'
+    r.fillRect(0, 0, rayas.width, rayas.height)
+    r.strokeStyle = 'rgb(0 0 0 / 0.4)'
+    r.lineWidth = k
     r.beginPath()
-    r.moveTo(0, 6)
-    r.lineTo(6, 0)
+    r.moveTo(0, rayas.height)
+    r.lineTo(rayas.width, 0)
     r.stroke()
   }
   const tinta = [color('--fumiga'), color('--cuidado'), c.createPattern(rayas, 'repeat') ?? color('--no')]
-  const w = cv.width / g.columnas,
-    a = cv.height / g.filas
+  c.globalAlpha = 0.72
+  // bordes en píxeles enteros: sin solaparse, la transparencia no deja costuras de cuadrícula
+  const X = (j: number) => Math.round(j * w),
+    Y = (i: number) => Math.round(cv.height - i * a)
   for (let i = 0; i < g.filas; i++)
     for (let j = 0; j < g.columnas; j++) {
-      c.fillStyle = tinta[Number(h.clase[i * g.columnas + j])] ?? '#888'
-      c.fillRect(j * w, cv.height - (i + 1) * a, w + 0.5, a + 0.5)
+      c.fillStyle = tinta[Number(d.clase[i * g.columnas + j])] ?? 'transparent'
+      c.fillRect(X(j), Y(i + 1), X(j + 1) - X(j), Y(i) - Y(i + 1))
     }
-  const [pi, pj] = p.pixel
-  c.strokeStyle = color('--tinta')
-  c.lineWidth = 3
-  c.beginPath()
-  c.arc((pj + 0.5) * w, cv.height - (pi + 0.5) * a, 7, 0, 2 * Math.PI)
-  c.stroke()
+  // relieve encima, suavizado: las quebradas se leen a través del color
+  c.globalAlpha = 1
+  c.imageSmoothingEnabled = true
+  c.imageSmoothingQuality = 'high'
+  c.drawImage(d.relieve, 0, 0, cv.width, cv.height)
+  const px = (p: Pueblo): [number, number] => [(p.pixel[1] + 0.5) * w, cv.height - (p.pixel[0] + 0.5) * a]
+  // cono de deriva desde el pueblo elegido (orientativo)
+  const [x0, y0] = px(d.pueblo)
+  if (d.deriva) {
+    const rad = d.deriva.largo * cv.width * 0.3
+    const centro = ((d.deriva.hacia - 90) * Math.PI) / 180 // rumbo (0 = norte, horario) a ángulo del lienzo
+    const ab = ((d.deriva.apertura / 2) * Math.PI) / 180
+    c.beginPath()
+    c.moveTo(x0, y0)
+    c.arc(x0, y0, rad, centro - ab, centro + ab)
+    c.closePath()
+    c.fillStyle = color('--hielo')
+    c.globalAlpha = 0.45
+    c.fill()
+    c.globalAlpha = 1
+    c.lineWidth = 2 * k
+    c.strokeStyle = color('--hielo')
+    c.stroke()
+  }
+  // pueblos: punto, anillo en el elegido y nombre con halo; si el nombre choca con otro, se prueba a la izquierda
+  c.font = `600 ${Math.round(13 * k)}px "Atkinson Hyperlegible Next", system-ui, sans-serif`
+  c.textBaseline = 'middle'
+  const ocupados: [number, number, number, number][] = []
+  const libre = (b: [number, number, number, number]) =>
+    b[0] >= 0 && b[2] <= cv.width && !ocupados.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
+  const orden = [d.pueblo, ...d.pueblos.filter((p) => p.id !== d.pueblo.id)]
+  for (const p of orden) {
+    const [x, y] = px(p)
+    const el = p.id === d.pueblo.id
+    c.beginPath()
+    c.arc(x, y, (el ? 6 : 4) * k, 0, 2 * Math.PI)
+    c.fillStyle = color('--tinta')
+    c.fill()
+    c.lineWidth = 2 * k
+    c.strokeStyle = color('--suelo')
+    c.stroke()
+    if (el) {
+      c.beginPath()
+      c.arc(x, y, 11 * k, 0, 2 * Math.PI)
+      c.lineWidth = 3 * k
+      c.strokeStyle = color('--tinta')
+      c.stroke()
+    }
+    const tw = c.measureText(p.nombre).width,
+      th = 16 * k
+    const der: [number, number, number, number] = [x + 14 * k, y - th / 2, x + 14 * k + tw, y + th / 2]
+    const izq: [number, number, number, number] = [x - 14 * k - tw, y - th / 2, x - 14 * k, y + th / 2]
+    const caja = libre(der) ? der : libre(izq) ? izq : el ? der : null
+    if (!caja) continue
+    ocupados.push(caja)
+    c.lineJoin = 'round'
+    c.lineWidth = 4 * k
+    c.strokeStyle = color('--suelo')
+    c.strokeText(p.nombre, caja[0], y)
+    c.fillStyle = color('--tinta')
+    c.fillText(p.nombre, caja[0], y)
+  }
 }
 
 /** Partículas que siguen el viento en la caja del modelo; con movimiento reducido, flechas quietas. */
@@ -133,11 +234,30 @@ function animarViento(cv: HTMLCanvasElement, g: Grilla, muestra: Muestra) {
   }
 }
 
-export function Mapa({ pueblo, fecha, url = '/api/v1/grilla.json' }: { pueblo: Pueblo; fecha: string; url?: string }) {
+const kmh = (u: number, v: number) => Math.round((Math.hypot(u, v) / 10) * 3.6) // décimas de m/s → km/h
+const haciaDe = (u: number, v: number) => (Math.atan2(u, v) * 180) / Math.PI // rumbo hacia donde va
+const verdes = (clase: string) => (clase.length ? [...clase].filter((x) => x === '0').length / clase.length : 0)
+const pct = (x: number) => `${Math.round(x * 100)} %`
+
+export function Mapa({
+  pueblo,
+  pueblos,
+  fecha,
+  elegir,
+  url = '/api/v1/grilla.json',
+}: {
+  pueblo: Pueblo
+  pueblos: Pueblo[]
+  fecha: string
+  elegir: (id: string) => void
+  url?: string
+}) {
   const [g, setG] = useState<Grilla | null>(null)
   const [fallo, setFallo] = useState(false)
   const [h, setH] = useState(10)
-  const clases = useRef<HTMLCanvasElement>(null),
+  const [vista, setVista] = useState<Vista>('modelo')
+  const [celda, setCelda] = useState<number | null>(null) // celda tocada; null = la del pueblo
+  const mapa = useRef<HTMLCanvasElement>(null),
     vm = useRef<HTMLCanvasElement>(null),
     vg = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -145,17 +265,30 @@ export function Mapa({ pueblo, fecha, url = '/api/v1/grilla.json' }: { pueblo: P
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setG, () => setFallo(true))
   }, [url])
+  const relieve = useMemo(() => (g ? lienzoRelieve(g) : null), [g])
   const k = g ? horaDe(g, utcDe(fecha, h)) : -1
+  const hora = k >= 0 ? g?.horas[k] : undefined
+  const hayGfs = !!hora?.clase_gfs
+  const clase = (vista === 'gfs' && hora?.clase_gfs) || hora?.clase || ''
+  const iPueblo = pueblo.pixel[0] * (g?.columnas ?? 35) + pueblo.pixel[1]
+  const deriva = hora
+    ? cono(haciaDe(hora.u[iPueblo] ?? 0, hora.v[iPueblo] ?? 0) + 180, kmh(hora.u[iPueblo] ?? 0, hora.v[iPueblo] ?? 0))
+    : null
+
+  useEffect(() => setCelda(null), [pueblo.id])
+  useEffect(() => {
+    if (!g || !hora || !relieve || !mapa.current) return
+    dibujarMapa(mapa.current, { g, clase, relieve, pueblos, pueblo, deriva })
+  }, [g, hora, clase, relieve, pueblos, pueblo, deriva?.hacia, deriva?.largo, tema.value])
   useEffect(() => {
     if (!g || k < 0) return
-    if (clases.current) dibujarClases(clases.current, g, k, pueblo)
     const m = muestreadores(g, k)
     const fin = [vm.current && animarViento(vm.current, g, m.modelo), vg.current && animarViento(vg.current, g, m.gfs)]
     return () => {
       for (const f of fin) if (f) f()
     }
     // tema: los colores del lienzo se leen de los tokens, hay que redibujar al cambiarlo
-  }, [g, k, pueblo, tema.value])
+  }, [g, k, tema.value])
 
   if (fallo) return <p class="mt-4">No se pudo cargar el mapa ahora.</p>
   if (!g)
@@ -164,25 +297,126 @@ export function Mapa({ pueblo, fecha, url = '/api/v1/grilla.json' }: { pueblo: P
         Cargando el mapa…
       </p>
     )
-  const [pi, pj] = pueblo.pixel
-  const aqui = k >= 0 ? (Number(g.horas[k]?.clase[pi * g.columnas + pj]) as 0 | 1 | 2) : null
+
+  const tocar = (e: MouseEvent) => {
+    const cv = e.currentTarget as HTMLCanvasElement
+    const x = (e.offsetX / cv.clientWidth) * cv.width,
+      y = (e.offsetY / cv.clientHeight) * cv.height
+    const w = cv.width / g.columnas,
+      a = cv.height / g.filas
+    const cerca = pueblos.find(
+      (p) =>
+        Math.hypot((p.pixel[1] + 0.5) * w - x, cv.height - (p.pixel[0] + 0.5) * a - y) <
+        14 * (cv.width / cv.clientWidth),
+    )
+    if (cerca && cerca.id !== pueblo.id) return elegir(cerca.id)
+    setCelda(celdaEn(x, y, cv.width, cv.height, g.filas, g.columnas))
+  }
+  const ic = celda ?? iPueblo
+  const cl = Number(clase[ic]) as Clase
+  const lectura =
+    hora &&
+    `${celda === null ? pueblo.nombre : 'Celda tocada'}: a ${miles(Math.round(g.dem[ic] ?? 0))} m, ${SIMBOLO[cl]} ${SIGNIFICADO[cl]}${vista === 'gfs' ? ' según el pronóstico global' : ''}; ${((hora.T[ic] ?? 0) / 10).toFixed(0)} °C del modelo; viento ${kmh(hora.u[ic] ?? 0, hora.v[ic] ?? 0)} km/h${kmh(hora.u[ic] ?? 0, hora.v[ic] ?? 0) >= 3 ? ` hacia el ${rumbo(haciaDe(hora.u[ic] ?? 0, hora.v[ic] ?? 0))}` : ''}.`
+  const quien = vista === 'gfs' ? 'pronóstico global' : 'nuestro modelo'
+  const aqui = hora ? (Number(clase[iPueblo]) as Clase) : null
   return (
     <section aria-labelledby="t-mapa" class="mt-6">
       <h2 id="t-mapa" class="text-base font-bold">
-        Mapa y viento
+        Dónde se puede fumigar a las {etiquetaHora(h)}
       </h2>
       <label class="mt-2 flex items-center gap-3">
-        <span class="w-36">{etiquetaHora(h)}</span>
+        <span class="sr-only">Hora del mapa</span>
         <input
           type="range"
           min={6}
           max={17}
           value={h}
-          class="flex-1 accent-hielo"
+          class="min-h-12 flex-1 accent-hielo"
           onInput={(e) => setH(Number((e.target as HTMLInputElement).value))}
           aria-label="Hora del mapa"
+          aria-valuetext={etiquetaHora(h)}
         />
       </label>
+      {hayGfs && (
+        <fieldset class="mt-2 flex flex-wrap gap-1.5">
+          <legend class="sr-only">Qué pronóstico ver en el mapa</legend>
+          {(
+            [
+              ['modelo', 'Nuestro modelo (3 km)'],
+              ['gfs', 'Pronóstico global (27 km)'],
+            ] as const
+          ).map(([v, t]) => (
+            <label
+              key={v}
+              class={`flex min-h-12 cursor-pointer items-center rounded-md border px-3 text-sm has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-hielo ${vista === v ? 'border-tinta bg-tinta text-suelo' : 'border-surco'}`}
+            >
+              <input
+                type="radio"
+                name="vista-mapa"
+                value={v}
+                checked={vista === v}
+                onChange={() => setVista(v)}
+                class="sr-only"
+              />
+              {t}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {!hora ? (
+        <p class="mt-2">No hay datos del mapa para esa hora.</p>
+      ) : (
+        <>
+          <p class="mt-2 text-sm text-tinta-2">
+            Verde en el {pct(verdes(clase))} de la región según {quien}.
+            {hayGfs &&
+              hora.clase_gfs &&
+              ` A esta hora, el modelo cambia la clase en el ${pct(cambio(hora.clase, hora.clase_gfs))} de las celdas.`}
+          </p>
+          <figure class="mx-auto mt-2 max-w-[26rem]">
+            <canvas
+              ref={mapa}
+              width={ANCHO}
+              height={ALTO}
+              onClick={tocar}
+              class="aspect-[1/2] h-auto w-full cursor-crosshair rounded-sm border border-surco"
+              role="img"
+              aria-label={`Mapa de 3 km: en ${pueblo.nombre} a las ${etiquetaHora(h)}, ${aqui === null ? 'sin dato' : SIGNIFICADO[aqui]} (${quien}).`}
+            />
+            <figcaption class="mt-2 text-sm text-tinta-2">
+              <span class="flex flex-wrap gap-x-3 gap-y-1">
+                {([0, 1, 2] as const).map((c) => (
+                  <span key={c} class="inline-flex items-center gap-1">
+                    <span
+                      aria-hidden="true"
+                      class={`inline-block h-3.5 w-3.5 rounded-[2px] ${['bg-fumiga', 'bg-cuidado', 'bg-no trama'][c]}`}
+                    />
+                    {SIGNIFICADO[c]}
+                  </span>
+                ))}
+                <span class="inline-flex items-center gap-1">
+                  <span aria-hidden="true" class="inline-block h-3.5 w-3.5 rounded-[2px] bg-hielo/60" />
+                  hacia dónde va el viento (orientativo)
+                </span>
+              </span>
+              <span class="mt-1 block">
+                Relieve iluminado desde el noroeste. Toca un pueblo para elegirlo o una zona para ver su dato.
+              </span>
+            </figcaption>
+          </figure>
+          <p aria-live="polite" class="mt-2 min-h-12 rounded-md border border-surco p-2 text-sm">
+            {lectura}
+          </p>
+          {!deriva && (
+            <p class="text-sm text-tinta-2">En {pueblo.nombre} casi no hay viento a esa hora: no se dibuja el cono.</p>
+          )}
+        </>
+      )}
+
+      <h3 class="mt-8 font-bold">El viento: 27 km frente a 3 km</h3>
+      <p class="text-sm text-tinta-2">
+        El pronóstico global ve el valle borroso; nuestro modelo sigue las quebradas. Misma hora, misma región.
+      </p>
       <button
         type="button"
         class="mt-2 min-h-12 rounded-md border border-surco px-3 text-sm"
@@ -191,42 +425,29 @@ export function Mapa({ pueblo, fecha, url = '/api/v1/grilla.json' }: { pueblo: P
       >
         {pausa.value ? 'Mover el viento' : 'Pausar el viento'}
       </button>
-      {k < 0 ? (
-        <p class="mt-2">No hay datos del mapa para esa hora.</p>
-      ) : (
-        <div class="mt-3 grid grid-cols-3 gap-2">
-          <figure>
-            <canvas
-              ref={clases}
-              width={175}
-              height={350}
-              class="h-auto w-full rounded-sm"
-              role="img"
-              aria-label={`Mapa de 3 km: en ${pueblo.nombre} a las ${etiquetaHora(h)}, ${aqui === null ? 'sin dato' : SIGNIFICADO[aqui]}.`}
-            />
-            <figcaption class="mt-1 text-center text-xs text-tinta-2">Dónde fumigar (3 km)</figcaption>
-          </figure>
+      {k >= 0 && (
+        <div class="mt-3 grid grid-cols-2 gap-3">
           <figure>
             <canvas
               ref={vg}
-              width={175}
-              height={350}
+              width={300}
+              height={600}
               class="h-auto w-full rounded-sm border border-surco"
               role="img"
               aria-label="Viento del pronóstico global (27 km)"
             />
-            <figcaption class="mt-1 text-center text-xs text-tinta-2">Viento global (27 km)</figcaption>
+            <figcaption class="mt-1 text-center text-sm text-tinta-2">Pronóstico global (27 km)</figcaption>
           </figure>
           <figure>
             <canvas
               ref={vm}
-              width={175}
-              height={350}
+              width={300}
+              height={600}
               class="h-auto w-full rounded-sm border border-surco"
               role="img"
               aria-label="Viento de nuestro modelo (3 km)"
             />
-            <figcaption class="mt-1 text-center text-xs text-tinta-2">Viento del modelo (3 km)</figcaption>
+            <figcaption class="mt-1 text-center text-sm text-tinta-2">Nuestro modelo (3 km)</figcaption>
           </figure>
         </div>
       )}

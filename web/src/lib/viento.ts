@@ -5,7 +5,7 @@ export interface Grilla {
   lat: number[]
   lon: number[]
   dem: number[]
-  horas: { t: string; clase: string; u: number[]; v: number[]; T: number[] }[]
+  horas: { t: string; clase: string; clase_gfs?: string; u: number[]; v: number[]; T: number[] }[]
   gfs: {
     filas: number
     columnas: number

@@ -117,7 +117,7 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
             <Cinta dia={dia} />
             {pb &&
               (verMapa.value ? (
-                <Mapa pueblo={pb} fecha={dia.fecha} />
+                <Mapa pueblo={pb} pueblos={pueblos} fecha={dia.fecha} elegir={elegirPueblo} />
               ) : (
                 <button
                   type="button"
