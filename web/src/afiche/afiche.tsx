@@ -56,7 +56,8 @@ export function Afiche({ id, ahora = new Date() }: { id: string; ahora?: Date })
             ¿A qué hora fumigar en {pb.nombre}?
           </h1>
           <p class="mt-1 text-tinta-2">
-            Celda de 3 km a {miles(pb.alt_pixel)} m. Pronóstico del {LIMA.format(new Date(p.generado_utc))} (hora de Lima).
+            Celda de 3 km a {miles(pb.alt_pixel)} m. Pronóstico del {LIMA.format(new Date(p.generado_utc))} (hora de
+            Lima).
           </p>
         </div>
         <figure class="w-32 shrink-0 text-center">
