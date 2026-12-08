@@ -1,7 +1,10 @@
 # Pruebas de la API estática con Bruno
 
-1. `make demo PY=.venv/bin/python`
-2. `python3 -m http.server 8765 -b 127.0.0.1 -d app/salidas/api`
-3. En otra terminal: `cd pruebas/api && pnpm dlx @usebruno/cli@4.4.0 run --env local --reporter-junit resultados.xml`
+Colección en texto plano (se abre también en la app de escritorio de Bruno). Corre contra `app/salidas/api` servida en local.
 
-Pendiente: target `make bruno` y ejecución en Podman/CI (A2).
+```bash
+make demo PY=.venv/bin/python   # genera app/salidas/api/v1
+make bruno                      # sirve en 127.0.0.1:8765 y corre la colección (@usebruno/cli 4.4.0)
+```
+
+Reporte JUnit: `pruebas/api/resultados.xml` (no se sube).

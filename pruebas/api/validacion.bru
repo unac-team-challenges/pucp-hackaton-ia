@@ -1,0 +1,17 @@
+meta {
+  name: validacion
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base}}/validacion.json
+}
+
+tests {
+  test("5 estaciones y total", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.estaciones).to.have.lengthOf(5);
+    expect(res.body.total.horas).to.be.above(1000);
+  });
+}

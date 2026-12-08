@@ -1,0 +1,17 @@
+meta {
+  name: grilla
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base}}/grilla.json
+}
+
+tests {
+  test("70×35 y clases 0/1/2", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.filas * res.body.columnas).to.equal(2450);
+    expect(res.body.horas[0].clase).to.match(/^[012]{2450}$/);
+  });
+}

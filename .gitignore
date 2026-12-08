@@ -25,3 +25,4 @@ kaggle.json
 # Salidas del entrenamiento (train/bench): se regeneran, no se suben
 train/bench/out*/
 train/bench/submits*/
+pruebas/api/resultados.xml

@@ -4,7 +4,7 @@ PY ?= python3
 GFS ?= app/datos_demo/gfs_demo.npz
 export OMP_NUM_THREADS ?= 2
 
-.PHONY: instalar demo live test ejemplos
+.PHONY: instalar demo live test ejemplos bruno imagen contenedor
 
 instalar:  ## venv solo del producto, torch para CPU
 	$(PY) -m venv .venv && .venv/bin/pip install -r app/requirements.txt -r app/requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
@@ -25,3 +25,14 @@ test:  ## esquema, ejemplos del contrato, motor y API (pytest)
 
 ejemplos:  ## regenera contrato/ejemplos desde la última corrida
 	$(PY) contrato/generar_ejemplos.py app/salidas/api/v1
+
+bruno:  ## Bruno contra api/v1 servida en local (necesita make demo antes)
+	@$(PY) -m http.server 8765 -b 127.0.0.1 -d app/salidas/api >/dev/null 2>&1 & pid=$$!; sleep 1; \
+	cd pruebas/api && pnpm dlx @usebruno/cli@4.4.0 run --env local --reporter-junit resultados.xml; rc=$$?; kill $$pid; exit $$rc
+
+IMAGEN ?= localhost/fumigo-motor:dev
+imagen:  ## imagen Podman del motor (infra/Containerfile)
+	podman build -f infra/Containerfile -t $(IMAGEN) --label proyecto=thetigers .
+
+contenedor:  ## demo + pytest dentro del contenedor, igual que en CI
+	podman run --rm --init --cpuset-cpus 0-1 --memory 3g --label proyecto=thetigers -v $(CURDIR)/data:/app/data:ro,Z $(IMAGEN)
