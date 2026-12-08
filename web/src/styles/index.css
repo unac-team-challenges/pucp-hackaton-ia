@@ -1,3 +1,6 @@
+/* Atkinson Hyperlegible Next (OFL), auto-alojada: solo latín 400 y 700 = 24,8 KB (tope de 25 KB, 10_stack/05 §4). */
+@import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-700.css";
 @import "tailwindcss";
 @import "./tokens.css";
 

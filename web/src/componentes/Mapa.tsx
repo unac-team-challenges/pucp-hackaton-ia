@@ -112,7 +112,7 @@ function dibujarMapa(cv: HTMLCanvasElement, d: Dibujo) {
     c.stroke()
   }
   // pueblos: punto, anillo en el elegido y nombre con halo; si el nombre choca con otro, se prueba a la izquierda
-  c.font = `600 ${Math.round(13 * k)}px "Atkinson Hyperlegible Next", system-ui, sans-serif`
+  c.font = `700 ${Math.round(13 * k)}px "Atkinson Hyperlegible Next", system-ui, sans-serif`
   c.textBaseline = 'middle'
   const ocupados: [number, number, number, number][] = []
   const libre = (b: [number, number, number, number]) =>

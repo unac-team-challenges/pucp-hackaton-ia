@@ -17,6 +17,7 @@
     "integracion": "rm -rf public/api && mkdir -p public/api && cp -r ../../producto_mvp/app/salidas/api/v1 public/api/v1 2>/dev/null || cp -r ../app/salidas/api/v1 public/api/v1; INTEGRACION=1 playwright test e2e/integracion.spec.ts; s=$?; rm -rf public/api; exit $s"
   },
   "dependencies": {
+    "@fontsource/atkinson-hyperlegible-next": "5.3.1",
     "@preact/signals": "2.11.4",
     "preact": "11.3.0",
     "uqr": "0.1.3"
