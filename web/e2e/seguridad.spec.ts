@@ -56,3 +56,22 @@ test('security.txt publicado', async ({ request }) => {
   expect(r.ok()).toBe(true)
   expect(await r.text()).toMatch(/^Contact: https:\/\/github\.com\/.+\/security\/advisories\/new$/m)
 })
+
+test('al compartir el enlace (WhatsApp, Facebook): tarjeta con título, descripción e imagen 1200×630', async ({
+  page,
+  request,
+}) => {
+  await abrir(page)
+  const meta = (p: string) => page.locator(`meta[property="${p}"], meta[name="${p}"]`).getAttribute('content')
+  expect(await meta('og:title')).toBe('¿A qué hora fumigo hoy?')
+  expect(await meta('og:description')).toMatch(/3 km/)
+  expect(await meta('og:locale')).toBe('es_PE')
+  expect(await meta('twitter:card')).toBe('summary_large_image')
+  const img = (await meta('og:image')) ?? ''
+  expect(img).toMatch(/\/og\.png$/)
+  expect(await meta('og:image:alt')).toBeTruthy()
+  const r = await request.get(new URL(img, page.url()).pathname)
+  expect(r.headers()['content-type']).toBe('image/png')
+  const b = await r.body()
+  expect([b.readUInt32BE(16), b.readUInt32BE(20)]).toEqual([1200, 630]) // ancho y alto del IHDR
+})
