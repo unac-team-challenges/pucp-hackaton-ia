@@ -5,7 +5,6 @@ import { Ciencia } from './componentes/Ciencia'
 import { Cinta } from './componentes/Cinta'
 import { Dias } from './componentes/Dias'
 import { abrirGuia, Guia } from './componentes/Guia'
-import { Mapa } from './componentes/Mapa'
 import { Tablero } from './componentes/Tablero'
 import { BotonTema } from './componentes/Tema'
 import { Veredicto } from './componentes/Veredicto'
@@ -17,6 +16,12 @@ export const error = signal<string | null>(null)
 export const pueblo = signal('huaraz')
 export const fecha = signal('') // '' = hoy (o el siguiente publicado)
 export const verMapa = signal(false) // grilla.json pesa ~800 KB comprimido: solo si lo piden
+// El código del mapa tampoco viaja en la portada: se baja al pedirlo (presupuesto de 30 KB, 10_stack/04 §4).
+const MapaDiferido = signal<typeof import('./componentes/Mapa').Mapa | null>(null)
+function abrirMapa() {
+  verMapa.value = true
+  import('./componentes/Mapa').then((m) => (MapaDiferido.value = m.Mapa))
+}
 
 function elegirPueblo(id: string) {
   pueblo.value = id
@@ -118,13 +123,15 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
             <Cinta dia={dia} />
             {pb &&
               (verMapa.value ? (
-                <Mapa pueblo={pb} pueblos={pueblos} fecha={dia.fecha} elegir={elegirPueblo} />
+                MapaDiferido.value ? (
+                  <MapaDiferido.value pueblo={pb} pueblos={pueblos} fecha={dia.fecha} elegir={elegirPueblo} />
+                ) : (
+                  <p class="mt-4" aria-busy="true">
+                    Cargando el mapa…
+                  </p>
+                )
               ) : (
-                <button
-                  type="button"
-                  class="mt-4 min-h-12 rounded-md border border-surco px-3"
-                  onClick={() => (verMapa.value = true)}
-                >
+                <button type="button" class="mt-4 min-h-12 rounded-md border border-surco px-3" onClick={abrirMapa}>
                   Ver el mapa y el viento
                 </button>
               ))}
