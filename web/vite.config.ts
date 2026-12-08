@@ -10,7 +10,13 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: true,
     rollupOptions: {
-      input: { inicio: 'index.html', manual: 'manual.html', como: 'como-funciona.html', terminos: 'terminos.html' },
+      input: {
+        inicio: 'index.html',
+        manual: 'manual.html',
+        como: 'como-funciona.html',
+        terminos: 'terminos.html',
+        estado: 'estado.html',
+      },
     },
   },
   test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },

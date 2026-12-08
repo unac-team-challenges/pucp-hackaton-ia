@@ -50,3 +50,18 @@ test('términos de uso: accesibles y enlazados desde la página', async ({ page 
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
 })
+
+test('estado del sistema: corrida, huellas y procedencia; accesible y sin scroll en 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await abrirInicio(page)
+  await page.getByRole('link', { name: 'Estado del sistema' }).click()
+  await expect(page.getByRole('heading', { name: 'Estado del sistema' })).toBeVisible()
+  await expect(page.getByText('✔ Al día: el pronóstico tiene 2 h.')).toBeVisible()
+  await expect(page.locator('.huellas li')).toHaveCount(10)
+  await expect(page.getByText('mezcla_v10a.npz')).toBeVisible()
+  await expect(page.getByRole('row', { name: /Temperatura/ })).toContainText('15,8 %')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
+  await page.screenshot({ path: 'e2e/capturas/estado_320.png', fullPage: true })
+})

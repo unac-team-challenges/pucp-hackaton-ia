@@ -145,6 +145,10 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
           <a class="underline" href="/terminos.html">
             Términos de uso
           </a>
+          {' · '}
+          <a class="underline" href="/estado.html">
+            Estado del sistema
+          </a>
         </p>
       </footer>
     </main>
