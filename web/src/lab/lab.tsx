@@ -13,6 +13,7 @@ import validacion from '../../../contrato/ejemplos/validacion_estaciones.json'
 import { Acciones } from '../componentes/Acciones'
 import { Avisos } from '../componentes/Avisos'
 import { HechoAyer, SelloAyer } from '../componentes/Ayer'
+import { Cielo } from '../componentes/Cielo'
 import { Ciencia } from '../componentes/Ciencia'
 import { Cinta } from '../componentes/Cinta'
 import { Dias } from '../componentes/Dias'
@@ -65,7 +66,12 @@ function Estado({ nombre, titulo, children }: { nombre: string; titulo: string; 
   )
 }
 
-const veredicto = (pb: Pueblo) => <Veredicto dia={dia(pb)} pueblo={pb} hoy={HOY} elegir={nada} />
+// el veredicto va en blanco sobre el cielo: en el laboratorio también, si no, no se lee
+const veredicto = (pb: Pueblo) => (
+  <Cielo dia={dia(pb)} hora={dia(pb).ventana?.[0] ?? 9} elegir={nada} ahora={null}>
+    <Veredicto dia={dia(pb)} pueblo={pb} hoy={HOY} elegir={nada} />
+  </Cielo>
+)
 const conAvisos = (json: unknown) => {
   const p = P(json)
   return <Avisos e={estado(p, AHORA)}>{veredicto(pueblo(p, 'carhuaz'))}</Avisos>
