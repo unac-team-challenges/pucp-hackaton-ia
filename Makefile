@@ -4,7 +4,7 @@ PY ?= python3
 GFS ?= app/datos_demo/gfs_demo.npz
 export OMP_NUM_THREADS ?= 2
 
-.PHONY: instalar demo live test ejemplos bruno imagen contenedor
+.PHONY: instalar demo live test ejemplos bruno imagen contenedor web-contenedor
 
 instalar:  ## venv solo del producto, torch para CPU
 	$(PY) -m venv .venv && .venv/bin/pip install -r app/requirements.txt -r app/requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
@@ -38,3 +38,8 @@ imagen:  ## imagen Podman del motor (infra/Containerfile)
 
 contenedor:  ## demo + pytest dentro del contenedor, igual que en CI
 	podman run --rm --init --cpuset-cpus 0-1 --memory 3g --label proyecto=thetigers -v $(CURDIR)/data:/app/data:ro,Z $(IMAGEN)
+
+PLAYWRIGHT ?= mcr.microsoft.com/playwright:v1.65.2-noble
+web-contenedor:  ## E2E de la web (Playwright + axe) dentro de Podman, con la misma versión que web/package.json
+	podman run --rm --init --cpuset-cpus 0-3 --memory 3g --ipc=host --label proyecto=thetigers -v $(CURDIR):/repo:Z -w /repo/web $(PLAYWRIGHT) \
+	  bash -c "npm i -g -s pnpm@12.23.0 && pnpm install --frozen-lockfile && pnpm exec playwright test"
