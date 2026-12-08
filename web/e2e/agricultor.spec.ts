@@ -37,7 +37,7 @@ test('estados: sin ventana, muy viejo y caído', async ({ page }) => {
 
 test('con teclado: cambiar de pueblo y de día, y el enlace se puede compartir', async ({ page }) => {
   await abrir(page)
-  await page.getByLabel('Pueblo').focus()
+  await page.getByRole('combobox').focus()
   await page.keyboard.press('ArrowDown') // Carhuaz → Yungay
   await expect(page).toHaveURL(/pueblo=yungay/)
   const manana = page.getByRole('button', { name: /miércoles 9/i })
@@ -103,7 +103,7 @@ test('con el almacenamiento bloqueado la página igual funciona', async ({ page 
 
 test('pueblo desconocido en el enlace: muestra Huaraz', async ({ page }) => {
   await abrir(page, 'normal', '/?pueblo=lima')
-  await expect(page.getByLabel('Pueblo')).toHaveValue('huaraz')
+  await expect(page.getByRole('combobox')).toHaveValue('huaraz')
 })
 
 test('leer en voz alta (voz es-* del sistema) e instalar cuando el navegador lo ofrece', async ({ page }) => {

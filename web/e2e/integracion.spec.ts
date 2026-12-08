@@ -19,7 +19,7 @@ test('los 10 pueblos, el mapa y la comparación con la salida real del motor', a
   const ids = Object.values(p.pueblos).map((x) => (x as { id: string }).id)
   expect(ids).toHaveLength(10)
   for (const id of ids) {
-    await page.getByLabel('Pueblo').selectOption(id)
+    await page.getByRole('combobox').selectOption(id)
     await expect(page.getByText(/^(✔ Fumiga de \d+:00 a \d+:00|✕ Hoy no hay hora buena)$/)).toBeVisible()
     await expect(page.getByRole('list', { name: 'Nuestro pronóstico' }).getByRole('listitem')).toHaveCount(12)
   }
