@@ -1,12 +1,12 @@
-"""El contrato (contrato/pronostico.schema.json) es válido y todo lo que publica el motor lo cumple."""
+"""El contrato (app/contrato/pronostico.schema.json) es válido y todo lo que publica el motor lo cumple."""
 import json
 from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator, FormatChecker
 
-RAIZ = Path(__file__).resolve().parents[1]
-ESQUEMA = json.loads((RAIZ / 'contrato' / 'pronostico.schema.json').read_text())
+RAIZ = Path(__file__).resolve().parents[2]
+ESQUEMA = json.loads((RAIZ / 'app' / 'contrato' / 'pronostico.schema.json').read_text())
 
 
 def validador(tipo):
@@ -21,7 +21,7 @@ def test_esquema_valido():
     Draft202012Validator.check_schema(ESQUEMA)
 
 
-EJEMPLOS = sorted((RAIZ / 'contrato' / 'ejemplos').glob('*.json'))
+EJEMPLOS = sorted((RAIZ / 'app' / 'contrato' / 'ejemplos').glob('*.json'))
 
 
 @pytest.mark.parametrize('ruta', EJEMPLOS, ids=lambda p: p.name)
@@ -40,7 +40,7 @@ def test_hay_ejemplos_de_cada_estado():
 
 
 def test_esquema_rechaza_clase_invalida():
-    doc = json.loads((RAIZ / 'contrato' / 'ejemplos' / 'pronostico_normal.json').read_text())
+    doc = json.loads((RAIZ / 'app' / 'contrato' / 'ejemplos' / 'pronostico_normal.json').read_text())
     p = next(iter(doc['pueblos'].values()))
     p['dias'][0]['horas'][0]['c'] = 3
     assert errores('pronostico', doc)

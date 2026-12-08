@@ -1,10 +1,10 @@
-"""Publica la API estática v1 (contrato/pronostico.schema.json) a partir de la salida del motor.
+"""Publica la API estática v1 (app/contrato/pronostico.schema.json) a partir de la salida del motor.
 
 api/v1/pronostico.json       todo (meta + 10 pueblos)
 api/v1/pueblos/<id>.json     un pueblo
 api/v1/grilla.json           campo 70×35 por hora (clase, viento, T) + viento GFS crudo, para el mapa
 api/v1/validacion.json       comparación con estaciones (app/validacion/resultado_estaciones.json)
-api/v1/openapi.json          descripción OpenAPI (contrato/openapi.json) y el esquema JSON
+api/v1/openapi.json          descripción OpenAPI (app/contrato/openapi.json) y el esquema JSON
 api/v1/ayer.json             «¿Cómo le fue ayer?» en SPHZ: lo escribe app/ayer.py (make live), no esta función
 """
 import json
@@ -73,5 +73,5 @@ def exportar(out, Y, t, st, destino, Xgfs=None, G=None):
     hechos.append(_escribir(v1 / 'grilla.json', grilla(Y, t, st, Xgfs, G)))
     hechos.append(_escribir(v1 / 'validacion.json', validacion()))
     for f in ('openapi.json', 'pronostico.schema.json'):   # la descripción y el esquema viajan con los datos
-        shutil.copyfile(RAIZ / 'contrato' / f, v1 / f); hechos.append(v1 / f)
+        shutil.copyfile(APP / 'contrato' / f, v1 / f); hechos.append(v1 / f)
     return hechos

@@ -35,9 +35,9 @@ jobs:
       - run: make live PY=python
       - name: la salida cumple el contrato
         run: |
-          python -m pytest tests/test_contrato.py -q
-          python -c "import json,sys; sys.path.insert(0,'tests'); from test_contrato import errores; e=errores('pronostico', json.load(open('app/salidas/api/v1/pronostico.json'))); assert not e, e[:5]"
-          if [ -f app/salidas/api/v1/ayer.json ]; then python -c "import json,sys; sys.path.insert(0,'tests'); from test_contrato import errores; e=errores('ayer', json.load(open('app/salidas/api/v1/ayer.json'))); assert not e, e[:5]"; else echo "::warning::sin ayer.json en esta corrida"; fi
+          python -m pytest -c app/pytest.ini --rootdir app app/tests/test_contrato.py -q
+          python -c "import json,sys; sys.path.insert(0,'app/tests'); from test_contrato import errores; e=errores('pronostico', json.load(open('app/salidas/api/v1/pronostico.json'))); assert not e, e[:5]"
+          if [ -f app/salidas/api/v1/ayer.json ]; then python -c "import json,sys; sys.path.insert(0,'app/tests'); from test_contrato import errores; e=errores('ayer', json.load(open('app/salidas/api/v1/ayer.json'))); assert not e, e[:5]"; else echo "::warning::sin ayer.json en esta corrida"; fi
       - uses: actions/attest-build-provenance@v4
         with:
           subject-path: app/salidas/api/v1/**/*.json
@@ -46,7 +46,7 @@ jobs:
           name: api-v1
           path: app/salidas/api/v1
           retention-days: 7
-  # Despliegue: se activa cuando exista web/ y la variable VERCEL_LISTO=1 con los secretos VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+  # Despliegue: se activa cuando exista app/web/ y la variable VERCEL_LISTO=1 con los secretos VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
   publicar:
     needs: generar
     if: vars.VERCEL_LISTO == '1'
@@ -61,14 +61,14 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: api-v1
-          path: web/public/api/v1
+          path: app/web/public/api/v1
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npm i -g pnpm@12.23.0 vercel@68.7.0   # la misma de web/package.json (packageManager): el lockfile es de pnpm 12
+      - run: npm i -g pnpm@12.23.0 vercel@68.7.0   # la misma de app/web/package.json (packageManager): el lockfile es de pnpm 12
       - run: vercel pull --yes --environment=production
-        working-directory: web
+        working-directory: app/web
       - run: vercel build --prod
-        working-directory: web
+        working-directory: app/web
       - run: vercel deploy --prebuilt --prod
-        working-directory: web
+        working-directory: app/web

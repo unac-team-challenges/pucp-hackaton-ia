@@ -1,4 +1,4 @@
-"""«¿Cómo le fue ayer?» (app/ayer.py) sin red: METAR guardados en tests/datos (SPHZ, 7 y 8-dic-2026)."""
+"""«¿Cómo le fue ayer?» (app/ayer.py) sin red: METAR guardados en app/tests/datos (SPHZ, 7 y 8-dic-2026)."""
 import json
 import sys
 import urllib.error
@@ -8,10 +8,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-RAIZ = Path(__file__).resolve().parents[1]
-DATOS = RAIZ / 'tests' / 'datos'
+RAIZ = Path(__file__).resolve().parents[2]
+DATOS = RAIZ / 'app' / 'tests' / 'datos'
 sys.path.insert(0, str(RAIZ / 'app'))
-sys.path.insert(0, str(RAIZ / 'tests'))
+sys.path.insert(0, str(RAIZ / 'app' / 'tests'))
 import ayer  # noqa: E402
 from test_contrato import errores  # noqa: E402
 

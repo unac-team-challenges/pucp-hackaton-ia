@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-RAIZ = Path(__file__).resolve().parents[1]
+RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / 'app'))
-sys.path.insert(0, str(RAIZ / 'tests'))
+sys.path.insert(0, str(RAIZ / 'app' / 'tests'))
 from test_contrato import errores  # noqa: E402
 
 
@@ -81,7 +81,7 @@ def test_direccion_del_viento():
 
 
 def test_contrato_rechaza_fecha_invalida():
-    doc = json.loads((RAIZ / 'contrato' / 'ejemplos' / 'pronostico_normal.json').read_text())
+    doc = json.loads((RAIZ / 'app' / 'contrato' / 'ejemplos' / 'pronostico_normal.json').read_text())
     doc['generado_utc'] = 'ayer'
     assert errores('pronostico', doc)
 

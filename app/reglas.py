@@ -111,7 +111,7 @@ def direccion(P):
 
 
 def armar(Y, G, t, fuera, descargado, segundos, huellas, st, conf=None):
-    """Salida del motor -> documento del contrato v1 (contrato/pronostico.schema.json, $defs/pronostico)."""
+    """Salida del motor -> documento del contrato v1 (app/contrato/pronostico.schema.json, $defs/pronostico)."""
     conf = conf or {}
     lima = [datetime.strptime(k, '%Y%m%d%H') - timedelta(hours=5) for k in t]
     bajado = datetime.strptime(descargado, '%Y%m%d%H') - timedelta(hours=5) if descargado else lima[0]

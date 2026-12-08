@@ -2,7 +2,7 @@
 data
 **/__pycache__
 app/salidas
-pruebas/api/resultados.xml
+app/pruebas/api/resultados.xml
 train/investigacion
 train/bench/out*
 train/bench/submits*

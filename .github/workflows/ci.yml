@@ -42,23 +42,23 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: web
+        working-directory: app/web
     steps:
       - uses: actions/checkout@v7
-      - name: sin web/ en esta rama
+      - name: sin app/web/ en esta rama
         id: hay
         working-directory: .
-        run: test -f web/package.json && echo "si=1" >> "$GITHUB_OUTPUT" || echo "::notice::sin web/ en esta rama"
+        run: test -f app/web/package.json && echo "si=1" >> "$GITHUB_OUTPUT" || echo "::notice::sin app/web/ en esta rama"
       - uses: pnpm/action-setup@v6
         if: steps.hay.outputs.si
         with:
-          package_json_file: web/package.json
+          package_json_file: app/web/package.json
       - uses: actions/setup-node@v7
         if: steps.hay.outputs.si
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
+          cache-dependency-path: app/web/pnpm-lock.yaml
       - if: steps.hay.outputs.si
         run: pnpm install --frozen-lockfile && pnpm lint && pnpm test && pnpm build
       - if: steps.hay.outputs.si
@@ -68,6 +68,6 @@ jobs:
         with:
           name: web-e2e
           path: |
-            web/e2e/capturas
-            web/e2e/.informe
+            app/web/e2e/capturas
+            app/web/e2e/.informe
           retention-days: 7

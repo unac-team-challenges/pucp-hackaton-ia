@@ -8,7 +8,7 @@ make test PY=.venv/bin/python       # pytest: esquema, ejemplos, corrida real (2
 make bruno PY=.venv/bin/python      # Bruno contra api/v1 servida en 127.0.0.1:8765
 make imagen && make contenedor      # motor dentro de Podman (como CI)
 make web-contenedor                 # E2E de la web dentro de Podman (imagen oficial de Playwright)
-make ejemplos PY=.venv/bin/python   # rehace contrato/ejemplos
+make ejemplos PY=.venv/bin/python   # rehace app/contrato/ejemplos
 ```
 
 Requisito: `data/static.npz` de Kaggle (competencia hackathon-ia-pucp-2026). Para CI: `base64 -w0 data/static.npz` como secreto `STATIC_NPZ_B64`.
