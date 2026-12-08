@@ -147,3 +147,79 @@ test('el viento del pueblo en el mapa es el mismo de la cinta (Carhuaz 8:00, 3 k
   await expect(page.getByText(/casi no hay viento/)).toHaveCount(0)
   await expect(page.locator('p[aria-live]').filter({ hasText: /^Carhuaz:/ })).toContainText('viento 3 km/h hacia el')
 })
+
+// Teselas de satélite y topográfico: nunca a la red en las pruebas, un PNG de 1×1.
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  'base64',
+)
+const TESELAS = /arcgisonline\.com|opentopomap\.org/
+
+test('tres vistas del mapa: pestañas con teclado, relieve 3D y mapa real (cada una se baja al elegirla)', async ({
+  page,
+}) => {
+  const trozos: string[] = []
+  page.on('request', (r) => trozos.push(r.url()))
+  await conMapa(page)
+  let teselas = 0
+  await page.context().route(TESELAS, (r) => {
+    teselas++
+    return r.fulfill({ contentType: 'image/png', body: PNG })
+  })
+  const tabs = page.getByRole('tablist', { name: 'Cómo ver el mapa' }).getByRole('tab')
+  await expect(tabs).toHaveText(['Mapa 3 km', 'Relieve 3D', 'Mapa real'])
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+  expect(trozos.filter((u) => /Relieve3D|MapaReal/.test(u))).toEqual([]) // nada se baja si nadie lo pide
+
+  await page.getByRole('tab', { name: 'Relieve 3D' }).click()
+  await expect(page.getByRole('tab', { name: 'Relieve 3D' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('img', { name: /^Mapa de 3 km/ })).toHaveCount(0)
+  const relieve = page.getByRole('img', { name: /^Relieve 3D: Carhuaz a las 10 de la mañana/ })
+  const aviso = page.getByText('Tu equipo no puede mostrar el relieve 3D. Usa el mapa de 3 km.')
+  await expect(relieve.or(aviso)).toBeVisible()
+  if (await relieve.isVisible()) {
+    await page.getByLabel('Hora del mapa').fill('15')
+    await expect(page.getByRole('img', { name: /^Relieve 3D: Carhuaz a las 3 de la tarde, no fumigues/ })).toBeVisible()
+  }
+
+  // flechas del teclado entre pestañas; al volver al mapa de 3 km, el lienzo se pinta otra vez
+  await page.getByRole('tab', { name: 'Relieve 3D' }).press('ArrowLeft')
+  await expect(page.getByRole('tab', { name: 'Mapa 3 km' })).toBeFocused()
+  const plano = page.getByRole('img', { name: /^Mapa de 3 km/ })
+  await expect
+    .poll(() =>
+      plano.evaluate((c) => {
+        const d = (c as HTMLCanvasElement).getContext('2d')?.getImageData(0, 0, 175, 350).data ?? []
+        return new Set(Array.from(d).filter((_, i) => i % 4 === 0)).size
+      }),
+    )
+    .toBeGreaterThan(3)
+  await page.getByRole('tab', { name: 'Mapa 3 km' }).press('End')
+  await expect(page.getByRole('tab', { name: 'Mapa real' })).toBeFocused()
+  await expect(page.getByRole('tab', { name: 'Mapa real' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('.leaflet-container')).toBeVisible()
+  await expect(page.locator('.leaflet-control-attribution')).toContainText(
+    'Imágenes © Esri, Maxar, Earthstar Geographics',
+  )
+  await expect(page.getByText(/© OpenStreetMap/).first()).toBeVisible()
+  await expect(page.locator('.leaflet-image-layer')).toHaveCount(1) // cuadros de 3 km de la hora
+  await page.getByLabel('Ver cuadros de 3 km').uncheck()
+  await expect(page.locator('.leaflet-image-layer')).toHaveCount(0)
+  await page.getByLabel('Topográfico').check()
+  await expect(page.locator('.leaflet-control-attribution')).toContainText('estilo © OpenTopoMap (CC-BY-SA)')
+  await expect.poll(() => teselas).toBeGreaterThan(0)
+  const r = await new AxeBuilder({ page })
+    .include('#t-mapa')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
+  // a zoom 12 solo se ve Carhuaz: se aleja y se toca otro pueblo
+  await page.getByRole('button', { name: 'Alejar' }).click()
+  await page.getByRole('button', { name: 'Yungay' }).click()
+  await expect(page.getByRole('combobox')).toHaveValue('yungay')
+
+  await page.getByRole('tab', { name: 'Mapa real' }).press('Home')
+  await expect(page.getByRole('tab', { name: 'Mapa 3 km' })).toBeFocused()
+  await expect(page.getByRole('img', { name: /^Mapa de 3 km: en Yungay/ })).toBeVisible()
+  await expect(page.locator('.leaflet-container')).toHaveCount(0)
+})

@@ -6,6 +6,7 @@ import { abrir } from './apoyo'
 const VERCEL = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
 const CSP = VERCEL.headers[0].headers.find((h: { key: string }) => h.key === 'Content-Security-Policy').value as string
 const GRILLA = readFileSync(new URL('../../contrato/ejemplos/grilla_normal.json', import.meta.url), 'utf8')
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' // 1×1
 
 test('con la CSP de vercel.json nada se bloquea: portada, mapa, QR y las 5 páginas', async ({ page }) => {
   const violaciones: string[] = []
@@ -28,6 +29,20 @@ test('con la CSP de vercel.json nada se bloquea: portada, mapa, QR y las 5 pági
   expect(await page.evaluate(() => document.fonts.check('16px "Atkinson Hyperlegible Next"'))).toBe(true)
   await page.getByRole('button', { name: 'Ver el mapa y el viento' }).click()
   await expect(page.getByRole('img', { name: /^Mapa de 3 km/ })).toBeVisible()
+  // relieve 3D (WebGL) y mapa real: las teselas pasan por la CSP del navegador y luego se sirven sin red
+  await page.getByRole('tab', { name: 'Relieve 3D' }).click()
+  await expect(
+    page.getByRole('img', { name: /^Relieve 3D/ }).or(page.getByText(/no puede mostrar el relieve/)),
+  ).toBeVisible()
+  let teselas = 0
+  await page.context().route(/arcgisonline\.com|opentopomap\.org/, (r) => {
+    teselas++
+    return r.fulfill({ contentType: 'image/png', body: Buffer.from(PNG, 'base64') })
+  })
+  await page.getByRole('tab', { name: 'Mapa real' }).click()
+  await expect(page.locator('.leaflet-image-layer')).toHaveCount(1)
+  await page.getByLabel('Topográfico').check()
+  await expect.poll(() => teselas).toBeGreaterThan(0)
   await page.getByRole('button', { name: 'Código QR' }).click()
   await expect(page.locator('dialog svg')).toBeVisible()
   await page.keyboard.press('Escape')

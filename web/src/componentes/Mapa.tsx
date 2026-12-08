@@ -5,6 +5,8 @@ import { miles } from '../lib/grafico'
 import { cambio, celdaEn, cono, sombreado } from '../lib/mapa'
 import { etiquetaHora, rumbo, SIGNIFICADO, SIMBOLO } from '../lib/texto'
 import { type Grilla, horaDe, type Muestra, muestreadores } from '../lib/viento'
+import type { MapaReal } from './MapaReal'
+import type { Relieve3D } from './Relieve3D'
 import { sistemaOscuro, tema } from './Tema'
 
 // WCAG 2.2.2: la animación se puede pausar.
@@ -19,6 +21,19 @@ const utcDe = (fecha: string, h: number) => {
 const reducido = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 type Vista = 'modelo' | 'gfs'
+const CAPAS = [
+  ['plano', 'Mapa 3 km'],
+  ['relieve', 'Relieve 3D'],
+  ['real', 'Mapa real'],
+] as const
+type Capa = (typeof CAPAS)[number][0]
+let mapas = 0
+/** Las vistas 3D y real son trozos aparte (three y Leaflet pesan): se bajan la primera vez que alguien las elige. */
+interface Trozos {
+  relieve?: typeof Relieve3D
+  real?: typeof MapaReal
+  fallo?: boolean
+}
 const ANCHO = 600 // resolución interna del lienzo (1:2, como la grilla 35×70); se ve nítido hasta ~300 px de CSS a 2x
 const ALTO = 1200
 
@@ -256,6 +271,9 @@ export function Mapa({
   const [fallo, setFallo] = useState(false)
   const [h, setH] = useState(10)
   const [vista, setVista] = useState<Vista>('modelo')
+  const [capa, setCapa] = useState<Capa>('plano')
+  const [trozos, setTrozos] = useState<Trozos>({})
+  const [id] = useState(() => `vistas-mapa-${++mapas}`) // ids únicos si hay dos mapas (lab.html); sin useId, que agranda la portada
   const [celda, setCelda] = useState<number | null>(null) // celda tocada; null = la del pueblo
   const [flota, setFlota] = useState<{ x: number; y: number; lado: string; texto: string } | null>(null)
   const mapa = useRef<HTMLCanvasElement>(null),
@@ -285,7 +303,8 @@ export function Mapa({
   useEffect(() => {
     if (!g || !hora || !relieve || !mapa.current) return
     dibujarMapa(mapa.current, { g, clase, relieve, pueblos, pueblo, deriva })
-  }, [g, hora, clase, relieve, pueblos, pueblo, deriva?.hacia, deriva?.largo, tema.value, sistemaOscuro.value])
+    // capa: al volver de otra vista el lienzo es nuevo y está en blanco
+  }, [g, hora, clase, relieve, pueblos, pueblo, deriva?.hacia, deriva?.largo, tema.value, sistemaOscuro.value, capa])
   useEffect(() => {
     if (!g || k < 0) return
     const m = muestreadores(g, k)
@@ -295,6 +314,26 @@ export function Mapa({
     }
     // tema: los colores del lienzo se leen de los tokens, hay que redibujar al cambiarlo
   }, [g, k, tema.value, sistemaOscuro.value])
+
+  const elegirCapa = (c: Capa) => {
+    setCapa(c)
+    setTrozos((t) => ({ ...t, fallo: false }))
+    const sinRed = () => setTrozos((t) => ({ ...t, fallo: true }))
+    if (c === 'relieve' && !trozos.relieve)
+      import('./Relieve3D').then((m) => setTrozos((t) => ({ ...t, relieve: m.Relieve3D })), sinRed)
+    if (c === 'real' && !trozos.real)
+      import('./MapaReal').then((m) => setTrozos((t) => ({ ...t, real: m.MapaReal })), sinRed)
+  }
+  // patrón de pestañas WAI-ARIA: flechas, Inicio y Fin mueven el foco y eligen
+  const teclas = (e: KeyboardEvent) => {
+    const i = CAPAS.findIndex(([c]) => c === capa)
+    const n = ({ ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: CAPAS.length - 1 } as Record<string, number>)[e.key]
+    if (n === undefined) return
+    e.preventDefault()
+    const k = (n + CAPAS.length) % CAPAS.length
+    elegirCapa((CAPAS[k] as (typeof CAPAS)[number])[0])
+    ;(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]')[k]?.focus()
+  }
 
   if (fallo) return <p class="mt-4">No se pudo cargar el mapa ahora.</p>
   if (!g)
@@ -356,6 +395,34 @@ export function Mapa({
     `${celda === null ? pueblo.nombre : 'Celda tocada'}: a ${miles(Math.round(g.dem[ic] ?? 0))} m, ${SIMBOLO[cl]} ${SIGNIFICADO[cl]}${verGlobal ? ' según el pronóstico global' : ''}; ${((hora.T[ic] ?? 0) / 10).toFixed(0)} °C del modelo; viento ${vientoDe(ic).kmh} km/h${vientoDe(ic).kmh >= 3 ? ` hacia el ${rumbo(vientoDe(ic).hacia)}` : ''}.`
   const quien = verGlobal ? 'pronóstico global' : 'nuestro modelo'
   const aqui = hora ? (Number(clase[iPueblo]) as Clase) : null
+  const dato = aqui === null ? 'sin dato' : SIGNIFICADO[aqui]
+  const leyenda = ([0, 1, 2] as const).map((c) => (
+    <span key={c} class="inline-flex items-center gap-1">
+      <span
+        aria-hidden="true"
+        class={`inline-block h-3.5 w-3.5 rounded-[2px] ${['bg-fumiga', 'bg-cuidado', 'bg-no trama'][c]}`}
+      />
+      {SIGNIFICADO[c]}
+    </span>
+  ))
+  const Relieve = trozos.relieve,
+    Real = trozos.real
+  const otraVista = trozos.fallo ? (
+    <p class="mt-2">Sin señal: no se pudo abrir esta vista. Prueba otra vez.</p>
+  ) : capa === 'relieve' && Relieve ? (
+    <Relieve
+      g={g}
+      clase={clase}
+      pueblo={pueblo}
+      etiqueta={`Relieve 3D: ${pueblo.nombre} a las ${etiquetaHora(h)}, ${dato} (${quien}).`}
+    />
+  ) : capa === 'real' && Real ? (
+    <Real g={g} clase={clase} pueblo={pueblo} pueblos={pueblos} elegir={elegir} />
+  ) : (
+    <p class="mt-2" aria-busy="true">
+      Cargando esta vista…
+    </p>
+  )
   return (
     <section aria-labelledby="t-mapa" class="entrar mt-6">
       <h2 id="t-mapa" class="text-base font-bold">
@@ -400,74 +467,94 @@ export function Mapa({
           ))}
         </fieldset>
       )}
-      {!hora ? (
-        <p class="mt-2">No hay datos del mapa para esa hora.</p>
-      ) : (
-        <>
-          <p class="mt-2 text-sm text-tinta-2">
-            Verde en el {pct(verdes(clase))} de la región según {quien}.
-            {hayGfs &&
-              hora.clase_gfs &&
-              ` A esta hora, el modelo cambia la clase en el ${pct(cambio(hora.clase, hora.clase_gfs))} de las celdas.`}
-          </p>
-          <figure class="relative mx-auto mt-2 max-w-[26rem]">
-            {flota && (
-              <span
-                aria-hidden="true"
-                class="previa-tarjeta pointer-events-none"
-                style={{
-                  display: 'block',
-                  opacity: 1,
-                  bottom: 'auto',
-                  left: `${flota.x}px`,
-                  top: `${flota.y - 12}px`,
-                  translate: `${flota.lado === 'inicio' ? '0%' : flota.lado === 'fin' ? '-100%' : '-50%'} -100%`,
-                  transition: 'none',
-                }}
-              >
-                {flota.texto}
-              </span>
-            )}
-            <canvas
-              ref={mapa}
-              width={ANCHO}
-              height={ALTO}
-              onClick={tocar}
-              onPointerMove={pasar}
-              onPointerLeave={() => setFlota(null)}
-              class="aspect-[1/2] h-auto w-full cursor-crosshair rounded-sm border border-surco"
-              role="img"
-              aria-label={`Mapa de 3 km: en ${pueblo.nombre} a las ${etiquetaHora(h)}, ${aqui === null ? 'sin dato' : SIGNIFICADO[aqui]} (${quien}).`}
-            />
-            <figcaption class="mt-2 text-sm text-tinta-2">
-              <span class="flex flex-wrap gap-x-3 gap-y-1">
-                {([0, 1, 2] as const).map((c) => (
-                  <span key={c} class="inline-flex items-center gap-1">
-                    <span
-                      aria-hidden="true"
-                      class={`inline-block h-3.5 w-3.5 rounded-[2px] ${['bg-fumiga', 'bg-cuidado', 'bg-no trama'][c]}`}
-                    />
-                    {SIGNIFICADO[c]}
+      <div role="tablist" aria-label="Cómo ver el mapa" class="mt-3 flex flex-wrap gap-1.5" onKeyDown={teclas}>
+        {CAPAS.map(([c, t]) => (
+          <button
+            key={c}
+            type="button"
+            role="tab"
+            id={`${id}-${c}`}
+            aria-selected={capa === c}
+            aria-controls={`${id}-panel`}
+            tabIndex={capa === c ? 0 : -1}
+            onClick={() => elegirCapa(c)}
+            class={`min-h-12 rounded-md border px-3 text-sm ${capa === c ? 'border-tinta bg-tinta text-suelo' : 'border-surco'}`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${capa}`}>
+        {!hora ? (
+          <p class="mt-2">No hay datos del mapa para esa hora.</p>
+        ) : (
+          <>
+            <p class="mt-2 text-sm text-tinta-2">
+              Verde en el {pct(verdes(clase))} de la región según {quien}.
+              {hayGfs &&
+                hora.clase_gfs &&
+                ` A esta hora, el modelo cambia la clase en el ${pct(cambio(hora.clase, hora.clase_gfs))} de las celdas.`}
+            </p>
+            {capa !== 'plano' ? (
+              <>
+                {otraVista}
+                <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-tinta-2">{leyenda}</p>
+              </>
+            ) : (
+              <figure class="relative mx-auto mt-2 max-w-[26rem]">
+                {flota && (
+                  <span
+                    aria-hidden="true"
+                    class="previa-tarjeta pointer-events-none"
+                    style={{
+                      display: 'block',
+                      opacity: 1,
+                      bottom: 'auto',
+                      left: `${flota.x}px`,
+                      top: `${flota.y - 12}px`,
+                      translate: `${flota.lado === 'inicio' ? '0%' : flota.lado === 'fin' ? '-100%' : '-50%'} -100%`,
+                      transition: 'none',
+                    }}
+                  >
+                    {flota.texto}
                   </span>
-                ))}
-                <span class="inline-flex items-center gap-1">
-                  <span aria-hidden="true" class="inline-block h-3.5 w-3.5 rounded-[2px] bg-hielo/60" />
-                  hacia dónde va el viento (orientativo)
-                </span>
-              </span>
-              <span class="mt-1 block">
-                Relieve iluminado desde el noroeste. Toca un pueblo para elegirlo o una zona para ver su dato.
-              </span>
-            </figcaption>
-          </figure>
-          <p aria-live="polite" class="mt-2 min-h-12 rounded-md border border-surco p-2 text-sm">
-            {lectura}
-          </p>
-          {!deriva && (
-            <p class="text-sm text-tinta-2">En {pueblo.nombre} casi no hay viento a esa hora: no se dibuja el cono.</p>
-          )}
-        </>
-      )}
+                )}
+                <canvas
+                  ref={mapa}
+                  width={ANCHO}
+                  height={ALTO}
+                  onClick={tocar}
+                  onPointerMove={pasar}
+                  onPointerLeave={() => setFlota(null)}
+                  class="aspect-[1/2] h-auto w-full cursor-crosshair rounded-sm border border-surco"
+                  role="img"
+                  aria-label={`Mapa de 3 km: en ${pueblo.nombre} a las ${etiquetaHora(h)}, ${dato} (${quien}).`}
+                />
+                <figcaption class="mt-2 text-sm text-tinta-2">
+                  <span class="flex flex-wrap gap-x-3 gap-y-1">
+                    {leyenda}
+                    <span class="inline-flex items-center gap-1">
+                      <span aria-hidden="true" class="inline-block h-3.5 w-3.5 rounded-[2px] bg-hielo/60" />
+                      hacia dónde va el viento (orientativo)
+                    </span>
+                  </span>
+                  <span class="mt-1 block">
+                    Relieve iluminado desde el noroeste. Toca un pueblo para elegirlo o una zona para ver su dato.
+                  </span>
+                </figcaption>
+              </figure>
+            )}
+            <p aria-live="polite" class="mt-2 min-h-12 rounded-md border border-surco p-2 text-sm">
+              {lectura}
+            </p>
+            {capa === 'plano' && !deriva && (
+              <p class="text-sm text-tinta-2">
+                En {pueblo.nombre} casi no hay viento a esa hora: no se dibuja el cono.
+              </p>
+            )}
+          </>
+        )}
+      </div>
 
       <h3 class="mt-8 font-bold">El viento: 27 km frente a 3 km</h3>
       <p class="text-sm text-tinta-2">
