@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿A qué hora fumigo hoy? · TheTigers</title>
+<style>
+  :root { --verde:#1b7f3b; --ambar:#b26a00; --rojo:#b3261e; --tinta:#1d1d1b; --suave:#5f5f5a; --fondo:#f6f4ee; --papel:#fff; --linea:#dedad0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--tinta); background:var(--fondo); }
+  main { max-width:440px; margin:0 auto; padding:16px; }
+  header { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  h1 { font-size:15px; font-weight:600; margin:0; color:var(--suave); }
+  select { font:inherit; font-weight:700; font-size:20px; padding:6px 8px; border:1px solid var(--linea); border-radius:8px; background:var(--papel); }
+  .dias { display:flex; gap:6px; margin:14px 0 10px; }
+  .dias button { flex:1; font:inherit; padding:8px 4px; border:1px solid var(--linea); border-radius:8px; background:var(--papel); cursor:pointer; }
+  .dias button[aria-pressed="true"] { background:var(--tinta); color:#fff; border-color:var(--tinta); }
+  .tarjeta { background:var(--papel); border:1px solid var(--linea); border-radius:12px; padding:16px; margin-bottom:12px; }
+  .accion { font-size:26px; font-weight:800; line-height:1.15; margin:0 0 6px; }
+  .accion.si { color:var(--verde); } .accion.no { color:var(--rojo); }
+  .motivo { margin:0; color:var(--suave); }
+  .barra { display:grid; grid-template-columns:repeat(12,1fr); gap:3px; margin-top:14px; text-align:center; }
+  .barra .h { font-size:12px; color:var(--suave); }
+  .barra .c { height:34px; border-radius:4px; color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .c0 { background:var(--verde); } .c1 { background:var(--ambar); } .c2 { background:var(--rojo); }
+  .fila { font-size:12px; color:var(--suave); margin-top:8px; }
+  .leyenda { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; margin-top:10px; color:var(--suave); }
+  .leyenda span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  .lv::before { background:var(--verde); } .la::before { background:var(--ambar); } .lr::before { background:var(--rojo); }
+  .gfs { display:flex; justify-content:space-between; gap:8px; font-size:15px; }
+  .gfs b { display:block; font-size:17px; }
+  .conf { font-size:15px; }
+  .conf strong { font-size:22px; }
+  .aviso { background:#fff6e0; border-color:#efd89a; font-size:14px; }
+  footer { font-size:12px; color:var(--suave); }
+  footer p { margin:6px 0; }
+  details summary { cursor:pointer; }
+  code { font-size:11px; word-break:break-all; }
+  a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <label for="pueblo"><h1>Papa · ¿a qué hora fumigo?</h1></label>
+    <select id="pueblo" aria-label="Pueblo"></select>
+  </header>
+  <div class="dias" id="dias" role="group" aria-label="Día"></div>
+
+  <section class="tarjeta" aria-live="polite">
+    <p class="accion" id="accion"></p>
+    <p class="motivo" id="motivo"></p>
+    <div class="barra" id="barra" aria-hidden="true"></div>
+    <p class="fila">Hora de Lima · fila de arriba: nuestro modelo (3 km) · fila de abajo: GFS solo (27 km)</p>
+    <div class="leyenda"><span class="lv">✔ fumigar</span><span class="la">! con cuidado</span><span class="lr">✕ no fumigar</span></div>
+  </section>
+
+  <section class="tarjeta gfs">
+    <div>GFS 27 km dice<b id="tgfs"></b></div>
+    <div>Nosotros, a 3 km<b id="tmod"></b></div>
+  </section>
+
+  <section class="tarjeta conf" id="conf"></section>
+  <section class="tarjeta aviso" id="fuera" hidden></section>
+
+  <footer>
+    <p><strong>Pronóstico experimental, no oficial.</strong> Lo genera un modelo de inteligencia artificial hecho por
+      estudiantes (equipo TheTigers, Hackathon IA PUCP 2026). Toma el modelo global GFS y lo lleva a 3 km. Puede
+      equivocarse, sobre todo en el viento. <strong>No reemplaza a los avisos oficiales del SENAMHI ni a las alertas de
+      INDECI</strong>: complementa esa información con más detalle. Avisos oficiales:
+      <a href="https://www.gob.pe/9323-consultar-los-avisos-meteorologicos-mas-recientes-en-peru">gob.pe</a>.</p>
+    <p>Regla: verde si la diferencia entre temperatura y bulbo húmedo (ΔT) está entre 2 y 8 °C y el viento entre 3 y
+      15 km/h. Ámbar: ΔT hasta 10 °C y viento hasta 20 km/h. Rojo: lo demás.</p>
+    <p id="corrida"></p>
+    <p>Pronóstico de entrada: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0), modelo
+      GFS de NOAA/NCEP, procesado por nuestro modelo. No es un producto de NOAA, de Open-Meteo ni del SENAMHI.</p>
+    <details><summary>Huella SHA-256 de los pesos (los mismos del envío de Kaggle)</summary><div id="huellas"></div></details>
+  </footer>
+</main>
+<script src="../salidas/pronostico.js"></script>
+<script>
+const D = window.PRONOSTICO;
+const $ = (id) => document.getElementById(id);
+const SIMB = ['✔', '!', '✕'];
+const fmtDia = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
+let pueblo = 'Carhuaz', dia = 0;
+
+function pinta() {
+  const p = D.pueblos[pueblo], d = p.dias[dia];
+  const acc = $('accion');
+  acc.textContent = d.ventana ? `✔ Fumiga ${d.texto}` : '✕ Hoy no hay hora buena para fumigar';
+  acc.className = 'accion ' + (d.ventana ? 'si' : 'no');
+  $('motivo').textContent = d.motivo ? (d.ventana ? 'Después: ' : 'Motivo: ') + d.motivo + '.' : '';
+  const b = $('barra'); b.innerHTML = '';
+  d.horas.forEach((h) => b.insertAdjacentHTML('beforeend', `<div class="h">${h.h}</div>`));
+  d.horas.forEach((h) => b.insertAdjacentHTML('beforeend',
+    `<div class="c c${h.c}" title="${h.h}:00 · ΔT ${h.dT} °C · viento ${h.v} km/h · ${h.T} °C · HR ${h.RH} %">${SIMB[h.c]}</div>`));
+  d.horas.forEach((h) => b.insertAdjacentHTML('beforeend', `<div class="c c${h.cg}" style="height:18px;opacity:.55;font-size:11px">${SIMB[h.cg]}</div>`));
+  $('tgfs').textContent = d.ventana_gfs ? `fumiga ${d.texto_gfs}` : 'sin hora buena';
+  $('tmod').textContent = d.ventana ? `fumiga ${d.texto}` : 'sin hora buena';
+  const c = p.confianza;
+  $('conf').innerHTML = c
+    ? `Así acertamos en ${pueblo}: <strong>${Math.round(c.acierto_modelo * 10)} de cada 10</strong> horas de fumigación
+       (verde o no verde) en 15 días de prueba que el modelo no vio (16–30 jun 2024). El GFS solo:
+       ${Math.round(c.acierto_gfs * 10)} de cada 10. Medido contra el modelo físico de alta resolución (WRF), no con estaciones.`
+    : 'Sin medición de acierto para este pueblo.';
+}
+
+function diasBotones() {
+  const cont = $('dias'); cont.innerHTML = '';
+  D.pueblos[pueblo].dias.forEach((d, i) => {
+    const bt = document.createElement('button');
+    bt.textContent = i === 0 ? 'Próximo día' : fmtDia(d.fecha).split(',')[0];
+    bt.title = fmtDia(d.fecha);
+    bt.setAttribute('aria-pressed', i === dia);
+    bt.onclick = () => { dia = i; diasBotones(); pinta(); };
+    cont.appendChild(bt);
+  });
+  const d0 = D.pueblos[pueblo].dias[dia];
+  cont.setAttribute('aria-label', 'Día: ' + fmtDia(d0.fecha));
+}
+
+Object.keys(D.pueblos).forEach((n) => $('pueblo').insertAdjacentHTML('beforeend', `<option ${n === pueblo ? 'selected' : ''}>${n}</option>`));
+$('pueblo').onchange = (e) => { pueblo = e.target.value; dia = 0; diasBotones(); pinta(); };
+const t = D.descargado_utc;
+$('corrida').textContent = `GFS descargado de Open-Meteo el ${t.slice(6, 8)}/${t.slice(4, 6)}/${t.slice(0, 4)} a las ${t.slice(8)}:00 UTC ` +
+  `(corrida más reciente disponible a esa hora; el GFS llega con ~5 h de demora). Horizonte: 72 h. ` +
+  `Modelo del producto: 7 de los 11 miembros del envío de Kaggle, score en validación ${D.modelo.producto_7_con_hueco?.score ?? '—'} ` +
+  `(Kaggle usa los 11: ${D.modelo.v10a_completa_11_con_hueco?.score ?? '—'}, misma medición).`;
+const f = D.fuera_rango.T;
+if (f > 0.1) { $('fuera').hidden = false; $('fuera').textContent = `Atención: el ${Math.round(f * 100)} % de las temperaturas de entrada está fuera de lo que el modelo vio al entrenar (feb–jun 2024). Tómalo con más cautela.`; }
+$('huellas').innerHTML = D.huellas.map((h) => `<code>${h}</code>`).join('<br>');
+diasBotones(); pinta();
+</script>
+</body>
+</html>

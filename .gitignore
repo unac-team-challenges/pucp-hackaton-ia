@@ -3,10 +3,13 @@ data/*
 !data/README.md
 *.npz
 *.csv
+!models/*.npz
+!app/datos_demo/*.npz
 
 # Caché del GFS y salidas del producto
 gfs_cache.npz
-salidas/
+**/salidas/*
+!app/salidas/confianza.json
 
 # Python
 __pycache__/
