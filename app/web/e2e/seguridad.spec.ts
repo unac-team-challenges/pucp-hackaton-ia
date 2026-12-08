@@ -90,3 +90,22 @@ test('al compartir el enlace (WhatsApp, Facebook): tarjeta con título, descripc
   const b = await r.body()
   expect([b.readUInt32BE(16), b.readUInt32BE(20)]).toEqual([1200, 630]) // ancho y alto del IHDR
 })
+
+test('con la Permissions-Policy de vercel.json, «Usar mi ubicación» de Tu chacra funciona', async ({ page }) => {
+  const PP = VERCEL.headers[0].headers.find((h: { key: string }) => h.key === 'Permissions-Policy').value as string
+  await page.context().grantPermissions(['geolocation'])
+  await page.context().setGeolocation({ latitude: -9.29, longitude: -77.62 }) // cerca de Carhuaz
+  await abrir(page)
+  await page.context().route('**/*', async (r) => {
+    if (r.request().resourceType() !== 'document') return r.fallback()
+    const res = await r.fetch()
+    return r.fulfill({ response: res, headers: { ...res.headers(), 'permissions-policy': PP } })
+  })
+  await page
+    .context()
+    .route('**/api/v1/grilla.json', (r) => r.fulfill({ contentType: 'application/json', body: GRILLA }))
+  await page.reload()
+  const s = page.locator('section[aria-labelledby="t-chacra"]')
+  await s.getByRole('button', { name: 'Usar mi ubicación' }).click()
+  await expect(s.getByRole('img', { name: /^Tu chacra, / })).toHaveCount(3)
+})
