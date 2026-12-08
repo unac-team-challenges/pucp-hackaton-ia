@@ -3,7 +3,11 @@
 PY ?= python3
 GFS ?= app/datos_demo/gfs_demo.npz
 
-.PHONY: demo live test
+.PHONY: instalar demo live test
+
+instalar:  ## venv solo del producto, torch para CPU
+	$(PY) -m venv .venv && .venv/bin/pip install -r app/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+	@echo "Luego: make demo PY=.venv/bin/python"
 
 demo:  ## sin internet: caché GFS de ejemplo -> modelo -> regla de fumigación -> página
 	cd models && sha256sum -c SHA256SUMS

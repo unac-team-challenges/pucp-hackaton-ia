@@ -110,7 +110,8 @@ function diasBotones() {
   const cont = $('dias'); cont.innerHTML = '';
   D.pueblos[pueblo].dias.forEach((d, i) => {
     const bt = document.createElement('button');
-    bt.textContent = i === 0 ? 'Próximo día' : fmtDia(d.fecha).split(',')[0];
+    const f = new Date(d.fecha + 'T12:00:00');
+    bt.textContent = f.toLocaleDateString('es-PE', { weekday: 'long' }) + ' ' + f.getDate();
     bt.title = fmtDia(d.fecha);
     bt.setAttribute('aria-pressed', i === dia);
     bt.onclick = () => { dia = i; diasBotones(); pinta(); };
