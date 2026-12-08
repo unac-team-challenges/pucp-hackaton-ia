@@ -126,7 +126,7 @@ $('pueblo').onchange = (e) => { pueblo = e.target.value; dia = 0; diasBotones();
 const t = D.descargado_utc;
 $('corrida').textContent = `GFS descargado de Open-Meteo el ${t.slice(6, 8)}/${t.slice(4, 6)}/${t.slice(0, 4)} a las ${t.slice(8)}:00 UTC ` +
   `(corrida más reciente disponible a esa hora; el GFS llega con ~5 h de demora). Horizonte: 72 h. ` +
-  `Modelo del producto: 7 de los 11 miembros del envío de Kaggle, score en validación ${D.modelo.producto_7_con_hueco?.score ?? '—'} ` +
+  `Modelo del producto: 9 de los 11 miembros del envío de Kaggle, puntaje en validación ${D.modelo.producto_con_hueco?.score ?? '—'} ` +
   `(Kaggle usa los 11: ${D.modelo.v10a_completa_11_con_hueco?.score ?? '—'}, misma medición).`;
 const f = D.fuera_rango.T;
 if (f > 0.1) { $('fuera').hidden = false; $('fuera').textContent = `Atención: el ${Math.round(f * 100)} % de las temperaturas de entrada está fuera de lo que el modelo vio al entrenar (feb–jun 2024). Tómalo con más cautela.`; }

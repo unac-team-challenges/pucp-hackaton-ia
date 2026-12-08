@@ -9,7 +9,7 @@ Solo guarda estadísticas y coeficientes (ningún dato del WRF ni del GFS por ho
 
 Comprobación (si BENCH_OUT apunta a las predicciones guardadas, p. ej. el paquete out/ de la v10a):
   max |pronosticar - out/<red>_todo.npz['test']| por miembro, en el test completo.
-Uso:  BENCH_OUT=/ruta/out python app/exportar_inferencia.py
+Uso:  BENCH_OUT=/ruta/out python app/exportar_inferencia.py   (BENCH_OUT necesita ext_tab_stk_tr.npy para ext_eof_ncl10)
 """
 import os
 import sys
@@ -65,19 +65,50 @@ P['Xp01'], P['Xp99'] = np.percentile(d['Xtr'], [1, 99], axis=0).astype(np.float3
 dst = pr.MODELS / 'inferencia_v10a.npz'
 np.savez_compressed(dst, **P)
 print('guardado', dst, f'{dst.stat().st_size / 1e6:.1f} MB', {k: v.shape for k, v in P.items()})
+del Gtr
+
+
+def factores_eof(ncl, npx=80, npy=20, lam=0.1):
+    """micro_estad.py / ext/ext_f_eof.py --model eof con TODO=1 (hp 80,20,0.1; rezagos 3 y 6 h): por hora UTC k, PCA del
+    GFS y del WRF con las horas a ±3 h de k de todo el train y ridge entre ambos. Predicción = my + (F − mx)·Kx·Uy.
+    ncl > 0: objetivo (1+λ)·Y − λ·M con M = out/ext_tab_stk_tr.npy (ext_eof_ncl10)."""
+    Ya = ((d['Ytr'] - clim64[htr]) / P['asd_tab']).reshape(len(ttr), -1)
+    if ncl:
+        M = np.load(f"{os.environ['BENCH_OUT']}/ext_tab_stk_tr.npy").astype(np.float64).transpose(0, 2, 3, 1).reshape(len(ttr), -1)
+        Ya = Ya + ncl * (Ya - M)
+    Ftr = pr.feats_eof(d['Xtr'], ttr, P['Xc'], P['eof_xs'])
+    E = {k: [] for k in ('mx', 'Kx', 'my', 'Uy')}
+    for k in range(24):
+        it = np.where(np.minimum((htr - k) % 24, (k - htr) % 24) <= 3)[0]
+        mx = Ftr[it].mean(0); Ux = np.linalg.svd(Ftr[it] - mx, full_matrices=False)[2][:npx]
+        my = Ya[it].mean(0); Uy = np.linalg.svd(Ya[it] - my, full_matrices=False)[2][:npy]
+        Zx, Zy = (Ftr[it] - mx) @ Ux.T, (Ya[it] - my) @ Uy.T
+        B = np.linalg.solve(Zx.T @ Zx + lam * len(it) * np.eye(npx), Zx.T @ Zy)
+        for n, v in zip(E, (mx, Ux.T @ B, my, Uy)): E[n].append(v)
+    return {n: np.stack(v) for n, v in E.items()}
+
+
+P['eof_xs'] = (d['Xtr'][trn] - P['Xc'][htr[trn]]).std((0, 1, 2))
+E = {}
+for m, ncl in (('eof', 0), ('ext_eof_ncl10', 1.0)):
+    E.update({f'{m}__{n}': v for n, v in factores_eof(ncl).items()})
+E['eof_xs'] = P['eof_xs']
+dst_e = pr.MODELS / 'eof_v10a.npz'
+np.savez_compressed(dst_e, **{k: v.astype(np.float32) for k, v in E.items()})   # float32: ~50 MB en vez de ~100
+print('guardado', dst_e, f'{dst_e.stat().st_size / 1e6:.1f} MB')
 
 # ---------------------------------------------------------------- comprobación contra Kaggle
 OUT = os.environ.get('BENCH_OUT')
 if OUT:
     import torch
     torch.set_num_threads(int(os.environ.get('NTHREADS', 2)))
-    P = dict(np.load(dst)); X, t = d['Xte'], d['tte']
+    P = pr.parametros(); X, t = d['Xte'], d['tte']
     M, tab = pr.miembros(X, t, st, P)
     print('horas del test sin sus 00 UTC:', int((~tab['ok']).sum()))
     for m in pr.VIAJAN:
         if m == 'mos_h_t60':   # como ext/fus.py::Banco
             ref = P['clim'][hour(t)] + np.load(f'{OUT}/tab_mos_t60_todo_te.npy').astype(np.float32).transpose(0, 2, 3, 1) * P['anom_sd']
-        else:
+        else:   # redes y eof: sus predicciones _todo del test
             ref = np.load(f'{OUT}/{m}_todo.npz')['test']
         dif = np.abs(M[m] - ref).max((0, 1, 2))
         print(f'{m:14s} max |producto - Kaggle| (RH,T,U,V) = {np.round(dif, 5).tolist()}')

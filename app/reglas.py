@@ -142,7 +142,7 @@ def medir():
         return P
 
     res, P = {}, {}
-    for nom, nombres, w in (('v10a_completa_11', todos, mz['pesos']), ('producto_7', list(pr.VIAJAN), pr.pesos_subconjunto(mz))):
+    for nom, nombres, w in (('v10a_completa_11', todos, mz['pesos']), ('producto', list(pr.VIAJAN), pr.pesos_subconjunto(mz))):
         for hueco in (False, True):
             P[(nom, hueco)] = mezcla(nombres, w, hueco)
             s = sc(P[(nom, hueco)])
@@ -150,14 +150,16 @@ def medir():
             print(nom, 'con hueco' if hueco else 'sin hueco', round(s['score'], 4), s['rmse'])
     Y, G = d['Ytr'][ev], interp(d['Xtr'][ev], d)
     print('GFS crudo bilineal', round(sc(G)['score'], 4))
-    M = P[('producto_7', True)]
+    M = P[('producto', True)]
     hl = (hv - 5) % 24; dia = np.isin(hl, (7, 10, 13, 16)); fechas = np.array([k[:8] for k in d['ttr'][ev]])
     cY, cM, cG = (clase(x[dia]) == 0 for x in (Y, M, G))
     sierra = d['dem'] >= 2500
     conf = dict(fuente='app/reglas.py --medir', val='16–30 jun 2024, horas 7, 10, 13 y 16 de Lima (3-horarias), 15 días',
                 regla='verde = ΔT 2–8 °C y viento 3–15 km/h; acierto = verde/no verde igual que el WRF',
                 modelo=dict(miembros=list(pr.VIAJAN), **res, gfs_crudo_score=round(sc(G)['score'], 4),
-                            nota='producto_7 = pesos de mezcla_v10a renormalizados sobre los 7 miembros que viajan; sin P14; RH recortada a [0,100]'),
+                            nota=('producto = pesos de mezcla_v10a renormalizados sobre los 9 miembros que viajan; sin P14; RH recortada a [0,100]. '
+                                  'Pesos ajustados en esta misma val (optimista). Con pesos F2 por validación cruzada de bloques de 7 días '
+                                  '(ext/fus.py::cv_mancomunado, 8-dic): 11 miembros 0.4896 / 0.4524; 9 miembros 0.4865 / 0.4467 (sin / con hueco)')),
                 sierra=dict(celdas=int(sierra.sum()), acierto_modelo=round(float((cM == cY)[:, sierra].mean()), 3),
                             acierto_gfs=round(float((cG == cY)[:, sierra].mean()), 3)), pueblos={})
     fd = fechas[dia]

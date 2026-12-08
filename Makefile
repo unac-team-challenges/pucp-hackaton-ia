@@ -2,6 +2,7 @@
 # Necesita data/static.npz (Kaggle, pestaña Data). PY = intérprete con requirements.txt instalado.
 PY ?= python3
 GFS ?= app/datos_demo/gfs_demo.npz
+export OMP_NUM_THREADS ?= 2
 
 .PHONY: instalar demo live test
 

@@ -4,8 +4,8 @@ Camino idéntico al de entrenamiento (`train/bench/train_nn.py` y `tablas.py`), 
 `app/exportar_inferencia.py` guardó en `models/inferencia_v10a.npz`. `exportar_inferencia.py` comprueba que este
 archivo reproduce las predicciones del test de Kaggle de cada miembro.
 
-Viajan 7 de los 11 miembros de la mezcla (8 archivos `.pt` + un MOS lineal por píxel). No viajan `analog` y
-`ext_linc_gf3` (necesitan muestras del train al predecir) ni `eof` y `ext_eof_ncl10` (sus bases no se guardaron).
+Viajan 9 de los 11 miembros de la mezcla: 8 archivos `.pt`, un MOS lineal por píxel y dos regresiones EOF
+(`models/eof_v10a.npz`). No viajan `analog` ni `ext_linc_gf3`: necesitan muestras del train (data no redistribuible).
 Los pesos de la mezcla se renormalizan sobre los que viajan; su score en val está en `app/salidas/confianza.json`.
 Sin P14: es un ajuste de nivel elegido con el LB de julio, no se puede medir en val.
 
@@ -18,7 +18,8 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
+os.environ.setdefault('OMP_NUM_THREADS', '2')   # antes de numpy: el álgebra de eof no debe tomar todos los núcleos
+import numpy as np  # noqa: E402
 import pandas as pd
 import torch
 import torch.nn as nn
@@ -36,7 +37,7 @@ VARS = ['RH', 'T', 'U', 'V']
 # Miembros que viajan al producto (nombre en mezcla_v10a.npz -> archivos .pt; st_full_e2 = promedio de 2 semillas)
 VIAJAN = {'unet_nodoy': ['unet_nodoy'], 'mos_h_t60': [], 'unet_full_s0': ['unet_full_s0'],
           'st_full_e2': ['st_full_s0', 'st_full_s1'], 'fu_tau60_s0': ['fu_tau60_s0'], 'fu_dil_s0': ['fu_dil_s0'],
-          'res_full_s0': ['res_full_s0']}
+          'res_full_s0': ['res_full_s0'], 'eof': [], 'ext_eof_ncl10': []}
 # Argumentos de cada red (de out/results.jsonl); los no listados quedan en el valor por defecto de train_nn.py
 FULL = dict(fine='fis,ini', base='mos')
 REDES = {'unet_nodoy': dict(arch='unet', nodoy=True, fine='', base='clim'),
@@ -96,6 +97,21 @@ def mos(G, h, beta, P):
     """Anomalía estandarizada del MOS lineal por píxel y hora UTC, (n,4,70,35) float16 como tab_mos*."""
     M = np.einsum('nijk,nijkv->nijv', diseño(G), beta[h])
     return ((M - P['clim'].astype(np.float64)[h]) / P['asd_tab']).transpose(0, 3, 1, 2).astype(np.float16)
+
+
+def feats_eof(X, t, Xc, xs, lags=(3, 6)):
+    """Entrada de los miembros eof (micro_estad.py::feats): anomalía estandarizada del GFS en t, t−3 y t−6."""
+    A = (X - Xc[hour(t)]) / xs; ts = pd.to_datetime(t, format='%Y%m%d%H'); pos = {k: i for i, k in enumerate(t)}
+    out = [A] + [A[[pos.get(x, i) for i, x in enumerate((ts - pd.Timedelta(hours=g)).strftime('%Y%m%d%H'))]] for g in lags]
+    return np.concatenate([o.reshape(len(t), -1) for o in out], 1)
+
+
+def eof(nombre, X, t, P):
+    F = feats_eof(X, t, P['Xc'], P['eof_xs']).astype(np.float64); h = hour(t); out = np.zeros((len(t), 9800))
+    for k in np.unique(h):
+        m = h == k; e = {n: P[f'{nombre}__{n}'][k].astype(np.float64) for n in ('mx', 'Kx', 'my', 'Uy')}
+        out[m] = e['my'] + ((F[m] - e['mx']) @ e['Kx']) @ e['Uy']
+    return (P['clim'].astype(np.float64)[h] + out.reshape(-1, 70, 35, 4) * P['asd_tab']).astype(np.float32)
 
 
 def init00(A, t):
@@ -224,15 +240,20 @@ def red(nombre, X, t, tab, st, P, bs=128):
 def miembros(X, t, st, P):
     """Predicción física de cada miembro que viaja: {nombre_en_mezcla: (n,70,35,4)} y las tablas."""
     tab = tablas(X, t, st, P)
-    out = {'mos_h_t60': P['clim'][hour(t)] + tab['mos_t60'].astype(np.float32).transpose(0, 2, 3, 1) * P['anom_sd']}
+    out = {'mos_h_t60': P['clim'][hour(t)] + tab['mos_t60'].astype(np.float32).transpose(0, 2, 3, 1) * P['anom_sd'],
+           'eof': eof('eof', X, t, P), 'ext_eof_ncl10': eof('ext_eof_ncl10', X, t, P)}
     for m, archivos in VIAJAN.items():
         if archivos:
             out[m] = np.mean([red(a, X, t, tab, st, P) for a in archivos], 0)
     return out, tab
 
 
+def parametros():
+    return {**np.load(MODELS / 'inferencia_v10a.npz'), **np.load(MODELS / 'eof_v10a.npz')}
+
+
 def pesos_subconjunto(mz):
-    """Pesos (8 horas 3-horarias, 4 variables, 7 miembros) renormalizados a suma 1 sobre los que viajan."""
+    """Pesos (8 horas 3-horarias, 4 variables, miembros que viajan) renormalizados a suma 1 sobre los que viajan."""
     nombres = [str(k) for k in mz['miembros']]
     idx = [nombres.index(k) for k in VIAJAN]
     w = mz['pesos'][:, :, idx]
@@ -243,8 +264,8 @@ def mezclar(M, t, w):
     """Suma ponderada por hora y variable; las horas no 3-horarias usan los pesos de la 3-horaria más cercana
     (decisión no medida: la val solo tiene horas 3-horarias)."""
     slot = np.rint(hour(t) / 3).astype(int) % 8
-    S = np.stack([M[k] for k in VIAJAN])                 # (7,n,70,35,4)
-    W = w[slot].transpose(2, 0, 1)[:, :, None, None, :]  # (7,n,1,1,4)
+    S = np.stack([M[k] for k in VIAJAN])                 # (miembros,n,70,35,4)
+    W = w[slot].transpose(2, 0, 1)[:, :, None, None, :]  # (miembros,n,1,1,4)
     Y = (S * W).sum(0).astype(np.float32)
     Y[..., 0] = np.clip(Y[..., 0], 0, 100)   # el WRF nunca sale de [0, 100]: recortar solo baja el error
     return Y
@@ -256,17 +277,17 @@ def pronosticar(X, t, st=None):
     fracción de la entrada fuera del rango p1–p99 del train por variable. Se publican solo las horas con t-2 y con
     las 00 UTC de su día en la entrada; las anteriores sirven de contexto."""
     st = st or cargar_static()
-    P = dict(np.load(MODELS / 'inferencia_v10a.npz'))
+    P = parametros()
     M, tab = miembros(X, t, st, P)
     Y = mezclar(M, t, pesos_subconjunto(np.load(MODELS / 'mezcla_v10a.npz')))
-    k = tab['ok'] & (np.arange(len(t)) >= 2)
+    k = tab['ok'] & (np.arange(len(t)) >= 6)   # con t−2 (redes) y t−6 (eof) dentro de la entrada
     assert k.any() and k[np.argmax(k):].all(), 'horas sin sus 00 UTC en medio del pronóstico: revisa past_hours=30'
     fuera = ((X < P['Xp01']) | (X > P['Xp99'])).mean((0, 1, 2))
     return Y[k], tab['G'][k].astype(np.float32), t[k], fuera
 
 
 def huellas():
-    return {p.name: sha256(p) for p in sorted(MODELS.glob('*_todo.pt')) + [MODELS / 'mezcla_v10a.npz', MODELS / 'inferencia_v10a.npz']}
+    return {p.name: sha256(p) for p in sorted(MODELS.glob('*_todo.pt')) + [MODELS / f'{n}_v10a.npz' for n in ('mezcla', 'inferencia', 'eof')]}
 
 
 if __name__ == '__main__':
