@@ -1,0 +1,136 @@
+@reference "../styles/index.css";
+
+:root {
+  --serie-modelo: light-dark(#1f6fa8, #56a6de);
+  --serie-gfs: #8c8678;
+}
+.como h2 {
+  @apply mt-14 mb-2 text-xl font-bold;
+}
+.como ul {
+  @apply list-disc space-y-1 pl-6;
+}
+.como ul.regla {
+  @apply list-none space-y-2 pl-0;
+}
+.sim {
+  @apply mr-2 inline-flex size-8 items-center justify-center rounded-sm font-bold text-suelo;
+}
+
+/* Paso 1: un cuadro grueso frente a una grilla fina (dibujo, no datos). */
+.dos {
+  @apply my-4 grid grid-cols-2 gap-4;
+}
+.grueso,
+.fino {
+  aspect-ratio: 1;
+  @apply rounded-md;
+}
+.grueso {
+  background: var(--global);
+}
+.fino {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 calc(10% - 1px), var(--suelo) calc(10% - 1px) 10%),
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--suelo) calc(10% - 1px) 10%),
+    linear-gradient(
+      115deg,
+      var(--no) 0 22%,
+      var(--cuidado) 22% 38%,
+      var(--fumiga) 38% 70%,
+      var(--cuidado) 70% 82%,
+      var(--no) 82%
+    );
+}
+
+/* Gráfico de pesas (src/lib/grafico.ts) */
+.pesas {
+  @apply h-auto max-w-full;
+  font: inherit;
+}
+.pesas .rejilla {
+  stroke: var(--surco);
+  stroke-width: 1;
+}
+.pesas .eje {
+  fill: var(--tinta-2);
+  font-size: 12px;
+  text-anchor: middle;
+}
+.pesas .nombre {
+  fill: var(--tinta);
+  font-size: 14px;
+  text-anchor: end;
+}
+.pesas .sub {
+  fill: var(--tinta-2);
+  font-size: 12px;
+}
+.pesas .valor {
+  fill: var(--tinta);
+  font-size: 13px;
+  font-weight: 700;
+}
+.pesas .union {
+  stroke: var(--surco);
+  stroke-width: 2;
+}
+.pesas .p-gfs {
+  fill: var(--suelo);
+  stroke: var(--serie-gfs);
+  stroke-width: 3;
+}
+.pesas .p-modelo {
+  fill: var(--serie-modelo);
+  stroke: var(--suelo);
+  stroke-width: 2;
+}
+.leyenda {
+  @apply mt-3 flex gap-4 text-sm text-tinta-2;
+}
+.leyenda i {
+  @apply mr-1.5 inline-block size-3 rounded-full align-middle;
+}
+.l-modelo {
+  background: var(--serie-modelo);
+}
+.l-gfs {
+  border: 3px solid var(--serie-gfs);
+}
+#tabla {
+  @apply mt-2 w-full text-left text-sm;
+}
+#tabla th,
+#tabla td {
+  @apply border-b border-surco py-1 pr-2;
+}
+
+/* Movimiento ligado al scroll: solo opacity y transform, solo si el navegador lo soporta y la persona no pidió menos movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .al-scroll {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    .fondo {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, transparent, color-mix(in oklch, var(--fumiga) 14%, transparent));
+      animation: hacia-verde linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes hacia-verde {
+  from {
+    opacity: 0;
+  }
+}

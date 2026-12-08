@@ -111,6 +111,11 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
       <footer class="mt-10 border-t border-surco pt-3 text-sm text-tinta-2">
         <p>Actualizado hace {e.horas} h.</p>
         <p>{p.atribucion}</p>
+        <p class="mt-2">
+          <a class="underline" href="/como-funciona.html">
+            Cómo funciona
+          </a>
+        </p>
       </footer>
     </main>
   )

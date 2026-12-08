@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Cómo funciona «¿A qué hora fumigo hoy?»: del pronóstico global de 27 km a 3 km, la regla y la comparación con 5 estaciones." />
+    <link rel="icon" href="/icono.svg" type="image/svg+xml" />
+    <title>Cómo funciona · ¿A qué hora fumigo hoy?</title>
+    <script type="module" src="/src/como/como.ts"></script>
+  </head>
+  <body>
+    <div class="fondo" aria-hidden="true"></div>
+    <main class="como mx-auto max-w-3xl p-4">
+      <nav class="flex gap-2">
+        <a class="min-h-12 rounded-md border border-surco px-3 leading-[3rem]" href="/">Volver a la página</a>
+        <a class="min-h-12 rounded-md border border-surco px-3 leading-[3rem]" href="/manual.html">Manual</a>
+      </nav>
+      <h1 class="mt-6 text-[clamp(1.8rem,6vw,2.8rem)] font-bold leading-tight text-balance">Cómo funciona</h1>
+      <p class="text-tinta-2">En 5 pasos, de la nube de datos a la hora de fumigar.</p>
+
+      <section class="al-scroll">
+        <h2>1. El pronóstico global ve el valle borroso</h2>
+        <div class="dos" aria-hidden="true">
+          <div class="grueso"></div>
+          <div class="fino"></div>
+        </div>
+        <p>
+          El pronóstico global (GFS, de la NOAA) divide el mundo en cuadros de unos 27 km. Un solo cuadro mezcla el valle,
+          la puna y el nevado: para él, casi todo el día es bueno para fumigar.
+        </p>
+      </section>
+
+      <section class="al-scroll">
+        <h2>2. Nuestro modelo lo baja a 3 km</h2>
+        <p>
+          Una red neuronal, entrenada con el modelo regional WRF del reto, convierte ese pronóstico en una grilla de 70 × 35
+          celdas de 3 km sobre el Callejón de Huaylas y Conchucos. Así aparecen el viento del valle por la tarde y el aire
+          seco del mediodía.
+        </p>
+      </section>
+
+      <section class="al-scroll">
+        <h2>3. La regla de la hora buena</h2>
+        <ul class="regla">
+          <li><span class="sim bg-fumiga">✔</span> Viento entre 3 y 15 km/h y aire ni muy seco ni muy húmedo (ΔT de 2 a 8 °C).</li>
+          <li><span class="sim bg-cuidado">!</span> Un poco fuera: viento hasta 20 km/h o ΔT hasta 10 °C.</li>
+          <li><span class="sim bg-no trama">✕</span> Viento fuerte, calma total o aire muy seco: el producto se pierde.</li>
+        </ul>
+        <p>La ventana es el tramo verde seguido más largo entre las 6 de la mañana y las 6 de la tarde.</p>
+      </section>
+
+      <section class="al-scroll">
+        <h2>4. Comparado con 5 estaciones reales</h2>
+        <p>
+          De julio de 2024 a marzo de 2025, fuera del entrenamiento, comparamos la clase de cada hora con lo que midieron 4
+          estaciones del SENAMHI y la del aeropuerto de Anta.
+        </p>
+        <p id="total" class="mt-3 text-lg font-bold"></p>
+        <div class="leyenda" aria-hidden="true">
+          <span><i class="l-modelo"></i>Nuestro modelo</span><span><i class="l-gfs"></i>Pronóstico global</span>
+        </div>
+        <div id="grafico" class="mt-2"></div>
+        <details class="mt-3">
+          <summary>Ver la tabla</summary>
+          <table id="tabla"></table>
+        </details>
+        <p class="mt-2 text-sm text-tinta-2">Datos del SENAMHI sin control de calidad. No es una validación oficial.</p>
+      </section>
+
+      <section class="al-scroll">
+        <h2>5. Lo que no hace</h2>
+        <ul>
+          <li>No pronostica lluvia: para eso, el SENAMHI.</li>
+          <li>No es un aviso oficial. Es un pronóstico experimental hecho para el Hackathon IA PUCP 2026.</li>
+          <li>No reemplaza la etiqueta del producto ni el criterio del técnico.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
