@@ -79,3 +79,6 @@ export async function cargar(url = '/api/v1/pronostico.json'): Promise<Pronostic
   if (p?.version !== '1') throw new Error('El pronóstico llegó dañado o en un formato que esta página no conoce.')
   return p
 }
+
+/** Hora de Lima (0, 6, 12 o 18) hacia la que llega el siguiente pronóstico: cron 4:30/10:30/16:30/22:30 UTC + ~30 min. */
+export const proximaCorrida = (ahora: Date) => ((Math.floor(horaLima(ahora).h / 6) + 1) * 6) % 24

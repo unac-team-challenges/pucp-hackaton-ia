@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import type { Dia, Pueblo } from '../lib/contrato'
+import { instalacion, leer, voz } from '../lib/dispositivo'
 import { bajar, ics, textoCorto, textoRadio } from '../lib/exportar'
 
 const BOTON = 'min-h-12 rounded-md border border-surco px-3 text-sm'
@@ -30,6 +31,11 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
   return (
     <div class="mt-3">
       <div class="flex flex-wrap gap-2">
+        {voz.value && (
+          <button type="button" class={BOTON} onClick={() => leer(textoRadio(pueblo, dia))}>
+            Leer en voz alta
+          </button>
+        )}
         <button type="button" class={BOTON} onClick={compartir}>
           Compartir
         </button>
@@ -43,6 +49,18 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
             onClick={() => bajar(`fumigar-${pueblo.id}-${dia.fecha}.ics`, evento, 'text/calendar')}
           >
             Agregar al calendario
+          </button>
+        )}
+        {instalacion.value && (
+          <button
+            type="button"
+            class={BOTON}
+            onClick={async () => {
+              await instalacion.value?.prompt()
+              instalacion.value = null // el evento sirve una sola vez
+            }}
+          >
+            Instalar en el teléfono
           </button>
         )}
       </div>

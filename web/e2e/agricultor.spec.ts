@@ -105,3 +105,51 @@ test('pueblo desconocido en el enlace: muestra Huaraz', async ({ page }) => {
   await abrir(page, 'normal', '/?pueblo=lima')
   await expect(page.getByLabel('Pueblo')).toHaveValue('huaraz')
 })
+
+test('leer en voz alta (voz es-* del sistema) e instalar cuando el navegador lo ofrece', async ({ page }) => {
+  await page.addInitScript(() => {
+    const dichos: string[] = []
+    ;(window as unknown as { dichos: string[] }).dichos = dichos
+    const voz = { lang: 'es-US', name: 'falsa' }
+    // el Utterance real exige una SpeechSynthesisVoice de verdad
+    ;(window as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance = class {
+      constructor(public text: string) {}
+    }
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        getVoices: () => [{ lang: 'en-US', name: 'en' }, voz],
+        addEventListener: () => {},
+        cancel: () => {},
+        speak: (u: { text: string }) => dichos.push(u.text),
+      },
+    })
+  })
+  await abrir(page)
+  await page.getByRole('button', { name: 'Leer en voz alta' }).click()
+  const dichos = await page.evaluate(() => (window as unknown as { dichos: string[] }).dichos)
+  expect(dichos[0]).toMatch(/^Para Carhuaz, este martes 8, la mejor hora para fumigar es/)
+
+  await expect(page.getByRole('button', { name: 'Instalar en el teléfono' })).toHaveCount(0)
+  await page.evaluate(() => {
+    const e = new Event('beforeinstallprompt') as Event & { prompt: () => Promise<void> }
+    e.prompt = async () => {
+      document.body.dataset.instalado = '1'
+    }
+    window.dispatchEvent(e)
+  })
+  await page.getByRole('button', { name: 'Instalar en el teléfono' }).click()
+  await expect(page.locator('body')).toHaveAttribute('data-instalado', '1')
+  await expect(page.getByRole('button', { name: 'Instalar en el teléfono' })).toHaveCount(0)
+})
+
+test('sin voz en castellano no aparece el botón', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: { getVoices: () => [{ lang: 'en-US' }], addEventListener: () => {}, cancel: () => {}, speak: () => {} },
+    }),
+  )
+  await abrir(page)
+  await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Leer en voz alta' })).toHaveCount(0)
+  await expect(page.getByText('El siguiente llega hacia las 12:00.', { exact: false })).toBeVisible()
+})

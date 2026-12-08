@@ -8,7 +8,7 @@ import { Mapa } from './componentes/Mapa'
 import { Tablero } from './componentes/Tablero'
 import { BotonTema } from './componentes/Tema'
 import { Veredicto } from './componentes/Veredicto'
-import { cargar, diaDe, estado, type Pronostico } from './lib/contrato'
+import { cargar, diaDe, estado, type Pronostico, proximaCorrida } from './lib/contrato'
 
 // Estado global mínimo (04_stack: solo pueblo y día; sin router). El pueblo viaja en ?pueblo=carhuaz para compartir.
 export const pronostico = signal<Pronostico | null>(null)
@@ -133,7 +133,9 @@ export function App({ ahora = new Date() }: { ahora?: Date }) {
       {e.frescura !== 'muy_viejo' && dia && pb && <Acciones pueblo={pb} dia={dia} ahora={ahora} />}
       <Tablero p={p} />
       <footer class="mt-10 border-t border-surco pt-3 text-sm text-tinta-2">
-        <p>Actualizado hace {e.horas} h.</p>
+        <p>
+          Actualizado hace {e.horas} h. El siguiente llega hacia las {proximaCorrida(ahora)}:00.
+        </p>
         <p>{p.atribucion}</p>
         <p class="mt-2">
           <a class="underline" href="/como-funciona.html">

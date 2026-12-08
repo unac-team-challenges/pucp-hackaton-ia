@@ -11,7 +11,7 @@ export const textoRadio = (p: Pueblo, d: Dia) =>
   (d.ventana
     ? `Para ${p.nombre}, este ${fechaCorta(d.fecha)}, la mejor hora para fumigar es ${ventana(d)}.`
     : `Para ${p.nombre}, este ${fechaCorta(d.fecha)}, no hay una buena hora para fumigar.`) +
-  (d.motivo ? ` Después, ${d.motivo}.` : '') +
+  (d.motivo ? ` ${d.ventana ? 'Después' : 'Motivo'}: ${d.motivo}.` : '') +
   ' Es un pronóstico experimental, no oficial; los avisos oficiales son del SENAMHI.'
 
 const utc = (fecha: string, h: number) => {
