@@ -76,7 +76,7 @@ export function Consejos({ dias, fecha, hoy }: { dias: Dia[]; fecha: string; hoy
   const c = consejos(dias, fecha, hoy)
   if (!c.length) return null
   return (
-    <section aria-labelledby="t-consejos" data-guia="consejos" class="revelar">
+    <section aria-labelledby="t-consejos" data-guia="consejos" class="revelar mt-10 border-surco border-t pt-8">
       <h2 id="t-consejos" class="titulo-seccion">
         Lo que te recomendamos
       </h2>

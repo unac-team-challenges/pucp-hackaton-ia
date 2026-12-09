@@ -95,9 +95,9 @@ export function Preguntas({ p }: { p: Pronostico }) {
   ]
   return (
     <section aria-labelledby="t-preguntas" class="revelar">
-      <h2 id="t-preguntas" class="titulo-seccion">
+      <h4 id="t-preguntas" class="titulo-seccion">
         Preguntas frecuentes
-      </h2>
+      </h4>
       <div class="mt-4 gap-2 md:columns-2">
         {P.map(([q, r]) => (
           <details key={q} class="mb-2 break-inside-avoid rounded-2xl border border-surco bg-suelo open:bg-suelo-2">

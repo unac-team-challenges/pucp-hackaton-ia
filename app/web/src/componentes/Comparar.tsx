@@ -24,7 +24,19 @@ function imprimirTabla() {
   print()
 }
 
-export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; elegir: (id: string) => void }) {
+export function Comparar({
+  p,
+  fecha,
+  elegir,
+  nivel = 'h2',
+}: {
+  p: Pronostico
+  fecha: string
+  elegir: (id: string) => void
+  /** El nivel del título: dentro de «Para saber más» cuelga de un h3. */
+  nivel?: 'h2' | 'h4'
+}) {
+  const Titulo = nivel
   const pueblos = Object.values(p.pueblos)
   const fechas = [...new Set(pueblos.flatMap((x) => x.dias.map((d) => d.fecha)))].sort()
   const [dia, setDia] = useState(fechas.includes(fecha) ? fecha : (fechas[0] ?? ''))
@@ -51,9 +63,9 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
   const con = pueblos.filter((x) => x.dias.find((y) => y.fecha === dia)?.ventana).length
   return (
     <section aria-labelledby="t-comparar" class="revelar">
-      <h2 id="t-comparar" class="titulo-seccion">
+      <Titulo id="t-comparar" class="titulo-seccion">
         Compara los {pueblos.length} pueblos
-      </h2>
+      </Titulo>
       <p class="mt-1 max-w-[60ch] text-tinta-2">
         Para técnicos y agencias agrarias: {con} de {pueblos.length} pueblos tienen hora buena el {fechaCorta(dia)}.
         Toca un pueblo para verlo arriba.

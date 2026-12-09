@@ -4,6 +4,11 @@ import type { Page } from '@playwright/test'
 export const AHORA = new Date('2026-12-08T15:00:00Z') // contrato/LEEME.md
 const ejemplo = (n: string) => readFileSync(new URL(`../../contrato/ejemplos/${n}.json`, import.meta.url), 'utf8')
 
+/** Abre «Más formas» (compartir, texto para radio, QR, afiche…): viven en un popover que se cierra al elegir una. */
+export async function masFormas(page: Page) {
+  await page.getByRole('button', { name: 'Más formas' }).click()
+}
+
 /** Sirve un estado del contrato como /api/v1/pronostico.json y fija el reloj. */
 export async function abrir(
   page: Page,

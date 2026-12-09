@@ -140,9 +140,9 @@ export function Comparativa({ p }: { p: Pronostico }) {
   ]
   return (
     <section aria-labelledby="t-comparativa" class="revelar">
-      <h2 id="t-comparativa" class="titulo-seccion">
+      <h4 id="t-comparativa" class="titulo-seccion">
         Lo que dicen las fuentes, lado a lado
-      </h2>
+      </h4>
       <p class="mt-1 max-w-[62ch] text-tinta-2">
         Nuestra regla no la inventamos: junta lo que piden las guías técnicas. Y decidir con datos ya mostró resultados.
       </p>
@@ -172,7 +172,7 @@ export function Comparativa({ p }: { p: Pronostico }) {
           </tbody>
         </table>
       </div>
-      <h3 class="mt-8 text-lg font-bold">Sin datos frente a con datos</h3>
+      <h5 class="mt-8 text-lg font-bold">Sin datos frente a con datos</h5>
       <ul class="mt-3 grid gap-3 lg:grid-cols-2">
         {R.map((r) => (
           <li key={r.que} class="levanta rounded-2xl border border-surco bg-suelo p-4">

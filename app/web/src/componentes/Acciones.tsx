@@ -39,46 +39,57 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
     } else await copiar(`${texto} ${enlace()}`, 'Mensaje')
   }
   const evento = ics(pueblo, dia, ahora)
+  const panel = useRef<HTMLDivElement>(null)
+  // una acción hecha cierra el panel: así el aviso («copiado») queda a la vista en la fila
+  const y = (f: () => unknown) => () => {
+    panel.current?.hidePopover?.()
+    return f()
+  }
   return (
     <section
+      id="t-acciones"
       data-guia="acciones"
-      aria-labelledby="t-acciones"
-      class="revelar grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10"
+      aria-label="Compartir esta respuesta"
+      class="revelar mt-6 flex flex-wrap items-center gap-2"
     >
-      <div>
-        <h2 id="t-acciones" class="titulo-seccion">
-          Compártelo
-        </h2>
-        <p class="mt-1 text-tinta-2">Mándalo por WhatsApp, imprímelo para la agencia o léelo en la radio.</p>
-      </div>
-      <div>
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="boton min-h-11 rounded-full border border-fumiga bg-fumiga px-4 font-bold text-suelo"
-            onClick={compartir}
-          >
-            Compartir
-          </button>
+      <button
+        type="button"
+        class="boton min-h-11 rounded-full border border-fumiga bg-fumiga px-5 font-bold text-suelo"
+        onClick={compartir}
+      >
+        Compartir
+      </button>
+      <button type="button" class={BOTON} popovertarget="mas-formas">
+        Más formas
+      </button>
+      <div
+        ref={panel}
+        id="mas-formas"
+        popover="auto"
+        class="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-3xl border border-surco bg-suelo p-4 text-tinta shadow-2xl backdrop:bg-black/40"
+      >
+        <p class="font-bold">Más formas de compartir</p>
+        <p class="mt-1 text-sm text-tinta-2">Para la radio, la agencia o quien no tiene el teléfono a mano.</p>
+        <div class="mt-3 grid grid-cols-1 gap-2">
           {voz.value && (
-            <button type="button" class={BOTON} onClick={() => leer(textoRadio(pueblo, dia))}>
+            <button type="button" class={BOTON} onClick={y(() => leer(textoRadio(pueblo, dia)))}>
               Leer en voz alta
             </button>
           )}
-          <button type="button" class={BOTON} onClick={() => copiar(textoRadio(pueblo, dia), 'Texto para radio')}>
+          <button type="button" class={BOTON} onClick={y(() => copiar(textoRadio(pueblo, dia), 'Texto para radio'))}>
             Texto para radio
           </button>
-          <button type="button" class={BOTON} onClick={verQr}>
+          <button type="button" class={BOTON} onClick={y(verQr)}>
             Código QR
           </button>
-          <a class={`${BOTON} leading-[3rem]`} href={`/afiche.html?pueblo=${encodeURIComponent(pueblo.id)}`}>
+          <a class={`${BOTON} grid place-items-center`} href={`/afiche.html?pueblo=${encodeURIComponent(pueblo.id)}`}>
             Afiche para imprimir
           </a>
           {evento && (
             <button
               type="button"
               class={BOTON}
-              onClick={() => bajar(`fumigar-${pueblo.id}-${dia.fecha}.ics`, evento, 'text/calendar')}
+              onClick={y(() => bajar(`fumigar-${pueblo.id}-${dia.fecha}.ics`, evento, 'text/calendar'))}
             >
               Agregar al calendario
             </button>
@@ -87,19 +98,19 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
             <button
               type="button"
               class={BOTON}
-              onClick={async () => {
+              onClick={y(async () => {
                 await instalacion.value?.prompt()
                 instalacion.value = null // el evento sirve una sola vez
-              }}
+              })}
             >
               Instalar en el teléfono
             </button>
           )}
         </div>
-        <p role="status" class="mt-1 min-h-6 text-sm text-tinta-2">
-          {aviso}
-        </p>
       </div>
+      <p role="status" class={aviso ? 'basis-full text-sm text-tinta-2' : 'sr-only'}>
+        {aviso}
+      </p>
       <dialog
         ref={dialogo}
         aria-labelledby="t-qr"

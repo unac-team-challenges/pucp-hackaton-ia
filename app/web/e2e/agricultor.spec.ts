@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { abrir } from './apoyo'
+import { abrir, masFormas } from './apoyo'
 
 const ANCHOS = [320, 390, 768, 1440] as const
 
@@ -108,9 +108,11 @@ test.describe('con service worker', () => {
 test('acciones: texto para radio al portapapeles, calendario y tabla de pueblos en CSV', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await abrir(page)
+  await masFormas(page)
   await page.getByRole('button', { name: 'Texto para radio' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Texto para radio copiado.' })).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Para Carhuaz, este martes 8/)
+  await masFormas(page)
   const [ics] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Agregar al calendario' }).click(),
@@ -164,10 +166,12 @@ test('leer en voz alta (voz es-* del sistema) e instalar cuando el navegador lo 
     })
   })
   await abrir(page)
+  await masFormas(page)
   await page.getByRole('button', { name: 'Leer en voz alta' }).click()
   const dichos = await page.evaluate(() => (window as unknown as { dichos: string[] }).dichos)
   expect(dichos[0]).toMatch(/^Para Carhuaz, este martes 8, la mejor hora para fumigar es/)
 
+  await masFormas(page)
   await expect(page.getByRole('button', { name: 'Instalar en el teléfono' })).toHaveCount(0)
   await page.evaluate(() => {
     const e = new Event('beforeinstallprompt') as Event & { prompt: () => Promise<void> }
@@ -178,6 +182,7 @@ test('leer en voz alta (voz es-* del sistema) e instalar cuando el navegador lo 
   })
   await page.getByRole('button', { name: 'Instalar en el teléfono' }).click()
   await expect(page.locator('body')).toHaveAttribute('data-instalado', '1')
+  await masFormas(page)
   await expect(page.getByRole('button', { name: 'Instalar en el teléfono' })).toHaveCount(0)
 })
 
@@ -189,6 +194,8 @@ test('sin voz en castellano no aparece el botón', async ({ page }) => {
   )
   await abrir(page)
   await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
+  await masFormas(page)
+  await expect(page.getByRole('button', { name: 'Texto para radio' })).toBeVisible() // el panel sí se abrió
   await expect(page.getByRole('button', { name: 'Leer en voz alta' })).toHaveCount(0)
   await expect(page.getByText('El siguiente llega hacia las 12:00.', { exact: false })).toBeVisible()
 })

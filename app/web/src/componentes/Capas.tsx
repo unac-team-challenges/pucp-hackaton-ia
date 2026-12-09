@@ -109,7 +109,7 @@ export function Indice({ asistente = false }: { asistente?: boolean }) {
   // la pastilla activa se ve siempre, también en el teléfono, sin mover la página
   useEffect(() => {
     const ul = barra.current
-    const li = ul?.querySelector<HTMLElement>('[aria-current]')
+    const li = ul?.querySelector<HTMLElement>('[aria-current]')?.closest('li')
     if (ul?.scrollTo && li)
       ul.scrollTo({ left: li.offsetLeft - ul.clientWidth / 2 + li.clientWidth / 2, behavior: 'smooth' })
   }, [activa])
@@ -121,18 +121,15 @@ export function Indice({ asistente = false }: { asistente?: boolean }) {
     >
       <ul ref={barra} class="sin-barra flex sm:gap-1.5 sm:overflow-x-auto">
         {SECCIONES.map(([id, nombre]) => (
-          <li
-            key={id}
-            class={`max-sm:flex-1 sm:shrink-0 ${id === 't-tendencia' ? 'max-sm:hidden' : ''}`}
-            aria-current={marcada === id ? 'location' : undefined}
-          >
+          <li key={id} class={`max-sm:flex-1 sm:shrink-0 ${id === 't-tendencia' ? 'max-sm:hidden' : ''}`}>
             <a
               href={`#${id}`}
+              aria-current={marcada === id ? 'location' : undefined}
               onClick={(e) => {
                 e.preventDefault()
                 irA(id)
               }}
-              class="boton flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-center text-xs leading-tight font-bold text-tinta-2 in-aria-[current]:text-tinta max-sm:in-aria-[current]:shadow-[inset_0_3px_0_var(--sol)] sm:block sm:min-h-0 sm:rounded-full sm:border sm:border-surco sm:bg-suelo/80 sm:px-3 sm:py-1.5 sm:text-sm sm:whitespace-nowrap sm:text-tinta sm:in-aria-[current]:border-tinta sm:in-aria-[current]:bg-tinta sm:in-aria-[current]:text-suelo"
+              class="boton flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-center text-xs leading-tight font-bold text-tinta-2 aria-[current]:text-tinta max-sm:aria-[current]:shadow-[inset_0_3px_0_var(--sol)] sm:block sm:min-h-0 sm:rounded-full sm:border sm:border-surco sm:bg-suelo/80 sm:px-3 sm:py-1.5 sm:text-sm sm:whitespace-nowrap sm:text-tinta sm:aria-[current]:border-tinta sm:aria-[current]:bg-tinta sm:aria-[current]:text-suelo"
             >
               {ICONO[id] && <Icono n={ICONO[id]} class="size-6 sm:hidden" />}
               {nombre}

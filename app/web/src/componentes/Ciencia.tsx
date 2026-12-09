@@ -16,7 +16,17 @@ export const PAPER = {
 const num = (x: number) => x.toFixed(4).replace('.', ',').replace('-', '−')
 
 /** Capa del jurado bajo la vista del agricultor (enfoque A): 3 hechos con su cifra y su fuente, y el paper de origen. */
-export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico; url?: string }) {
+export function Ciencia({
+  p,
+  url = '/api/v1/validacion.json',
+  nivel = 'h2',
+}: {
+  p: Pronostico
+  url?: string
+  /** El nivel del título: dentro de «Para saber más» cuelga de un h3. */
+  nivel?: 'h2' | 'h4'
+}) {
+  const Titulo = nivel
   const [v, setV] = useState<Validacion | null>(null)
   useEffect(() => {
     fetch(url)
@@ -31,9 +41,9 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
   const mezcla = p.huellas.find((h) => h.includes('mezcla'))?.split(/\s+/)[0]
   return (
     <section aria-labelledby="t-ciencia">
-      <h2 id="t-ciencia" class="titulo-seccion">
+      <Titulo id="t-ciencia" class="titulo-seccion">
         Cómo lo sabemos
-      </h2>
+      </Titulo>
       <p class="mt-1 max-w-prose text-tinta-2">
         Detrás de la frase hay un modelo de inteligencia artificial que afina el pronóstico global de 27 km a 3 km. Esto
         es lo que se puede comprobar.
