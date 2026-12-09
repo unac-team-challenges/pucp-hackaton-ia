@@ -1,10 +1,12 @@
-# ¿A qué hora fumigo hoy? · TheTigers
+# Alli · ¿A qué hora fumigo hoy?
+
+*Alli* quiere decir «bueno» en el quechua de Áncash: lo que el productor espera oír antes de fumigar.
 
 La hora para fumigar papa en el Callejón de Huaylas y Conchucos, calculada para cada ladera y no para un cuadro de
 27 km. Un modelo de IA lleva el pronóstico global GFS (27 km) a 3 km, hora por hora. Con la temperatura, la humedad y
 el viento a 3 km aplicamos la regla de fumigación y la página la dice en una frase: «Fumiga de 9:00 a 12:00».
 
-- **Producto:** [link de Vercel]
+- **Producto:** https://a-que-hora-fumigo.vercel.app (también corre en local, ver «Cómo correrlo»)
 - **Video pitch:** [link de YouTube]
 - **Reporte del producto:** [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md)
 - **Equipo TheTigers:** [Nombre 1], [Nombre 2], [Nombre 3], [Nombre 4]

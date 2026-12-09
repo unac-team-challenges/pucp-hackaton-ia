@@ -1,7 +1,7 @@
-# Reporte del producto · TheTigers
+# Reporte del producto · Alli (TheTigers)
 
 **Integrantes:** [Nombre 1], [Nombre 2], [Nombre 3], [Nombre 4]
-**Producto:** [link de Vercel] · también corre en local sin internet: ver «Cómo correrlo» en el README
+**Producto:** https://a-que-hora-fumigo.vercel.app · también corre en local sin internet: ver «Cómo correrlo» en el README
 **Video pitch:** [link de YouTube, no listado]
 
 ---
