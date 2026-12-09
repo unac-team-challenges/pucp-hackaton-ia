@@ -6,7 +6,7 @@
 # NO sube nada a Kaggle.
 set -euo pipefail
 cd "$(dirname "$0")"; B=$PWD; C=$B/out_corrida1; S=$1; shift
-L=" res_bgfs_dayf_noche_s0 fu_dil_dayf_s0 st_full_valle_s0 res_bgfs_vw2_dayf_s0 ext_linc_gfd res_bgfs_dayf_roll_s0 res_bgfs_dayf_noche_roll_s0 super_s0 super_metric_s0 super_lr4_s0 super_drop0_s0 super_roll3_s0 super_unet_combo_e5 "
+L=" res_bgfs_dayf_noche_s0 fu_dil_dayf_s0 st_full_valle_s0 res_bgfs_vw2_dayf_s0 ext_linc_gfd res_bgfs_dayf_roll_s0 res_bgfs_dayf_noche_roll_s0 super_s0 super_metric_s0 super_lr4_s0 super_unet_e3 super_roll3_s0 super_unet_combo_e5 "
 for p in "$@"; do
     Q=${p%%:*}; M=${p#*:}
     [[ $L == *" $Q "* ]] || { echo "$Q no está en la mezcla"; exit 1; }
