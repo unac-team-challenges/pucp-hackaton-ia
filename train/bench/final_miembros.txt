@@ -6,7 +6,7 @@
 #          (X_s0 + X_x_s1,2 [+ X_y_s3,4 [+ X_z_s5,6,7]]; cada grupo es una corrida, como en mega2/3/4.sh).
 # Las 16 primeras son la base fija de arma_v17.py (V16 de bt_eval.py): no se cambian ni se reordenan.
 # REF: CSV enviado (en submits/) contra el que se compara el resultado.
-REF=tigers_v44_dc_dil
+REF=tigers_v45_st
 unet_nodoy_s0             --arch unet --nodoy
 unet_full_s0              --arch unet --nodoy $FULL
 st_full_e2                $FULL
@@ -29,7 +29,7 @@ fu_dil_dayf_s0            --dil $FULL --day full
 st_full_valle_s0          --fine fis,ini,valle --base mos --wmj 3
 res_bgfs_vw2_dayf_s0      $RB --wmj 3 --day full --vw 0.1,0.1,1.9,1.9
 ext_linc_gfd
-res_bgfs_dayf_roll_s0     $RB --wmj 3 --day full --roll 24,72,168
+super_st_s0               $SR --arch starter
 res_bgfs_dayf_noche_roll_s0 $RB --wmj 3 --day full --roll 24,72,168 --hfocus 0,3,6,9,12
 super_dilfilm_e3          $SR --arch starter --dil --film
 super_st_combo_e3         $SR --arch starter --metric --lr 4e-3 --drop 0 --bs 16 --roll 72,168,336

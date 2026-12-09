@@ -6,7 +6,7 @@
 
 ## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v44 = 0,51846 (puesto 12 el 8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
+**Mejor envío: v45 = 0,51847 (puesto 12 el 8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -42,7 +42,8 @@
 | v39 / v40 / v42 | v38 con `super_lr4` → `stfilm_e3` / `super_lr4` → `st_combo_e3` / `super_metric` → `stfilm_e3` | 0,51794 / 0,51797 / 0,51777 | ✅ |
 | v41 | v38 con `super_lr4` → `super_stfilm_e3` y `super_metric` → `super_st_combo_e3` | 0,51814 | ✅ |
 | v43 | v41 con `super_roll3` → `super_dil_combo_s0` | 0,51832 | ✅ |
-| **v44** | v41 con `super_roll3` → `super_dil_combo_s0` y `super_unet_e3` → `super_dil_s0` | **0,51846** | ✅ |
+| v44 | v41 con `super_roll3` → `super_dil_combo_s0` y `super_unet_e3` → `super_dil_s0` | 0,51846 | ✅ |
+| **v45** | v44 con `res_bgfs_dayf_roll` → `super_st_s0` | **0,51847** | ≈ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -732,4 +733,5 @@ de arriba): sobre la v38, cambiar ResUNet por starter de 3 semillas **gana siemp
 0,51797, v42 0,51777 y **v41 (dos starter más) 0,51814**. Los exámenes de feb–jun decían +0,0000 a +0,0002: la
 arquitectura starter generaliza mejor a la estación seca. El notebook de entrega reproduce la v41 byte a byte. Siguiendo la misma línea sobre la v41 (`super_dil`, `super_dil_combo` y `super_st` entrenadas en su versión
 final a las 22:56): **v43** (`super_roll3` → `super_dil_combo_s0`) 0,51832 y **v44** (además `super_unet_e3` →
-`super_dil_s0`) **0,51846, puesto 12**. El notebook de entrega reproduce la v44 byte a byte.
+`super_dil_s0`) **0,51846, puesto 12**. **v45** (además `res_bgfs_dayf_roll_s0` → `super_st_s0`) 0,51847: igual. El
+notebook de entrega reproduce la v45 byte a byte.
