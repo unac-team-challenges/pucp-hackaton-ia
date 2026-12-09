@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
-import { abrir } from './apoyo'
+import { abrir, masFormas } from './apoyo'
 
 const jsQR = createRequire(import.meta.url).resolve('jsqr/dist/jsQR.js')
 
@@ -27,6 +27,7 @@ async function leerQr(page: Page, selector: string) {
 
 test('código QR del pueblo: se abre, se lee como la URL del pueblo y se cierra con Esc', async ({ page }) => {
   await abrir(page)
+  await masFormas(page)
   await page.getByRole('button', { name: 'Código QR' }).click()
   const dlg = page.getByRole('dialog', { name: /Carhuaz: escanéalo/ })
   await expect(dlg).toBeVisible()
@@ -37,6 +38,7 @@ test('código QR del pueblo: se abre, se lee como la URL del pueblo y se cierra 
 
 test('afiche A4: 3 días, QR legible, accesible y listo para imprimir', async ({ page }) => {
   await abrir(page)
+  await masFormas(page)
   await page.getByRole('link', { name: 'Afiche para imprimir' }).click()
   await expect(page.getByRole('heading', { name: '¿A qué hora fumigar en Carhuaz?' })).toBeVisible()
   await expect(page.getByRole('list', { name: /^Hora por hora/ })).toHaveCount(3)
@@ -62,6 +64,7 @@ test('afiche de un pueblo que no existe: lo dice', async ({ page }) => {
 test('sin señal el botón del QR avisa en vez de no hacer nada; el afiche no anuncia un QR vacío', async ({ page }) => {
   await abrir(page)
   await page.context().route('**/assets/dist-*.js', (r) => r.abort('internetdisconnected'))
+  await masFormas(page)
   await page.getByRole('button', { name: 'Código QR' }).click()
   await expect(page.getByText('Sin señal: no se pudo hacer el código QR.')).toBeVisible()
   await page.goto('/afiche.html?pueblo=carhuaz')

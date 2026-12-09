@@ -83,7 +83,7 @@ function Tarjeta({ e }: { e: Enlace }) {
 
 const Grupo = ({ titulo, children }: { titulo: string; children: ComponentChildren }) => (
   <div>
-    <h3 class="font-bold">{titulo}</h3>
+    <h5 class="font-bold">{titulo}</h5>
     <ul class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{children}</ul>
   </div>
 )
@@ -93,9 +93,9 @@ export function Conecta() {
   return (
     <section aria-labelledby="t-conecta" class="revelar grid gap-6">
       <div>
-        <h2 id="t-conecta" class="titulo-seccion">
+        <h4 id="t-conecta" class="titulo-seccion">
           Conéctalo
-        </h2>
+        </h4>
         <p class="mt-1 max-w-[60ch] text-tinta-2">
           Esta página dice a qué hora el aire y el viento ayudan. La lluvia y las plagas las avisa el SENAMHI: míralos
           juntos. Y si trabajas en una agencia o una app, los datos son abiertos.

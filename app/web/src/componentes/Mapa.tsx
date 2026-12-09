@@ -269,13 +269,18 @@ export function Mapa({
   fecha,
   elegir,
   url = '/api/v1/grilla.json',
+  nivel = 'h2',
 }: {
   pueblo: Pueblo
   pueblos: Pueblo[]
   fecha: string
   elegir: (id: string) => void
   url?: string
+  /** El nivel de los títulos: en la portada cuelga de «Tu zona en el mapa» (h4). */
+  nivel?: 'h2' | 'h5'
 }) {
+  const Titulo = nivel
+  const Subtitulo = nivel === 'h2' ? 'h3' : 'h5'
   const [g, setG] = useState<Grilla | null>(null)
   const [fallo, setFallo] = useState(false)
   const [h, setH] = useState(10)
@@ -517,9 +522,9 @@ export function Mapa({
   )
   return (
     <section aria-labelledby="t-mapa" class="entrar mt-6">
-      <h2 id="t-mapa" class="text-base font-bold">
+      <Titulo id="t-mapa" class="text-base font-bold">
         Dónde se puede fumigar a las {etiquetaHora(h)}
-      </h2>
+      </Titulo>
       <div class="mt-2 flex items-center gap-3">
         <button
           type="button"
@@ -725,7 +730,7 @@ export function Mapa({
         )}
       </div>
 
-      <h3 class="mt-8 font-bold">El viento: 27 km frente a 3 km</h3>
+      <Subtitulo class="mt-8 font-bold">El viento: 27 km frente a 3 km</Subtitulo>
       <p class="text-sm text-tinta-2">
         El pronóstico global ve el valle borroso; nuestro modelo sigue las quebradas. Misma hora, misma región.
       </p>

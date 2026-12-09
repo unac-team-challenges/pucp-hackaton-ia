@@ -25,9 +25,7 @@ test('el índice es la barra de abajo, con 4 destinos y «Pregúntale» de quint
   await expect(preguntale).toBeFocused() // el foco vuelve al botón que lo abrió
   // ir a «Hora por hora» deja ese destino marcado
   await barra.getByRole('link', { name: 'Hora por hora' }).click()
-  await expect(
-    barra.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'Hora por hora' }) }),
-  ).toHaveAttribute('aria-current', 'location')
+  await expect(barra.getByRole('link', { name: 'Hora por hora' })).toHaveAttribute('aria-current', 'location')
 })
 
 test('los botones de la cinta miden 44 px, la página no se ensancha y la hora elegida queda a la vista', async ({

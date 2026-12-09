@@ -5,9 +5,9 @@ import { Cita } from './Cita'
 export function Importa() {
   return (
     <section aria-labelledby="t-importa" class="revelar">
-      <h2 id="t-importa" class="titulo-seccion">
+      <h4 id="t-importa" class="titulo-seccion">
         Por qué importa la hora
-      </h2>
+      </h4>
       <p class="mt-1 max-w-[60ch] text-tinta-2">
         Fumigar con mal tiempo es plata perdida y un riesgo para la familia y los vecinos. Esto es lo que ya se midió en
         el Perú y en estudios de campo.

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { abrir } from './apoyo'
+import { abrir, masFormas } from './apoyo'
 
 // Las cabeceras de vercel.json no existen en `vite preview`: aquí se aplican a cada documento para probar la CSP real.
 const VERCEL = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
@@ -43,6 +43,7 @@ test('con la CSP de vercel.json nada se bloquea: portada, mapa, QR y las 5 pági
   await expect(page.locator('.leaflet-image-layer')).toHaveCount(1)
   await page.getByLabel('Topográfico').check()
   await expect.poll(() => teselas).toBeGreaterThan(0)
+  await masFormas(page)
   await page.getByRole('button', { name: 'Código QR' }).click()
   await expect(page.locator('dialog svg')).toBeVisible()
   await page.keyboard.press('Escape')

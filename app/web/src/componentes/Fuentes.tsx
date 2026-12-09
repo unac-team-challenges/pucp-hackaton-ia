@@ -4,9 +4,9 @@ import { FUENTES } from '../lib/fuentes'
 export function Fuentes() {
   return (
     <section aria-labelledby="t-fuentes" class="revelar">
-      <h2 id="t-fuentes" class="titulo-seccion">
+      <h4 id="t-fuentes" class="titulo-seccion">
         Fuentes
-      </h2>
+      </h4>
       <p class="mt-1 max-w-[60ch] text-tinta-2">
         Lo que dice esta página se apoya en estas guías, boletines y estudios. Los números entre corchetes del texto
         llevan aquí.

@@ -21,7 +21,7 @@ export function Grupo({ titulo, resumen, children }: { titulo: string; resumen: 
     <details class="grupo border-surco border-b last:border-b-0">
       <summary class="flex min-h-16 cursor-pointer items-start py-3 before:mt-2 before:content-['▸']">
         <span>
-          <span class="block text-lg font-bold">{titulo}</span>
+          <h3 class="text-lg font-bold">{titulo}</h3>
           <span class="block text-sm text-tinta-2">{resumen}</span>
         </span>
       </summary>

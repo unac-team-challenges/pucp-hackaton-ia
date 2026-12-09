@@ -253,19 +253,17 @@ export function App({ ahora: fija }: { ahora?: Date }) {
               <Veredicto dia={dia} pueblo={pb} hoy={l.fecha} elegir={elegirFecha} ahora={ahora} />
             </Avisos>
           </Cielo>
+          {vivo && hx && (
+            <div class="relative z-10 -mt-6 mx-1 rounded-3xl border border-surco bg-suelo/95 p-5 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.5)] backdrop-blur sm:mx-6">
+              <DetalleHora x={hx} />
+            </div>
+          )}
+          {/* la respuesta sigue sin tarjetas: compartirla y lo que se recomienda, todo dentro de «Hoy» */}
+          {vivo && <Acciones pueblo={pb} dia={dia} ahora={ahora} />}
+          {vivo && <Consejos dias={pb.dias} fecha={dia.fecha} hoy={l.fecha} />}
         </div>
       ) : (
         <p class="mt-4 text-xl">Todavía no hay pronóstico para este pueblo.</p>
-      )}
-      {vivo && hx && (
-        <div class="relative z-10 -mt-6 mx-1 rounded-3xl border border-surco bg-suelo/95 p-5 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.5)] backdrop-blur sm:mx-6">
-          <DetalleHora x={hx} />
-        </div>
-      )}
-      {vivo && pb && (
-        <div class="capa mt-10">
-          <Consejos dias={pb.dias} fecha={dia.fecha} hoy={l.fecha} />
-        </div>
       )}
       {vivo && pb && (
         // la segunda pieza de la decisión: las 12 horas a todo el ancho, con la confianza justo debajo, que habla de ellas
@@ -301,25 +299,26 @@ export function App({ ahora: fija }: { ahora?: Date }) {
           <Chacra pueblos={pueblos} abrirMapa={abrirMapa} />
         </div>
       )}
-      {vivo && pb && (
-        <div class="capa mt-6">
-          <Acciones pueblo={pb} dia={dia} ahora={ahora} />
-        </div>
-      )}
       <Mas>
         <Grupo titulo="Tu zona y los 10 pueblos" resumen="El mapa de la región y la tabla para comparar pueblos.">
           {vivo && pb && (
             <section data-guia="mapa" aria-labelledby="t-zona">
-              <h2 id="t-zona" class="titulo-seccion">
+              <h4 id="t-zona" class="titulo-seccion">
                 Tu zona en el mapa
-              </h2>
+              </h4>
               <p class="mt-1 max-w-[60ch] text-tinta-2">
                 Dónde se puede fumigar en toda la región, hora por hora, en cuadros de 3 km. También en relieve 3D y
                 sobre el mapa real.
               </p>
               {verMapa.value ? (
                 MapaDiferido.value ? (
-                  <MapaDiferido.value pueblo={pb} pueblos={pueblos} fecha={dia.fecha} elegir={elegirPueblo} />
+                  <MapaDiferido.value
+                    pueblo={pb}
+                    pueblos={pueblos}
+                    fecha={dia.fecha}
+                    elegir={elegirPueblo}
+                    nivel="h5"
+                  />
                 ) : (
                   <p class="mt-4" aria-busy="true">
                     Cargando el mapa…
@@ -342,11 +341,11 @@ export function App({ ahora: fija }: { ahora?: Date }) {
             </section>
           )}
           <div data-guia="comparar">
-            <Comparar p={p} fecha={dia?.fecha ?? ''} elegir={elegirPueblo} />
+            <Comparar p={p} fecha={dia?.fecha ?? ''} elegir={elegirPueblo} nivel="h4" />
           </div>
         </Grupo>
         <Grupo titulo="Por qué confiar" resumen="Cómo lo sabemos, lo que dicen las guías y las fuentes.">
-          <Ciencia p={p} />
+          <Ciencia p={p} nivel="h4" />
           <div data-guia="importa">
             <Importa />
           </div>

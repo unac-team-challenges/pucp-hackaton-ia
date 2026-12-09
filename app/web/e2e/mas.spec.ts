@@ -70,6 +70,38 @@ test('el informe en PDF de los 10 pueblos imprime la tabla, aunque viva dentro d
   await expect(page.locator('#t-fuentes')).toBeHidden()
 })
 
+test('«Para saber más» tiene jerarquía: h2, cada grupo un h3 y sus secciones h4', async ({ page }) => {
+  await abrir(page) // grupos abiertos
+  await expect(page.getByRole('heading', { level: 2, name: 'Para saber más' })).toBeVisible()
+  for (const g of GRUPOS) await expect(page.getByRole('heading', { level: 3, name: g })).toBeVisible()
+  for (const t of ['Compara los 10 pueblos', 'Cómo lo sabemos', 'Fuentes', 'Preguntas frecuentes'])
+    await expect(page.getByRole('heading', { level: 4, name: t, exact: true })).toBeVisible()
+  // el grupo se abre con su título, que es el h3 dentro del resumen
+  await expect(page.locator('details.grupo > summary > span > h3')).toHaveCount(3)
+})
+
+test('compartir va pegado a la respuesta, sin tarjeta; las otras formas, en «Más formas»', async ({ page }) => {
+  await abrir(page, 'normal', '/?pueblo=carhuaz', true, false)
+  const fila = page.getByRole('region', { name: 'Compartir esta respuesta' })
+  await expect(fila.getByRole('button', { name: 'Compartir' })).toBeVisible()
+  await expect(fila.locator('xpath=ancestor::*[contains(concat(" ", @class, " "), " capa ")]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Texto para radio' })).toBeHidden()
+  await fila.getByRole('button', { name: 'Más formas' }).click()
+  for (const n of ['Texto para radio', 'Código QR', 'Agregar al calendario'])
+    await expect(page.getByRole('button', { name: n })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Afiche para imprimir' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Texto para radio' })).toBeHidden()
+})
+
+test('«Lo que te recomendamos» sigue a la respuesta y «Hoy» queda marcado mientras lo lees', async ({ page }) => {
+  await abrir(page, 'normal', '/?pueblo=carhuaz', true, false)
+  await expect(page.locator('#t-hoy #t-consejos')).toHaveCount(1)
+  await page.locator('#t-consejos').evaluate((e) => e.scrollIntoView({ block: 'center' }))
+  const indice = page.getByRole('navigation', { name: 'Secciones de la página' })
+  await expect(indice.getByRole('link', { name: 'Hoy' })).toHaveAttribute('aria-current', 'location')
+})
+
 test('imprimir abre los tres grupos', async ({ page }) => {
   await abrir(page, 'normal', '/?pueblo=carhuaz', true, false)
   await page.emulateMedia({ media: 'print' })
