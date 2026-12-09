@@ -31,7 +31,7 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
   const mezcla = p.huellas.find((h) => h.includes('mezcla'))?.split(/\s+/)[0]
   return (
     <section aria-labelledby="t-ciencia">
-      <h2 id="t-ciencia" class="text-2xl font-bold tracking-tight">
+      <h2 id="t-ciencia" class="titulo-seccion">
         Cómo lo sabemos
       </h2>
       <p class="mt-1 max-w-prose text-tinta-2">

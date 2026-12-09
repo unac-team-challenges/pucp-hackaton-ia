@@ -90,8 +90,11 @@ test('el manual carga sus capturas y es accesible', async ({ page }) => {
   expect((await page.request.get('/manual.pdf')).headers()['content-type']).toContain('pdf')
 })
 
-test('el botón Manual lleva al manual', async ({ page }) => {
+test('el manual se encuentra al pie y en el asistente', async ({ page }) => {
   await abrir(page)
-  await page.getByRole('link', { name: 'Manual' }).click()
+  await page.getByRole('link', { name: 'Manual de uso' }).click()
   await expect(page).toHaveURL(/manual/)
+  await page.goBack()
+  await page.getByRole('button', { name: /Pregúntale/ }).click()
+  await expect(page.getByRole('link', { name: 'Manual de uso' }).first()).toBeVisible()
 })

@@ -10,6 +10,8 @@ const TRAZOS = {
   gota: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z',
   termo: 'M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z',
   humedad: 'M7 4s4 4.3 4 7.3a4 4 0 0 1-8 0C3 8.3 7 4 7 4ZM17 10s4 4.3 4 7.3a4 4 0 0 1-8 0c0-3 4-7.3 4-7.3Z',
+  pregunta:
+    'M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12ZM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .8-1 1.7M12 16.5h.01',
   capas: 'M12 3 2 8l10 5 10-5-10-5ZM2 13l10 5 10-5M2 17.5l10 5 10-5',
 } as const
 export type NombreIcono = keyof typeof TRAZOS

@@ -5,7 +5,7 @@ import { Cita } from './Cita'
 export function Importa() {
   return (
     <section aria-labelledby="t-importa" class="revelar">
-      <h2 id="t-importa" class="text-2xl font-bold tracking-tight">
+      <h2 id="t-importa" class="titulo-seccion">
         Por qué importa la hora
       </h2>
       <p class="mt-1 max-w-[60ch] text-tinta-2">

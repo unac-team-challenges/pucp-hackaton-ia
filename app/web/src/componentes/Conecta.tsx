@@ -93,7 +93,7 @@ export function Conecta() {
   return (
     <section aria-labelledby="t-conecta" class="revelar grid gap-6">
       <div>
-        <h2 id="t-conecta" class="text-2xl font-bold tracking-tight">
+        <h2 id="t-conecta" class="titulo-seccion">
           Conéctalo
         </h2>
         <p class="mt-1 max-w-[60ch] text-tinta-2">

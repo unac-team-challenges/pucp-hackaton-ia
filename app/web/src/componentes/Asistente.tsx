@@ -1,15 +1,17 @@
-import { signal } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { type Contexto, GRUPOS, type Respuesta, responder } from '../lib/asistente'
-import { irA } from './Capas'
+import { asistenteAbierto, irA } from './Capas'
 import { Cita } from './Cita'
+import { abrirRecorrido } from './Recorrido'
 
 type Turno = { quien: 'yo' | 'app'; r: Respuesta }
-export const asistenteAbierto = signal(false)
 const cerrar = () => {
   asistenteAbierto.value = false
   // el panel se desmonta con el foco dentro: vuelve al botón que lo abrió
-  requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-guia="asistente"]')?.focus())
+  requestAnimationFrame(() =>
+    // el botón flotante (pantallas grandes) o el de la barra de abajo (teléfono): el que se ve
+    [...document.querySelectorAll<HTMLElement>('[data-guia="asistente"]')].find((b) => b.offsetParent)?.focus(),
+  )
 }
 
 /**
@@ -43,7 +45,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
     if (abierto) campo.current?.focus()
   }, [abierto])
   return (
-    <div class="fixed right-3 bottom-3 z-30 flex flex-col items-end gap-2 print:hidden sm:right-5 sm:bottom-5">
+    <div class="fixed right-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-2 print:hidden sm:right-5 sm:bottom-5">
       {abierto && (
         <section
           aria-labelledby="t-asistente"
@@ -88,7 +90,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
                 {t.r.ir && !t.r.ir.ya && (
                   <button
                     type="button"
-                    class="boton mt-2 flex min-h-9 items-center gap-1 rounded-full border border-fumiga px-3 text-xs font-bold text-fumiga"
+                    class="boton mt-2 flex min-h-11 items-center gap-1 rounded-full border border-fumiga px-3 text-xs font-bold text-fumiga"
                     onClick={() => t.r.ir && irA(t.r.ir.id)}
                   >
                     Ver {t.r.ir.nombre} ↓
@@ -100,7 +102,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
                       <button
                         type="button"
                         key={s}
-                        class="min-h-9 rounded-full border border-surco bg-suelo px-3 text-xs font-bold"
+                        class="min-h-11 rounded-full border border-surco bg-suelo px-3 text-xs font-bold"
                         onClick={() => preguntar(s)}
                       >
                         {s}
@@ -123,7 +125,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
                       <button
                         type="button"
                         key={q}
-                        class="boton min-h-8 rounded-full border border-surco bg-suelo-2 px-2.5 text-xs font-bold"
+                        class="boton min-h-11 rounded-full border border-surco bg-suelo-2 px-3 text-xs font-bold"
                         onClick={() => preguntar(q)}
                       >
                         {q}
@@ -158,13 +160,31 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
               Preguntar
             </button>
           </form>
+          {/* las otras ayudas, a un toque de aquí: la guía corta y el manual completo */}
+          <p class="flex flex-wrap items-center gap-x-1 border-t border-surco px-3 text-xs text-tinta-2">
+            ¿Primera vez?
+            <button
+              type="button"
+              class="min-h-11 px-1 font-bold underline"
+              onClick={() => {
+                cerrar()
+                abrirRecorrido()
+              }}
+            >
+              Guía de 3 pasos
+            </button>
+            ·
+            <a class="inline-flex min-h-11 items-center px-1 font-bold underline" href="/manual.html">
+              Manual de uso
+            </a>
+          </p>
         </section>
       )}
       <button
         type="button"
         data-guia="asistente"
         aria-expanded={abierto}
-        class="boton flex min-h-11 items-center gap-2 rounded-full bg-tinta px-4 font-bold text-suelo shadow-xl"
+        class="boton flex min-h-11 items-center gap-2 rounded-full bg-tinta px-4 font-bold text-suelo shadow-xl max-sm:hidden"
         onClick={() => (asistenteAbierto.value = !abierto)}
       >
         <span aria-hidden="true" class="text-lg">

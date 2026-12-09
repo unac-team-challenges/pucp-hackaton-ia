@@ -5,9 +5,27 @@ export const AHORA = new Date('2026-12-08T15:00:00Z') // contrato/LEEME.md
 const ejemplo = (n: string) => readFileSync(new URL(`../../contrato/ejemplos/${n}.json`, import.meta.url), 'utf8')
 
 /** Sirve un estado del contrato como /api/v1/pronostico.json y fija el reloj. */
-export async function abrir(page: Page, estado = 'normal', ruta = '/?pueblo=carhuaz', guiaVista = true) {
+export async function abrir(
+  page: Page,
+  estado = 'normal',
+  ruta = '/?pueblo=carhuaz',
+  guiaVista = true,
+  gruposAbiertos = true,
+) {
   await page.clock.setFixedTime(AHORA)
   if (guiaVista) await page.addInitScript(() => localStorage.setItem('guia-vista', '1'))
+  // «Para saber más» viene plegado; casi todos los specs miran lo que hay dentro (mapa, tabla, fuentes), así que sus
+  // grupos se abren en cuanto aparecen, sin despliegue. mas.spec.ts pasa false para probar el comportamiento real.
+  if (gruposAbiertos)
+    await page.addInitScript(() => {
+      const abrirTodos = () => {
+        for (const d of document.querySelectorAll<HTMLDetailsElement>('details.grupo')) {
+          d.dataset.ya = ''
+          d.open = true
+        }
+      }
+      new MutationObserver(abrirTodos).observe(document, { childList: true, subtree: true })
+    })
   // context.route también ve lo que pide el service worker
   await page.context().unrouteAll()
   await page

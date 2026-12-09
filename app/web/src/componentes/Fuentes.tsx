@@ -4,7 +4,7 @@ import { FUENTES } from '../lib/fuentes'
 export function Fuentes() {
   return (
     <section aria-labelledby="t-fuentes" class="revelar">
-      <h2 id="t-fuentes" class="text-2xl font-bold tracking-tight">
+      <h2 id="t-fuentes" class="titulo-seccion">
         Fuentes
       </h2>
       <p class="mt-1 max-w-[60ch] text-tinta-2">

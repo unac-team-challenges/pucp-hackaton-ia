@@ -9,7 +9,7 @@ export function Cita({ id }: { id?: string }) {
   return (
     <a
       href={`#fuente-${id}`}
-      class="ml-0.5 align-super text-xs font-bold text-hielo no-underline hover:underline"
+      class="relative ml-0.5 align-super text-xs font-bold text-hielo no-underline after:absolute after:-inset-3 hover:underline"
       title={`${f.quien}: ${f.titulo}`}
       aria-label={`Fuente ${n}: ${f.quien}`}
     >

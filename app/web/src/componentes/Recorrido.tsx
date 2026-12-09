@@ -1,43 +1,32 @@
 import { signal } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { guardar, leerGuardado } from '../lib/guardado'
+import { abrirAncestros, esMovil } from './Capas'
 
-// Solo lo que usa el agricultor; las secciones para técnicos se explican solas y la barra de arriba lleva a ellas.
+/**
+ * Tres cosas bastan para leer la página: la respuesta, la cinta con el viento y cuánto confiar. Lo demás se descubre
+ * donde está (el asistente y el manual responden el resto), no en una gira de 15 paradas.
+ */
 const PASOS = [
-  ['pueblo', 'Tu pueblo y tu día', 'Elige tu pueblo y el día. El pronóstico es para tu zona, en cuadros de 3 km.'],
   [
     'respuesta',
-    'La respuesta',
-    'Aquí está la hora para fumigar. El sol avanza por el arco: tramo azul, fumiga; dorado, con cuidado; oscuro rayado, no. Toca el arco para ver cada hora.',
-  ],
-  [
-    'consejos',
-    'Lo que te recomendamos',
-    'Consejos que salen del pronóstico de los 3 días, cada uno con su porqué. Los números [1] llevan a la fuente.',
+    'La respuesta de hoy',
+    'Arriba está la hora para fumigar. El sol recorre el arco: tramo azul, fumiga; dorado, con cuidado; oscuro rayado, no. Toca el arco para ver cada hora.',
   ],
   [
     'cinta',
-    'Hora por hora',
-    'Azul: fumiga. Dorado: con cuidado. Oscuro rayado: no fumigues. La fila gris es el pronóstico global, para comparar.',
+    'Hora por hora, y el viento',
+    'Cada casilla es una hora: ✔ fumiga, ! con cuidado, ✕ no. Las flechas de abajo muestran hacia dónde lleva el viento lo que aplicas: cuida casas, agua y otras chacras.',
   ],
   [
-    'viento',
-    'Hacia dónde va',
-    'Las flechas muestran hacia dónde lleva el viento lo que aplicas. Cuida casas, agua y otras chacras en esa dirección.',
-  ],
-  [
-    'acciones',
-    'Compártelo',
-    'Mándalo por WhatsApp, imprime el afiche con QR, cópialo para la radio o ponlo en tu calendario.',
-  ],
-  [
-    'asistente',
-    'Pregúntale',
-    'Escribe con tus palabras: «¿y mañana?», «¿por qué no a las 3?». Más abajo están el mapa, los 10 pueblos y cómo lo sabemos: la barra de arriba te lleva a cada parte.',
+    'confianza',
+    'Cuánto confiar',
+    'Es experimental: de cada 10 horas de la prueba, cuántas acertamos y cuántas el pronóstico global. Mira también el cielo. ¿Dudas? Toca «Pregúntale».',
   ],
 ] as const
 
-export const recorridoAbierto = signal(!leerGuardado('guia-vista'))
+export const recorridoAbierto = signal(false) // nunca se abre solo: la primera visita solo recibe una invitación
+export const invitar = signal(!leerGuardado('guia-vista'))
 let origen: Element | null = null
 
 export function abrirRecorrido() {
@@ -50,7 +39,38 @@ const reducido = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers
 const EN = 'top 350ms, left 350ms, width 350ms, height 350ms'
 
 export function Recorrido() {
-  return recorridoAbierto.value ? <Paseo /> : null
+  if (recorridoAbierto.value) return <Paseo />
+  return invitar.value ? <Invitacion /> : null
+}
+
+/** Primera visita: una franja que se puede ignorar, no un diálogo que tapa la respuesta. */
+function Invitacion() {
+  const ahoraNo = () => {
+    guardar('guia-vista', '1')
+    invitar.value = false
+  }
+  return (
+    <aside
+      aria-label="Guía para la primera visita"
+      class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-surco bg-suelo/80 px-4 py-2 backdrop-blur-sm"
+    >
+      <p class="min-w-[min(100%,16rem)] flex-1">
+        <b>¿Primera vez?</b> Aprende a leer la respuesta en 3 pasos, en menos de un minuto.
+      </p>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="boton min-h-11 rounded-full bg-tinta px-5 font-bold text-suelo"
+          onClick={abrirRecorrido}
+        >
+          Ver los 3 pasos
+        </button>
+        <button type="button" class="boton min-h-11 rounded-full px-3 underline" onClick={ahoraNo}>
+          Ahora no
+        </button>
+      </div>
+    </aside>
+  )
 }
 
 function Paseo() {
@@ -64,10 +84,11 @@ function Paseo() {
   const siguiente = useRef<HTMLButtonElement>(null)
   const paso = pasos[Math.min(i, pasos.length - 1)]
   const ultimo = i >= pasos.length - 1
-  const movil = innerWidth < 640
+  const movil = esMovil()
 
   const cerrar = () => {
     guardar('guia-vista', '1')
+    invitar.value = false
     recorridoAbierto.value = false
     if (origen instanceof HTMLElement) origen.focus()
   }
@@ -114,8 +135,12 @@ function Paseo() {
   useEffect(() => {
     const el = id ? objetivo(id) : null
     if (!el) return
+    abrirAncestros(el) // un paso dentro de «Para saber más» abre su grupo
     const medir = () => setR(el.getBoundingClientRect())
-    el.scrollIntoView({ block: 'center', behavior: reducido() ? 'auto' : 'smooth' })
+    // en el teléfono la tarjeta ocupa la parte de abajo: el objetivo sube al borde de arriba para quedar entero a la vista
+    if (esMovil() && el.getBoundingClientRect().height < innerHeight * 0.6)
+      scrollTo({ top: scrollY + el.getBoundingClientRect().top - 24, behavior: reducido() ? 'auto' : 'smooth' })
+    else el.scrollIntoView({ block: 'center', behavior: reducido() ? 'auto' : 'smooth' })
     medir()
     let cuadro = 0
     const pedir = () => {

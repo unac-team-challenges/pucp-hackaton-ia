@@ -222,7 +222,7 @@ export function Tendencia({
   const topeV = Math.max(25, ...puntos.map((p) => p.x.v + 3))
   return (
     <section aria-labelledby="t-tendencia" data-guia="tendencia" class="revelar">
-      <h2 id="t-tendencia" class="text-xl font-bold">
+      <h2 id="t-tendencia" class="titulo-decision">
         Los 3 días de un vistazo
       </h2>
       <p class="mt-1 max-w-[60ch] text-tinta-2">
@@ -355,7 +355,7 @@ export function Tendencia({
                   <td class="px-2 py-1">
                     <button
                       type="button"
-                      class="min-h-9 underline"
+                      class="min-h-11 min-w-11 underline"
                       aria-label={`Elegir ${fechaCorta(p.dia.fecha)} a las ${p.x.h}:00`}
                       onClick={() => elegir(p.dia.fecha, p.x.h)}
                     >

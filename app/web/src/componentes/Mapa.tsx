@@ -598,7 +598,7 @@ export function Mapa({
         {VARIABLES.map(([v, t]) => (
           <label
             key={v}
-            class={`boton flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm font-bold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-hielo ${variable === v ? 'border-fumiga bg-fumiga text-suelo' : 'border-surco bg-suelo'}`}
+            class={`boton flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm font-bold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-hielo ${variable === v ? 'border-fumiga bg-fumiga text-suelo' : 'border-surco bg-suelo'}`}
           >
             <input
               type="radio"

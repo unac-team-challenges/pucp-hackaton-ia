@@ -140,7 +140,7 @@ export function Comparativa({ p }: { p: Pronostico }) {
   ]
   return (
     <section aria-labelledby="t-comparativa" class="revelar">
-      <h2 id="t-comparativa" class="text-2xl font-bold tracking-tight">
+      <h2 id="t-comparativa" class="titulo-seccion">
         Lo que dicen las fuentes, lado a lado
       </h2>
       <p class="mt-1 max-w-[62ch] text-tinta-2">

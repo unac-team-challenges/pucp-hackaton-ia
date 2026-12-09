@@ -1,19 +1,14 @@
+import { signal } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { Icono, type NombreIcono } from './Icono'
 
 /** Secciones del índice de arriba: el id es el del título de cada sección. */
 export const SECCIONES = [
   ['t-hoy', 'Hoy'],
-  ['t-consejos', 'Consejos'],
-  ['t-chacra', 'Tu chacra'],
   ['t-cinta', 'Hora por hora'],
   ['t-tendencia', '3 días'],
-  ['t-zona', 'Mapa'],
-  ['t-comparar', 'Pueblos'],
-  ['t-ciencia', 'Cómo lo sabemos'],
-  ['t-comparativa', 'Fuentes lado a lado'],
-  ['t-preguntas', 'Preguntas'],
-  ['t-conecta', 'Conéctalo'],
-  ['t-fuentes', 'Fuentes'],
+  ['t-chacra', 'Tu chacra'],
+  ['t-mas', 'Más'],
 ] as const
 
 // rachas cortas: [alto en %, largo en px, segundos en cruzar, desfase]; cada una entra y sale fuera de la pantalla,
@@ -31,18 +26,62 @@ const RACHAS = [
   [86, 65, 3, 2.8],
 ] as const
 
+/**
+ * Abre los grupos plegados que contienen a `el`, sin la animación de despliegue: quien llega por un enlace, el asistente
+ * o el recorrido necesita el diseño final de inmediato, y la altura que crece a mitad del desplazamiento lo descuadra.
+ */
+export function abrirAncestros(el: Element) {
+  for (let d = el.closest('details'); d; d = d.parentElement?.closest('details') ?? null) {
+    if (d.open) continue
+    const grupo = d
+    grupo.dataset.ya = ''
+    grupo.open = true
+    setTimeout(() => delete grupo.dataset.ya, 400)
+  }
+}
+
 /** Lleva a una sección (lo usan el índice y el asistente). */
 export function irA(id: string) {
   const el = document.getElementById(id)
   if (!el) return
+  abrirAncestros(el)
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
   el.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' })
   history.replaceState(null, '', `${location.search}#${id}`)
 }
 
-/** Índice horizontal que se queda arriba al bajar y marca la sección que estás leyendo. */
-export function Indice() {
+/** Ícono de cada destino en la barra de abajo del teléfono. «3 días» no tiene: allá se junta con «Hora por hora». */
+const ICONO: Record<string, NombreIcono> = {
+  't-hoy': 'diana',
+  't-cinta': 'reloj',
+  't-chacra': 'montana',
+  't-mas': 'capas',
+}
+
+/** Si el panel del asistente está abierto (lo abren su botón flotante y, en el teléfono, la barra de abajo). */
+export const asistenteAbierto = signal(false)
+
+/** El teléfono: la barra de abajo en vez de las pastillas de arriba. Un solo corte para toda la página. */
+export const MOVIL = '(max-width: 639.98px)'
+export const esMovil = () => typeof matchMedia === 'function' && matchMedia(MOVIL).matches
+
+/**
+ * Índice: en el teléfono, barra fija abajo con 4 destinos grandes y «Pregúntale» de quinto (así no hay botón flotante
+ * que tape la página); desde `sm`, pastillas que se quedan arriba al bajar. En los dos marca la sección que lees.
+ */
+export function Indice({ asistente = false }: { asistente?: boolean }) {
   const [activa, setActiva] = useState<string>('t-hoy')
+  // sin matchMedia (navegador viejo, pruebas) se trata como pantalla grande
+  const [movil, setMovil] = useState(esMovil)
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return
+    const m = matchMedia(MOVIL)
+    const al = () => setMovil(m.matches)
+    m.addEventListener('change', al)
+    return () => m.removeEventListener('change', al)
+  }, [])
+  // «3 días» no tiene botón en el teléfono: mientras lees esa sección se marca «Hora por hora»
+  const marcada = movil && activa === 't-tendencia' ? 't-cinta' : activa
   const barra = useRef<HTMLUListElement>(null)
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return // navegador viejo: el índice funciona, sin marcar
@@ -78,23 +117,42 @@ export function Indice() {
     <nav
       aria-label="Secciones de la página"
       data-guia="indice"
-      class="indice sticky top-2 z-30 mb-4 rounded-full border border-surco p-1.5 print:hidden"
+      class="indice fixed inset-x-0 bottom-0 z-30 border-surco border-t pb-[env(safe-area-inset-bottom)] sm:sticky sm:inset-x-auto sm:top-2 sm:bottom-auto sm:mb-4 sm:rounded-full sm:border sm:p-1.5 print:hidden"
     >
-      <ul ref={barra} class="sin-barra flex gap-1.5 overflow-x-auto">
+      <ul ref={barra} class="sin-barra flex sm:gap-1.5 sm:overflow-x-auto">
         {SECCIONES.map(([id, nombre]) => (
-          <li key={id} class="shrink-0" aria-current={activa === id ? 'location' : undefined}>
+          <li
+            key={id}
+            class={`max-sm:flex-1 sm:shrink-0 ${id === 't-tendencia' ? 'max-sm:hidden' : ''}`}
+            aria-current={marcada === id ? 'location' : undefined}
+          >
             <a
               href={`#${id}`}
               onClick={(e) => {
                 e.preventDefault()
                 irA(id)
               }}
-              class="boton block rounded-full border border-surco bg-suelo/80 px-3 py-1.5 text-sm font-bold whitespace-nowrap in-aria-[current]:border-tinta in-aria-[current]:bg-tinta in-aria-[current]:text-suelo"
+              class="boton flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-center text-xs leading-tight font-bold text-tinta-2 in-aria-[current]:text-tinta max-sm:in-aria-[current]:shadow-[inset_0_3px_0_var(--sol)] sm:block sm:min-h-0 sm:rounded-full sm:border sm:border-surco sm:bg-suelo/80 sm:px-3 sm:py-1.5 sm:text-sm sm:whitespace-nowrap sm:text-tinta sm:in-aria-[current]:border-tinta sm:in-aria-[current]:bg-tinta sm:in-aria-[current]:text-suelo"
             >
+              {ICONO[id] && <Icono n={ICONO[id]} class="size-6 sm:hidden" />}
               {nombre}
             </a>
           </li>
         ))}
+        {asistente && (
+          <li class="flex-1 sm:hidden">
+            <button
+              type="button"
+              data-guia="asistente"
+              aria-expanded={asistenteAbierto.value}
+              onClick={() => (asistenteAbierto.value = !asistenteAbierto.value)}
+              class="boton flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 text-center text-xs leading-tight font-bold text-tinta-2"
+            >
+              <Icono n="pregunta" class="size-6" />
+              Pregúntale
+            </button>
+          </li>
+        )}
       </ul>
     </nav>
   )

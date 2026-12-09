@@ -77,12 +77,12 @@ export function Consejos({ dias, fecha, hoy }: { dias: Dia[]; fecha: string; hoy
   if (!c.length) return null
   return (
     <section aria-labelledby="t-consejos" data-guia="consejos" class="revelar">
-      <h2 id="t-consejos" class="text-xl font-bold">
+      <h2 id="t-consejos" class="titulo-seccion">
         Lo que te recomendamos
       </h2>
-      <ul class="mt-3 grid items-start gap-2 md:grid-cols-2 xl:grid-cols-3">
+      <ul class="mt-4 grid items-start gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
         {c.map((x) => (
-          <li key={x.id} class="flex items-start gap-3 levanta rounded-2xl border border-surco bg-suelo p-3">
+          <li key={x.id} class="flex items-start gap-3">
             <span aria-hidden="true" class="relative shrink-0 rounded-xl bg-suelo-2 p-1.5">
               <svg
                 aria-hidden="true"
@@ -107,7 +107,7 @@ export function Consejos({ dias, fecha, hoy }: { dias: Dia[]; fecha: string; hoy
                 <Cita id={x.fuente} />
               </p>
               <details class="conocer mt-2">
-                <summary class="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 rounded-full border border-surco px-3 text-sm font-bold">
+                <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full border border-surco px-3 text-sm font-bold">
                   Conocer más <span aria-hidden="true">→</span>
                 </summary>
                 <ul class="mt-3 space-y-3">
@@ -121,7 +121,7 @@ export function Consejos({ dias, fecha, hoy }: { dias: Dia[]; fecha: string; hoy
                         </p>
                         <p class="mt-0.5">{f.dice}</p>
                         <a
-                          class="mt-1 inline-flex min-h-9 items-center gap-1 font-bold underline"
+                          class="mt-1 inline-flex min-h-11 items-center gap-1 font-bold underline"
                           href={f.url}
                           target="_blank"
                           rel="noopener"

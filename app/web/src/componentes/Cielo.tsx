@@ -38,7 +38,7 @@ export function Cielo({
         <svg
           aria-hidden="true"
           viewBox="0 0 1000 420"
-          class="arco relative z-[1] w-full touch-none select-none lg:-mt-2"
+          class="arco relative z-[1] w-full touch-pan-y select-none lg:-mt-2"
         >
           <title>Arco del sol</title>
           {/* el camino completo, tenue, para que se lea como un arco aunque falten horas */}
@@ -75,6 +75,7 @@ export function Cielo({
               />
               <Marca h={x.h} c={x.c} elegida={x.h === hora} />
               {/* zona de toque generosa (también al pasar el ratón) */}
+              {/* biome-ignore lint/a11y/noStaticElementInteractions: atajo para puntero; el teclado y los lectores usan los botones de hora de la tabla */}
               <path
                 d={tramo(x.h, x.h + 1)}
                 fill="none"
@@ -82,7 +83,7 @@ export function Cielo({
                 stroke-width="110"
                 class="cursor-pointer"
                 onPointerMove={(e) => movioDeVerdad(e) && elegir(x.h)}
-                onPointerDown={() => elegir(x.h)}
+                onClick={() => elegir(x.h)}
               />
             </g>
           ))}
@@ -113,6 +114,7 @@ function Marca({ h, c, elegida }: { h: number; c: 0 | 1 | 2; elegida: boolean })
       paint-order="stroke"
       stroke-linejoin="round"
     >
+      {/* el dibujo se encoge con la pantalla: en el teléfono las marcas crecen para seguir leyéndose (≥ 12 px) */}
       <text
         text-anchor="middle"
         y="-4"
@@ -120,10 +122,11 @@ function Marca({ h, c, elegida }: { h: number; c: 0 | 1 | 2; elegida: boolean })
         font-weight="700"
         fill="currentColor"
         opacity={elegida ? 1 : 0.85}
+        class={elegida ? 'arco-hora-elegida' : 'arco-hora'}
       >
         {horaCorta(h)}
       </text>
-      <text text-anchor="middle" y="28" font-size="28" fill={TRAZO[c]} font-weight="700">
+      <text text-anchor="middle" y="28" font-size="28" fill={TRAZO[c]} font-weight="700" class="arco-simbolo">
         {SIMBOLO[c]}
       </text>
     </g>
