@@ -70,5 +70,7 @@ jobs:
         working-directory: app/web
       - run: vercel build --prod
         working-directory: app/web
+      - run: find .vercel/output -name '*.map' -delete   # sin mapas de código en producción
+        working-directory: app/web
       - run: vercel deploy --prebuilt --prod
         working-directory: app/web

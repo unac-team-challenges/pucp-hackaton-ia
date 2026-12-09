@@ -208,9 +208,14 @@ export function App({ ahora: fija }: { ahora?: Date }) {
     <main class="mx-auto max-w-6xl px-4 pb-16">
       <Fondo hora={hora} x={hx} />
       <header class="flex items-center justify-between gap-3 py-3">
-        <h1 class="flex items-center gap-3 text-xl font-bold tracking-tight sm:text-2xl">
-          <img src="/icono.svg?v=2" alt="" width="40" height="40" class="size-10 drop-shadow-md" />
-          ¿A qué hora fumigo hoy?
+        <h1 class="flex min-w-0 items-center gap-3">
+          <img src="/icono.svg?v=2" alt="" width="48" height="48" class="size-11 drop-shadow-md sm:size-12" />
+          <span class="flex min-w-0 flex-col">
+            <span class="marca">Alli</span>
+            <span class="text-balance text-[0.8rem] leading-tight text-tinta-2 sm:text-base">
+              ¿A qué hora fumigo hoy?
+            </span>
+          </span>
         </h1>
         <nav aria-label="Ayuda" class="flex items-center gap-2">
           <button
@@ -376,6 +381,9 @@ export function App({ ahora: fija }: { ahora?: Date }) {
           Actualizado hace {e.horas} h. El siguiente llega hacia las {proximaCorrida(ahora)}:00.
         </p>
         <p>{p.atribucion}</p>
+        <p class="mt-2">
+          <i lang="qu">Alli</i> quiere decir «bueno» en el quechua de Áncash: lo que esperas oír antes de fumigar.
+        </p>
         <p class="mt-2">
           {PIE.map(([href, nombre, resumen], i) => (
             <span key={href}>

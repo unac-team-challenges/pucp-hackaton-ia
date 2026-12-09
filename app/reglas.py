@@ -1,4 +1,4 @@
-"""¿A qué hora fumigo hoy? Regla de fumigación por pueblo sobre la salida del modelo y sobre el GFS crudo.
+"""Alli («¿A qué hora fumigo hoy?»). Regla de fumigación por pueblo sobre la salida del modelo y sobre el GFS crudo.
 
 Verde: ΔT (T − bulbo húmedo, corregido por la presión de la altitud) 2–8 °C y viento 3–15 km/h. Ámbar: no verde, ΔT ≤ 10 y viento ≤ 20 km/h. Rojo: lo demás.
 Ventana del día = tramo verde continuo más largo entre las 6 y las 17 h de Lima.

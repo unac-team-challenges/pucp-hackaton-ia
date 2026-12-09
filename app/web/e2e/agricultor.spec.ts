@@ -110,7 +110,7 @@ test('acciones: texto para radio al portapapeles, calendario y tabla de pueblos 
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Bajar CSV' }).click(),
   ])
-  expect(hoja.suggestedFilename()).toBe('fumigo-pueblos.csv')
+  expect(hoja.suggestedFilename()).toBe('alli-pueblos.csv')
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
 })
