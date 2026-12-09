@@ -7,9 +7,9 @@ La hora para fumigar papa en el Callejón de Huaylas y Conchucos, calculada para
 el viento a 3 km aplicamos la regla de fumigación y la página la dice en una frase: «Fumiga de 9:00 a 12:00».
 
 - **Producto:** https://a-que-hora-fumigo.vercel.app (también corre en local, ver «Cómo correrlo»)
-- **Video pitch:** [link de YouTube]
+- **Video pitch:** https://www.youtube.com/watch?v=aF7u3dvFoUc
 - **Reporte del producto:** [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md)
-- **Equipo TheTigers:** [Nombre 1], [Nombre 2], [Nombre 3], [Nombre 4]
+- **Equipo TheTigers:** Alex Josue Ynocencio Callirgos (líder), Sebastian Rodrigo Rabanal Francia, Leandro Zahir Rojas Ortega, Favio Enrique Brañez Choquemamani
 
 Hackathon IA PUCP 2026 · downscaling GFS → WRF de humedad, temperatura y viento en la Cordillera Blanca.
 
@@ -64,7 +64,7 @@ Más detalle de cada parte en [`app/README.md`](app/README.md).
 | Arquitectura | Mezcla de 29 miembros: 24 redes convolucionales (U-Net, ResUNet, la CNN del starter y una red que junta todas las recetas) + 5 estadísticos (modelo lineal por píxel y hora, análogos, EOF con ridge y 2 lineales); un jurado les da pesos no negativos por hora UTC y variable |
 | Notebook | `train/submission_notebook.ipynb`: solo data oficial, semillas fijas, rutas relativas, salidas guardadas. Miembros y recetas en `train/bench/final_miembros.txt` |
 | Submission que reproduce | v45 (envío final) · LB público 0,51847. El CSV del notebook es idéntico byte a byte al enviado |
-| Pesos | Base de la mezcla en `models/` (91 MB, huellas en `models/SHA256SUMS`): es la que carga el producto. Pesos completos de la v45: [link de Drive / Hugging Face] |
+| Pesos | Base de la mezcla en `models/` (91 MB, huellas en `models/SHA256SUMS`): es la que carga el producto. Pesos de las 19 redes restantes no están en el repo; el notebook las regenera con `REUSA = 0` |
 | Validación | corte temporal con 5 exámenes de 15 días dentro del train (16-abr a 30-jun), cada uno con hueco antes, como el test. Nunca separación aleatoria |
 
 **Qué parte del modelo usa el producto.** La v45 creció por capas desde la v10a (envío 10, LB 0,50622). Sus 10

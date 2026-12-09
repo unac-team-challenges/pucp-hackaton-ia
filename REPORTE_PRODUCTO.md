@@ -1,8 +1,8 @@
 # Reporte del producto · Alli (TheTigers)
 
-**Integrantes:** [Nombre 1], [Nombre 2], [Nombre 3], [Nombre 4]
+**Integrantes:** Alex Josue Ynocencio Callirgos (líder), Sebastian Rodrigo Rabanal Francia, Leandro Zahir Rojas Ortega, Favio Enrique Brañez Choquemamani
 **Producto:** https://a-que-hora-fumigo.vercel.app · también corre en local sin internet: ver «Cómo correrlo» en el README
-**Video pitch:** [link de YouTube, no listado]
+**Video pitch:** https://www.youtube.com/watch?v=aF7u3dvFoUc
 
 ---
 
@@ -23,7 +23,7 @@ sin cambiar los pesos del jurado.
 | | |
 |---|---|
 | Arquitectura | Mezcla de 29 miembros: 24 redes convolucionales (U-Net/ResUNet/CNN) + 5 estadísticos, con jurado por hora y variable |
-| Parámetros / tamaño de los pesos | Base de la mezcla, la que corre el producto: 91 MB en `models/`, con huella SHA-256 en `models/SHA256SUMS`. Pesos completos de la v45: [link de Drive / Hugging Face] |
+| Parámetros / tamaño de los pesos | Base de la mezcla, la que corre el producto: 91 MB en `models/`, con huella SHA-256 en `models/SHA256SUMS`. Pesos de las 19 redes restantes no están en el repo; el notebook las regenera con `REUSA = 0` |
 | Score en el leaderboard público | 0,51847 (v45, envío final: el que reproduce el notebook). La base que corre el producto (v10a): 0,50622 |
 | Score en tu validación local | 0,4592 la base (v10a) completa; 0,4517 la parte que usa el producto (val 16–30 jun, con hueco) |
 | Tiempo de inferencia (24 horas de pronóstico) y hardware | ~1,6 s en una laptop sin GPU (112 horas en 7,4 s, CPU, 2 hilos) |
