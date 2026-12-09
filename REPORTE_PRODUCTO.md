@@ -8,21 +8,24 @@
 
 ## 1. ¿Qué modelo o arquitectura usaron?
 
-Una mezcla de modelos que se equivocan de forma distinta. Siete redes convolucionales (U-Net, ResNet y variantes de la
-CNN del starter) reciben las 4 variables del GFS, el relieve, tablas físicas derivadas y el estado a las 00 UTC, y
-predicen la diferencia con un modelo lineal por píxel y hora. A eso se suman ese modelo lineal y dos modelos EOF/PCA con
-ridge. Una capa final combina todo con pesos no negativos por hora UTC y por variable, aprendidos en validación.
+Una mezcla de modelos que se equivocan de forma distinta: 29 miembros. 24 son redes convolucionales (U-Net, ResUNet,
+variantes de la CNN del starter y una red que junta todas las recetas que funcionaron). Reciben las 4 variables del GFS,
+el relieve, tablas físicas derivadas, el estado a las 00 UTC y, en las más nuevas, la corrida del día completo y
+promedios del GFS de 1 a 14 días; casi todas predicen la corrección de un modelo lineal por píxel y hora o del GFS
+interpolado. Los otros 5 son estadísticos: ese modelo lineal, análogos, EOF/PCA con ridge y dos lineales. Un jurado
+combina todo con pesos no negativos por hora UTC y por variable, aprendidos en los exámenes de práctica.
 
-Validamos con un corte temporal que imita al test: entrenamos hasta el 1 de junio y medimos del 16 al 30 de junio
-(con hueco, como el test, que empieza días después del fin del train). Nunca usamos separación aleatoria. Para el envío,
-cada modelo se reentrena con todo el periodo de entrenamiento sin cambiar los pesos de la mezcla.
+Validamos con un corte temporal que imita al test: 5 exámenes de 15 días dentro del train (16-abr a 30-jun), cada uno
+con un hueco antes, como el test, que empieza días después del fin del train. Un cambio entraba solo si ganaba en la
+mayoría de los exámenes. Nunca usamos separación aleatoria. Para el envío, cada modelo se reentrena con todo el train
+sin cambiar los pesos del jurado.
 
 | | |
 |---|---|
-| Arquitectura | Mezcla de 7 redes convolucionales (U-Net/ResNet/CNN) + modelo lineal por píxel y hora + 2 EOF con ridge |
-| Parámetros / tamaño de los pesos | 91 MB en total en `models/`, con su huella SHA-256 en `models/SHA256SUMS` |
-| Score en el leaderboard público | 0,50622 (v10a, envío 10: el que reproduce el notebook y carga el producto) |
-| Score en tu validación local | 0,4592 la mezcla completa; 0,4517 la parte que usa el producto (val 16–30 jun, con hueco) |
+| Arquitectura | Mezcla de 29 miembros: 24 redes convolucionales (U-Net/ResUNet/CNN) + 5 estadísticos, con jurado por hora y variable |
+| Parámetros / tamaño de los pesos | Base de la mezcla, la que corre el producto: 91 MB en `models/`, con huella SHA-256 en `models/SHA256SUMS`. Pesos completos de la v35: [link de Drive / Hugging Face] |
+| Score en el leaderboard público | 0,51627 (v35, envío final: el que reproduce el notebook). La base que corre el producto (v10a): 0,50622 |
+| Score en tu validación local | 0,4592 la base (v10a) completa; 0,4517 la parte que usa el producto (val 16–30 jun, con hueco) |
 | Tiempo de inferencia (24 horas de pronóstico) y hardware | ~1,6 s en una laptop sin GPU (112 horas en 7,4 s, CPU, 2 hilos) |
 
 ## 2. ¿Para quién es y qué problema le resuelve?
@@ -68,8 +71,10 @@ viento para las próximas 72 horas. Con T y humedad calcula ΔT (bulbo húmedo d
 la velocidad y la dirección del viento. Aplica la regla en la celda de cada uno de los 10 pueblos y en toda la grilla, y
 publica JSON estáticos (`api/v1`, con contrato JSON Schema y OpenAPI). La página solo lee esos JSON: no hay servidor.
 
-La parte de la mezcla que viaja al producto son 9 de los 11 miembros: los análogos y un modelo lineal dual necesitan las
-muestras del entrenamiento al predecir y esa data no se redistribuye. Su score en validación está en la tabla de arriba.
+El producto corre la base de la v35 con los mismos pesos de `models/`: 8 de sus 10 primeros miembros (6 redes, el
+modelo lineal y el EOF). Los análogos y el lineal dual no viajan porque al predecir necesitan las muestras del train, y
+esa data no se redistribuye. Las 19 redes que la v35 sumó después necesitan 14 días de historia del GFS y tablas del
+valle; llevarlas al producto es el primer paso pendiente. Su score en validación está en la tabla de arriba.
 No usamos LLM: los textos salen de plantillas sobre las cifras del modelo. El asistente de la página interpreta la
 pregunta con reglas en el navegador (corrige faltas de ortografía, reconoce pueblo, día, hora e intención) y responde con
 esas mismas cifras; si no entiende, lo dice en vez de inventar. Así no hay costo por consulta ni riesgo de respuestas
@@ -83,5 +88,5 @@ falsas. Los consejos enlazan las guías en las que se basan (SENASA, GRDC, CIP y
   confianza. La lluvia no sale de nuestro modelo.
 - Es un pronóstico experimental hecho por estudiantes: complementa los avisos del SENAMHI, no los reemplaza.
 
-Con más tiempo: corregir el sesgo con las estaciones, avisos por Telegram por pueblo sin datos personales, textos en
+Con más tiempo: llevar al producto las 19 redes de la v35 que aún no corre, corregir el sesgo con las estaciones, avisos por Telegram por pueblo sin datos personales, textos en
 quechua revisados por hablantes y probarlo con productores de Carhuaz junto con la agencia agraria.
