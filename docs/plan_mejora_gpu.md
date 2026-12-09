@@ -6,7 +6,7 @@
 
 ## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v35 = 0,51627 (puesto 17 el 8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
+**Mejor envío: v45 = 0,51847 (puesto 12 el 8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -35,7 +35,15 @@
 | v32 | v31 + **mapa de T y V** (3 patrones espaciales medidos con sondeos) | 0,51463 | ✅ |
 | v33b | v32 + 0,35 × patrón medio por hora | 0,51455 | ❌ |
 | v34 | v32 con `super_bs16` **reemplazada** por `super_unet_combo` (UNet + combo, 3 semillas) | 0,51585 | ✅ |
-| **v35** | v34 con `super_unet_combo` de **5 semillas** | **0,51627** | ✅ |
+| v35 | v34 con `super_unet_combo` de **5 semillas** | 0,51627 | ✅ |
+| v36 | v35 con `super_unet_combo` de 8 semillas | 0,51609 | ❌ |
+| v37 | v35 con `super_drop0` reemplazada por `super_unet_e3` (UNet base, 3 semillas) | 0,51635 | ✅ |
+| v38 | v37 con `super` reemplazada por `super_dilfilm_e3` (starter dilatada + condicionamiento por hora, 3 semillas) | 0,51756 | ✅ |
+| v39 / v40 / v42 | v38 con `super_lr4` → `stfilm_e3` / `super_lr4` → `st_combo_e3` / `super_metric` → `stfilm_e3` | 0,51794 / 0,51797 / 0,51777 | ✅ |
+| v41 | v38 con `super_lr4` → `super_stfilm_e3` y `super_metric` → `super_st_combo_e3` | 0,51814 | ✅ |
+| v43 | v41 con `super_roll3` → `super_dil_combo_s0` | 0,51832 | ✅ |
+| v44 | v41 con `super_roll3` → `super_dil_combo_s0` y `super_unet_e3` → `super_dil_s0` | 0,51846 | ✅ |
+| **v45** | v44 con `res_bgfs_dayf_roll` → `super_st_s0` | **0,51847** | ≈ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -706,3 +714,24 @@ v26 falló al agrandarla); (3) promediar semillas dentro de un miembro sí ayuda
 +0,0005 (5/5), **Kaggle 0,51627 (+0,00042 sobre la v34), puesto 17.** Receta: `mega3.sh` (semillas 3–4) →
 `bash arma_v35.sh super_unet_combo_e3 super_unet_combo_e5 v35_unetcombo5 ...`. Más semillas en el miembro de
 más peso sí se trasladan (~80 % de la ganancia del backtest).
+
+**Tanda sobre la v35** (`mega4.sh`, reemplazos medidos en los 5 exámenes): `super_unet_e3` en lugar de `super_drop0_s0`
++0,0004 (5/5, barra +0,0005); 3 semillas de las starter `stfilm` +0,0001, `dilfilm` +0,0002, `st_combo` +0,0000
+(4/5); 3 semillas de `super_roll3` +0,0000 (2/5) y de `super` +0,0000 (2/5); **`super_unet_combo` de 8 semillas
++0,0003 (4/5)**. **v36** = v35 con `_e5` → `_e8` (`arma_v36.sh v36_unetcombo8 super_unet_combo_e5:super_unet_combo_e8`):
+**Kaggle 0,51609 (−0,00018)**. Más allá de 5 semillas ya es ruido. **v37** = v35 con `super_drop0_s0` → `super_unet_e3` (la única que ganó 5/5 sobre la v34 y sobre la v35;
+`arma_v36.sh v37_unet3 super_drop0_s0:super_unet_e3`): **Kaggle 0,51635 (+0,00008)**.
+
+**Reemplazos sobre la v37** (sin GPU: candidatas ya entrenadas; `dilfilm`, `stfilm` y `st_combo` de 3 semillas en lugar de
+`super_lr4_s0`, `super_metric_s0` o `super_s0`): todas entre +0,0000 y +0,0002 (3–4/5, pierden en el examen 3). La mejor,
+**`super_dilfilm_e3` en lugar de `super_s0`, +0,0002 (4/5)**, se subió como apuesta: **v38 = Kaggle 0,51756
+(+0,00121), puesto 14.** Una arquitectura distinta (starter dilatada con FiLM) aportó en julio mucho más de lo que
+medían los exámenes de feb–jun. El notebook de entrega la reproduce byte a byte.
+
+**Apuestas con súper redes starter** (8-dic, 22:53, pedido del usuario; ya entrenadas, sin medir en exámenes más allá de lo
+de arriba): sobre la v38, cambiar ResUNet por starter de 3 semillas **gana siempre en julio**: v39 0,51794, v40
+0,51797, v42 0,51777 y **v41 (dos starter más) 0,51814**. Los exámenes de feb–jun decían +0,0000 a +0,0002: la
+arquitectura starter generaliza mejor a la estación seca. El notebook de entrega reproduce la v41 byte a byte. Siguiendo la misma línea sobre la v41 (`super_dil`, `super_dil_combo` y `super_st` entrenadas en su versión
+final a las 22:56): **v43** (`super_roll3` → `super_dil_combo_s0`) 0,51832 y **v44** (además `super_unet_e3` →
+`super_dil_s0`) **0,51846, puesto 12**. **v45** (además `res_bgfs_dayf_roll_s0` → `super_st_s0`) 0,51847: igual. El
+notebook de entrega reproduce la v45 byte a byte.

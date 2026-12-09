@@ -23,6 +23,7 @@ Todo lo que se probó para mejorar el modelo y **no funcionó**, con su número 
 | Restar el sesgo por píxel (§9) | −0,019 | Es el clima de esos días, no un error fijo del modelo. |
 | **Patrón medio por hora** ×0,35 sobre la v32 (v33b, §27) | Exámenes +0,0005 (5/5), **Kaggle −0,00008** | Como P15: el ciclo diario del sesgo de feb–jun no viaja a julio–agosto (~10 %). |
 | **Mapa por patrones (EOF) medido con el LB** (v32, §27) | Simulación +0,016 a +0,022; **Kaggle +0,00022** | No falló, entró en la v32: medido en el propio test es exacto, pero en julio el sesgo casi no va en esas direcciones. |
+| **8 semillas de `super_unet_combo`** (v36, §28) | Exámenes +0,0003 (4/5), **Kaggle −0,00018** | De 3 a 5 semillas sí sumó (+0,00042); más allá ya es ruido. |
 | P14 más fuerte: RH 0,8 / T 1,1 (§14) | −0,0038 | Ganaba solo en el examen 4, el único que se usaba antes. |
 | P14 reajustado con el jurado nuevo (§17) | Ninguna de 13 variantes gana 4/4. RH 0,95: +0,0004, pero pierde −0,0032 en el examen 4 | P14 (0,9 / 1,15) ya está en su punto. |
 | "Estirar" las predicciones (×1,05, ×1,10) para hacerlas más nítidas (§17) | −0,0010 a +0,0005, nunca 4/4 | Las predicciones son suaves porque no hay información para más detalle: la pendiente es ≈ 1. |
