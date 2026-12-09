@@ -67,7 +67,7 @@ Más detalle de cada parte en [`app/README.md`](app/README.md).
 | Pesos | Base de la mezcla en `models/` (91 MB, huellas en `models/SHA256SUMS`): es la que carga el producto. Pesos completos de la v45: [link de Drive / Hugging Face] |
 | Validación | corte temporal con 5 exámenes de 15 días dentro del train (16-abr a 30-jun), cada uno con hueco antes, como el test. Nunca separación aleatoria |
 
-**Qué parte del modelo usa el producto.** La v35 creció por capas desde la v10a (envío 10, LB 0,50622). Sus 10
+**Qué parte del modelo usa el producto.** La v45 creció por capas desde la v10a (envío 10, LB 0,50622). Sus 10
 primeros miembros son la v10a. El producto corre 8 de esos 10 con los mismos pesos de `models/`: 6 redes (7 archivos
 `.pt`), el modelo lineal por píxel y el EOF. No viajan los análogos ni el lineal dual, porque al predecir necesitan las
 muestras del train y esa data no se redistribuye. Las 19 redes que se sumaron después necesitan además 14 días de

@@ -1,7 +1,7 @@
 # models/
 
 Pesos de la base de la mezcla final de TheTigers, la parte que corre el producto. Son los 10 primeros miembros de la v45
-(envío final, LB público 0,51627, ver `train/bench/final_miembros.txt`) y forman por sí solos el envío 10 de Kaggle
+(envío final, LB público 0,51847, ver `train/bench/final_miembros.txt`) y forman por sí solos el envío 10 de Kaggle
 (`tigers_p0_v10a_p14t09`, LB público 0,50622). Los pesos de las 19 redes que la v45 suma encima están en
 [link de Drive / Hugging Face]. Son las versiones P0 (`_todo`, entrenadas con todo el train hasta el 30-jun). Solo `state_dict`, sin estado
 del optimizador; ninguno pasa de 100 MB.
