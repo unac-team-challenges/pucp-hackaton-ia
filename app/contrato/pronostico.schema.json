@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/unac-team-challenges/pucp-hackaton-ia/contrato/pronostico.schema.json",
-  "title": "Contrato v1 de «¿A qué hora fumigo hoy?»",
+  "title": "Contrato v1 de Alli («¿A qué hora fumigo hoy?»)",
   "description": "Archivos estáticos que publica el motor (app/) y lee la web (web/). Horas en UTC como 'AAAAMMDDHH'; 'h' de cada hora y fechas en hora de Lima (UTC-5). Clases: 0 = verde (fumiga), 1 = ámbar (con cuidado), 2 = rojo (no). Viento en km/h; 'd' = dirección de donde viene, en grados (0 = norte, 90 = este).",
   "$ref": "#/$defs/pronostico",
   "$defs": {

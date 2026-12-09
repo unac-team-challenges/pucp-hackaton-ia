@@ -53,6 +53,10 @@ export function Afiche({ id, ahora = new Date() }: { id: string; ahora?: Date })
       </nav>
       <header class="flex items-start justify-between gap-4">
         <div>
+          <p class="mb-2 flex items-center gap-2">
+            <img src="/icono.svg?v=2" alt="" width="32" height="32" class="size-8" />
+            <span class="marca text-2xl">Alli</span>
+          </p>
           <h1 class="text-[clamp(1.8rem,5vw,2.6rem)] font-bold leading-tight text-balance">
             ¿A qué hora fumigar en {pb.nombre}?
           </h1>

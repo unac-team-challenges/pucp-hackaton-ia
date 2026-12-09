@@ -182,11 +182,7 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
         >
           Copiar tabla
         </button>
-        <button
-          type="button"
-          class={BOTON}
-          onClick={() => bajar('fumigo-pueblos.csv', csv(p), 'text/csv;charset=utf-8')}
-        >
+        <button type="button" class={BOTON} onClick={() => bajar('alli-pueblos.csv', csv(p), 'text/csv;charset=utf-8')}>
           Bajar CSV
         </button>
         <button type="button" class={BOTON} onClick={imprimirTabla}>

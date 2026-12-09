@@ -1,4 +1,4 @@
-# Motor de «¿A qué hora fumigo hoy?» (CPU). Mismo entorno para local, Podman y CI.
+# Motor de Alli (CPU). Mismo entorno para local, Podman y CI.
 # data/static.npz (Kaggle) no va en la imagen: se monta en /app/data al correr.
 FROM docker.io/library/python:3.12-slim
 WORKDIR /app

@@ -1,6 +1,6 @@
 // Sin señal en la chacra: la página se guarda al instalar; el pronóstico va primero a la red y, si no hay, al último guardado.
 // shortcut: un solo caché que no poda assets viejos; subir la versión si crece demasiado (cada build cambia los hashes).
-const CACHE = 'fumigo-v6'
+const CACHE = 'alli-v7'
 // Nombres de /assets/ que cita un texto: /assets/x.css en el HTML, url(/assets/x.woff2) en el CSS, import(`./x.js`) en el JS.
 // Sin el relieve 3D (three) ni el mapa real (Leaflet): ~190 KB comprimidos que se bajan solo si alguien los abre.
 const PESADOS = /^\/assets\/(Relieve3D|MapaReal)-/

@@ -874,3 +874,16 @@ select {
 .hoja > section > h2:first-child {
   @apply mt-0;
 }
+
+/* Marca: «Alli» en grande y apretado, sin color propio; el subtítulo dice qué hace. */
+.marca {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+@media (min-width: 40rem) {
+  .marca {
+    font-size: 2rem;
+  }
+}
