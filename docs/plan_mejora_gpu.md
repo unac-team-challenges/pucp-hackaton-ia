@@ -6,7 +6,7 @@
 
 ## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v35 = 0,51627 (puesto 17 el 8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
+**Mejor envío: v37 = 0,51635 (8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -35,8 +35,9 @@
 | v32 | v31 + **mapa de T y V** (3 patrones espaciales medidos con sondeos) | 0,51463 | ✅ |
 | v33b | v32 + 0,35 × patrón medio por hora | 0,51455 | ❌ |
 | v34 | v32 con `super_bs16` **reemplazada** por `super_unet_combo` (UNet + combo, 3 semillas) | 0,51585 | ✅ |
-| **v35** | v34 con `super_unet_combo` de **5 semillas** | **0,51627** | ✅ |
+| v35 | v34 con `super_unet_combo` de **5 semillas** | 0,51627 | ✅ |
 | v36 | v35 con `super_unet_combo` de 8 semillas | 0,51609 | ❌ |
+| **v37** | v35 con `super_drop0` reemplazada por `super_unet_e3` (UNet base, 3 semillas) | **0,51635** | ✅ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -712,5 +713,6 @@ más peso sí se trasladan (~80 % de la ganancia del backtest).
 +0,0004 (5/5, barra +0,0005); 3 semillas de las starter `stfilm` +0,0001, `dilfilm` +0,0002, `st_combo` +0,0000
 (4/5); 3 semillas de `super_roll3` +0,0000 (2/5) y de `super` +0,0000 (2/5); **`super_unet_combo` de 8 semillas
 +0,0003 (4/5)**. **v36** = v35 con `_e5` → `_e8` (`arma_v36.sh v36_unetcombo8 super_unet_combo_e5:super_unet_combo_e8`):
-**Kaggle 0,51609 (−0,00018)**. Más allá de 5 semillas ya es ruido. **La v35 queda como mejor envío**; el notebook de
+**Kaggle 0,51609 (−0,00018)**. Más allá de 5 semillas ya es ruido. **v37** = v35 con `super_drop0_s0` → `super_unet_e3` (la única que ganó 5/5 sobre la v34 y sobre la v35;
+`arma_v36.sh v37_unet3 super_drop0_s0:super_unet_e3`): **Kaggle 0,51635 (+0,00008)**, el mejor envío. El notebook de
 entrega (`submission_notebook.ipynb` + `reproducir_final.sh`) la reproduce byte a byte.
