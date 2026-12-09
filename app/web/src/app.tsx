@@ -16,6 +16,7 @@ import { Consejos } from './componentes/Consejos'
 import { Dias } from './componentes/Dias'
 import { Fuentes } from './componentes/Fuentes'
 import { Importa } from './componentes/Importa'
+import { Grupo, Mas } from './componentes/Mas'
 import { Preguntas } from './componentes/Preguntas'
 import { Previa } from './componentes/Previa'
 import { abrirRecorrido, Recorrido } from './componentes/Recorrido'
@@ -97,6 +98,7 @@ function volverA(y: number) {
 }
 
 const PIE = [
+  ['/manual.html', 'Manual de uso', 'Paso a paso con capturas de pantalla, también en PDF para imprimir.'],
   [
     '/como-funciona.html',
     'Cómo funciona',
@@ -205,7 +207,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
   const ahoraH = dia && dia.fecha === l.fecha ? l.h + ahora.getUTCMinutes() / 60 : null
   const vivo = e.frescura !== 'muy_viejo' && dia
   return (
-    <main class="mx-auto max-w-6xl px-4 pb-16">
+    <main class="mx-auto max-w-6xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] sm:pb-16">
       <Fondo hora={hora} x={hx} />
       <header class="flex items-center justify-between gap-3 py-3">
         <h1 class="flex items-center gap-3 text-xl font-bold tracking-tight sm:text-2xl">
@@ -215,7 +217,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         <nav aria-label="Ayuda" class="flex items-center gap-2">
           <button
             type="button"
-            class="boton min-h-10 rounded-full border border-surco bg-suelo px-3.5 text-sm font-bold"
+            class="boton min-h-11 min-w-11 rounded-full border border-surco bg-suelo px-3.5 text-sm font-bold"
             onClick={abrirRecorrido}
           >
             <span class="hidden sm:inline">Guía rápida</span>
@@ -224,12 +226,6 @@ export function App({ ahora: fija }: { ahora?: Date }) {
             </span>
             <span class="sr-only sm:hidden">Guía rápida</span>
           </button>
-          <a
-            href="/manual.html"
-            class="boton hidden min-h-10 rounded-full border border-surco bg-suelo px-3.5 text-sm leading-10 sm:inline-block"
-          >
-            Manual
-          </a>
           <BotonTema />
         </nav>
       </header>
@@ -280,21 +276,12 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         </div>
       )}
       {vivo && pb && (
-        <div class="capa mt-6">
-          <Chacra pueblos={pueblos} abrirMapa={abrirMapa} />
-        </div>
-      )}
-      {vivo && pb && (
-        <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <div class="capa min-w-0">
-            <Cinta dia={dia} hora={hora} elegir={(h) => (horaSel.value = h)} />
-          </div>
-          <div class="capa grid min-w-0 content-start gap-10">
-            <div>
-              <Confianza pueblo={pb} />
-              <SelloAyer />
-            </div>
-            <Acciones pueblo={pb} dia={dia} ahora={ahora} />
+        // la segunda pieza de la decisión: las 12 horas a todo el ancho, con la confianza justo debajo, que habla de ellas
+        <div class="capa mt-6 grid grid-cols-1 gap-8">
+          <Cinta dia={dia} hora={hora} elegir={(h) => (horaSel.value = h)} />
+          <div class="grid grid-cols-1 gap-3 border-surco border-t pt-6">
+            <Confianza pueblo={pb} />
+            <SelloAyer />
           </div>
         </div>
       )}
@@ -318,59 +305,75 @@ export function App({ ahora: fija }: { ahora?: Date }) {
         </div>
       )}
       {vivo && pb && (
-        <section data-guia="mapa" aria-labelledby="t-zona" class="capa mt-6">
-          <h2 id="t-zona" class="text-2xl font-bold tracking-tight">
-            Tu zona en el mapa
-          </h2>
-          <p class="mt-1 max-w-[60ch] text-tinta-2">
-            Dónde se puede fumigar en toda la región, hora por hora, en cuadros de 3 km. También en relieve 3D y sobre
-            el mapa real.
-          </p>
-          {verMapa.value ? (
-            MapaDiferido.value ? (
-              <MapaDiferido.value pueblo={pb} pueblos={pueblos} fecha={dia.fecha} elegir={elegirPueblo} />
-            ) : (
-              <p class="mt-4" aria-busy="true">
-                Cargando el mapa…
-              </p>
-            )
-          ) : (
-            <>
-              <button
-                type="button"
-                class="boton mt-5 min-h-12 rounded-full bg-tinta px-6 font-bold text-suelo"
-                onClick={abrirMapa}
-              >
-                Ver el mapa y el viento
-              </button>
-              <p role="status" class="mt-1 text-sm text-tinta-2">
-                {sinMapa.value && 'Sin señal: no se pudo abrir el mapa. Prueba otra vez.'}
-              </p>
-            </>
-          )}
-        </section>
+        <div class="capa mt-6">
+          <Chacra pueblos={pueblos} abrirMapa={abrirMapa} />
+        </div>
       )}
-      <div data-guia="comparar" class="capa mt-6">
-        <Comparar p={p} fecha={dia?.fecha ?? ''} elegir={elegirPueblo} />
-      </div>
-      <div class="capa mt-6">
-        <Ciencia p={p} />
-      </div>
-      <div data-guia="importa" class="capa mt-6">
-        <Importa />
-      </div>
-      <div data-guia="comparativa" class="capa mt-6">
-        <Comparativa p={p} />
-      </div>
-      <div data-guia="preguntas" class="capa mt-6">
-        <Preguntas p={p} />
-      </div>
-      <div data-guia="conecta" class="capa mt-6">
-        <Conecta />
-      </div>
-      <div data-guia="fuentes" class="capa mt-6">
-        <Fuentes />
-      </div>
+      {vivo && pb && (
+        <div class="capa mt-6">
+          <Acciones pueblo={pb} dia={dia} ahora={ahora} />
+        </div>
+      )}
+      <Mas>
+        <Grupo titulo="Tu zona y los 10 pueblos" resumen="El mapa de la región y la tabla para comparar pueblos.">
+          {vivo && pb && (
+            <section data-guia="mapa" aria-labelledby="t-zona">
+              <h2 id="t-zona" class="titulo-seccion">
+                Tu zona en el mapa
+              </h2>
+              <p class="mt-1 max-w-[60ch] text-tinta-2">
+                Dónde se puede fumigar en toda la región, hora por hora, en cuadros de 3 km. También en relieve 3D y
+                sobre el mapa real.
+              </p>
+              {verMapa.value ? (
+                MapaDiferido.value ? (
+                  <MapaDiferido.value pueblo={pb} pueblos={pueblos} fecha={dia.fecha} elegir={elegirPueblo} />
+                ) : (
+                  <p class="mt-4" aria-busy="true">
+                    Cargando el mapa…
+                  </p>
+                )
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    class="boton mt-5 min-h-12 rounded-full bg-tinta px-6 font-bold text-suelo"
+                    onClick={abrirMapa}
+                  >
+                    Ver el mapa y el viento
+                  </button>
+                  <p role="status" class="mt-1 text-sm text-tinta-2">
+                    {sinMapa.value && 'Sin señal: no se pudo abrir el mapa. Prueba otra vez.'}
+                  </p>
+                </>
+              )}
+            </section>
+          )}
+          <div data-guia="comparar">
+            <Comparar p={p} fecha={dia?.fecha ?? ''} elegir={elegirPueblo} />
+          </div>
+        </Grupo>
+        <Grupo titulo="Por qué confiar" resumen="Cómo lo sabemos, lo que dicen las guías y las fuentes.">
+          <Ciencia p={p} />
+          <div data-guia="importa">
+            <Importa />
+          </div>
+          <div data-guia="comparativa">
+            <Comparativa p={p} />
+          </div>
+          <div data-guia="fuentes">
+            <Fuentes />
+          </div>
+        </Grupo>
+        <Grupo titulo="Dudas y datos abiertos" resumen="Preguntas frecuentes, avisos oficiales y datos para conectar.">
+          <div data-guia="preguntas">
+            <Preguntas p={p} />
+          </div>
+          <div data-guia="conecta">
+            <Conecta />
+          </div>
+        </Grupo>
+      </Mas>
       <footer class="capa mt-6 text-sm text-tinta-2">
         <p>
           Actualizado hace {e.horas} h. El siguiente llega hacia las {proximaCorrida(ahora)}:00.
@@ -385,7 +388,7 @@ export function App({ ahora: fija }: { ahora?: Date }) {
                 lado={i === 0 ? 'inicio' : i === PIE.length - 1 ? 'fin' : 'centro'}
                 tarjeta={resumen}
               >
-                <a class="underline" href={href} aria-describedby={`previa-${i}`}>
+                <a class="inline-flex min-h-11 items-center underline" href={href} aria-describedby={`previa-${i}`}>
                   {nombre}
                 </a>
               </Previa>

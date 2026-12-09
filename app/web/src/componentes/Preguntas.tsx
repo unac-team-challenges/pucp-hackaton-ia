@@ -95,7 +95,7 @@ export function Preguntas({ p }: { p: Pronostico }) {
   ]
   return (
     <section aria-labelledby="t-preguntas" class="revelar">
-      <h2 id="t-preguntas" class="text-2xl font-bold tracking-tight">
+      <h2 id="t-preguntas" class="titulo-seccion">
         Preguntas frecuentes
       </h2>
       <div class="mt-4 gap-2 md:columns-2">

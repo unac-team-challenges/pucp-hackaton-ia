@@ -51,7 +51,7 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
   const con = pueblos.filter((x) => x.dias.find((y) => y.fecha === dia)?.ventana).length
   return (
     <section aria-labelledby="t-comparar" class="revelar">
-      <h2 id="t-comparar" class="text-2xl font-bold tracking-tight">
+      <h2 id="t-comparar" class="titulo-seccion">
         Compara los {pueblos.length} pueblos
       </h2>
       <p class="mt-1 max-w-[60ch] text-tinta-2">
@@ -132,7 +132,7 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
                   <button
                     type="button"
                     aria-label={`Ver ${x.nombre} arriba`}
-                    class="min-h-10 text-left font-bold underline"
+                    class="min-h-11 min-w-11 text-left font-bold underline"
                     onClick={() => elegir(x.id)}
                   >
                     {x.nombre}

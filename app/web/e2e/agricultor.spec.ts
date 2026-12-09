@@ -17,10 +17,13 @@ for (const ancho of ANCHOS) {
 for (const esquema of ['light', 'dark'] as const) {
   test(`sin fallas de accesibilidad WCAG AA (${esquema})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: esquema })
-    await abrir(page, 'normal', '/?pueblo=carhuaz', false) // con la guía abierta
+    const axe = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+    await abrir(page, 'normal', '/?pueblo=carhuaz', false) // primera visita: la invitación
+    await expect(page.getByText('¿Primera vez?').first()).toBeVisible()
+    expect((await axe()).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
+    await page.getByRole('button', { name: 'Ver los 3 pasos' }).click() // y con la guía abierta
     await expect(page.getByRole('dialog')).toBeVisible()
-    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
-    expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
+    expect((await axe()).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
     await page.screenshot({ path: `e2e/capturas/guia_${esquema}.png` })
   })
 }
@@ -125,7 +128,7 @@ test('con el almacenamiento bloqueado la página igual funciona', async ({ page 
   })
   await abrir(page, 'normal', '/?pueblo=carhuaz', false)
   await expect(page.getByText(/✔ Fumiga de/)).toBeVisible()
-  await page.keyboard.press('Escape') // sin almacenamiento no sabe que ya se vio: el recorrido se abre
+  await expect(page.getByText('¿Primera vez?').first()).toBeVisible() // sin almacenamiento no sabe que ya se vio: invita, no tapa
   await page.getByRole('button', { name: /^Cambiar a tema/ }).click() // no rompe aunque no pueda guardar
 })
 
@@ -182,10 +185,18 @@ test('sin voz en castellano no aparece el botón', async ({ page }) => {
   await expect(page.getByText('El siguiente llega hacia las 12:00.', { exact: false })).toBeVisible()
 })
 
-test('primera visita en el teléfono: la guía abre arriba, en el pueblo, sin bajar la página', async ({ page }) => {
+test('primera visita en el teléfono: una invitación, no un diálogo; la guía son 3 pasos y no mueve la página', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await abrir(page, 'normal', '/', false)
-  await expect(page.getByText('Paso 1 de')).toBeVisible()
-  await page.waitForTimeout(900) // pasa la animación de entrada
-  expect(await page.evaluate(() => scrollY)).toBeLessThan(400)
+  await expect(page.getByRole('complementary', { name: 'Guía para la primera visita' })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Ver los 3 pasos' }).click()
+  await expect(page.getByText('Paso 1 de 3')).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByText('Paso 3 de 3')).toBeVisible()
+  await page.getByRole('button', { name: 'Listo, a fumigar' }).click()
+  await expect(page.getByRole('complementary', { name: 'Guía para la primera visita' })).toHaveCount(0)
 })

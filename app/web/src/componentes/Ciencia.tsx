@@ -30,8 +30,8 @@ export function Ciencia({ p, url = '/api/v1/validacion.json' }: { p: Pronostico;
   const m = p.modelo as { producto_con_hueco?: { score: number }; gfs_crudo_score?: number }
   const mezcla = p.huellas.find((h) => h.includes('mezcla'))?.split(/\s+/)[0]
   return (
-    <section aria-labelledby="t-ciencia" class="mt-12 border-t-2 border-tinta pt-4">
-      <h2 id="t-ciencia" class="text-xl font-bold">
+    <section aria-labelledby="t-ciencia">
+      <h2 id="t-ciencia" class="titulo-seccion">
         Cómo lo sabemos
       </h2>
       <p class="mt-1 max-w-prose text-tinta-2">

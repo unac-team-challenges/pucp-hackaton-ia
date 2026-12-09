@@ -23,6 +23,7 @@ test('los 10 pueblos, el mapa y la comparación con la salida real del motor', a
     await expect(page.getByText(/^(✔ Fumiga de \d+:00 a \d+:00|✕ Hoy no hay hora buena)$/)).toBeVisible()
     await expect(page.getByRole('list', { name: 'Nuestro pronóstico' }).getByRole('listitem')).toHaveCount(12)
   }
+  await page.getByText('Tu zona y los 10 pueblos', { exact: true }).click() // «Para saber más» viene plegado
   await page.getByRole('button', { name: 'Ver el mapa y el viento' }).click()
   await expect(page.getByRole('img', { name: /Mapa de 3 km/ })).toBeVisible({ timeout: 15_000 })
   await page.goto('/como-funciona.html')

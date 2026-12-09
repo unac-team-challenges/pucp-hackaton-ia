@@ -34,6 +34,16 @@
     background: var(--suelo);
     transition: --tono 700ms ease;
   }
+  /* Saltos de línea: títulos equilibrados y párrafos sin palabra huérfana al final. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
   :focus-visible {
     outline: 3px solid var(--hielo);
     outline-offset: 2px;
@@ -61,6 +71,14 @@
   background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(255 255 255 / 0.16) 5px 7px);
   /* el granito oscuro del modo oscuro necesita letra clara encima */
   color: light-dark(var(--suelo), #f3f6f9) !important;
+}
+
+/* Dos papeles para los títulos de sección: lo que decide (hora, 3 días, chacra) y lo que respalda y acompaña. */
+@utility titulo-decision {
+  @apply text-2xl font-bold tracking-tight sm:text-3xl;
+}
+@utility titulo-seccion {
+  @apply text-xl font-bold tracking-tight;
 }
 
 /* Páginas de texto (estado): títulos, tablas y huellas largas que no rompen 320 px. */
@@ -134,7 +152,7 @@
   }
   .encender > * > [data-flecha] {
     rotate: var(--r);
-    animation: girar 600ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    animation: girar 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; /* sin rebote: el viento no «rebota», se asienta */
     animation-delay: calc(var(--i, 0) * 32ms + 420ms);
   }
 
@@ -277,6 +295,10 @@
   details[open]::details-content {
     block-size: auto;
   }
+  /* abierto por un enlace, el asistente o el recorrido: sin despliegue, para no descuadrar el desplazamiento */
+  details[data-ya]::details-content {
+    transition: none;
+  }
   summary::marker {
     content: "";
   }
@@ -308,7 +330,7 @@
 }
 ::view-transition-old(veredicto),
 ::view-transition-old(cinta) {
-  animation: salir 160ms ease-in both;
+  animation: salir 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 ::view-transition-new(veredicto),
 ::view-transition-new(cinta) {
@@ -348,6 +370,7 @@
   --cuidado-cielo: #ffc94a;
   --no-cielo: #101a26;
   --nieve: #f7fbff;
+  --sol: #ffd166; /* el sol del arco; también marca la hora elegida más abajo */
   --monte-lejos: light-dark(#5d7590, #2a3c55);
   --monte-cerca: light-dark(#1b2633, #0b131d);
 }
@@ -873,4 +896,18 @@ select {
 }
 .hoja > section > h2:first-child {
   @apply mt-0;
+}
+
+/* El arco del sol mide 1000 unidades de ancho y se encoge a ~340 px en el teléfono: las marcas de 28 unidades quedan en
+   9 px. Aquí crecen para pasar de 12 px; el hueco entre horas sigue alcanzando porque van por dentro del arco. */
+@media (max-width: 639.98px) {
+  .arco .arco-hora {
+    font-size: 38px;
+  }
+  .arco .arco-hora-elegida {
+    font-size: 48px;
+  }
+  .arco .arco-simbolo {
+    font-size: 36px;
+  }
 }

@@ -25,7 +25,7 @@ export function FilasAyer({ a }: { a: Ayer }) {
     <span aria-hidden="true" class="mt-2 grid grid-cols-[auto_repeat(12,minmax(0,1fr))] items-center gap-px">
       <span />
       {a.horas.map((x) => (
-        <span key={x.h} class="text-center text-[10px] leading-3 text-tinta-2">
+        <span key={x.h} class="text-center text-xs leading-3 text-tinta-2">
           {horaCorta(x.h)}
         </span>
       ))}

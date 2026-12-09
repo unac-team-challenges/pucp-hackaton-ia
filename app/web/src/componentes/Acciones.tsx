@@ -40,58 +40,66 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
   }
   const evento = ics(pueblo, dia, ahora)
   return (
-    <section data-guia="acciones" aria-labelledby="t-acciones" class="revelar">
-      <h2 id="t-acciones" class="text-xl font-bold">
-        Compártelo
-      </h2>
-      <p class="mt-1 text-tinta-2">Mándalo por WhatsApp, imprímelo para la agencia o léelo en la radio.</p>
-      <div class="mt-3 flex flex-wrap gap-2">
-        {voz.value && (
-          <button type="button" class={BOTON} onClick={() => leer(textoRadio(pueblo, dia))}>
-            Leer en voz alta
-          </button>
-        )}
-        <button
-          type="button"
-          class="boton min-h-11 rounded-full border border-fumiga bg-fumiga px-4 font-bold text-suelo"
-          onClick={compartir}
-        >
-          Compartir
-        </button>
-        <button type="button" class={BOTON} onClick={() => copiar(textoRadio(pueblo, dia), 'Texto para radio')}>
-          Texto para radio
-        </button>
-        <button type="button" class={BOTON} onClick={verQr}>
-          Código QR
-        </button>
-        <a class={`${BOTON} leading-[3rem]`} href={`/afiche.html?pueblo=${encodeURIComponent(pueblo.id)}`}>
-          Afiche para imprimir
-        </a>
-        {evento && (
-          <button
-            type="button"
-            class={BOTON}
-            onClick={() => bajar(`fumigar-${pueblo.id}-${dia.fecha}.ics`, evento, 'text/calendar')}
-          >
-            Agregar al calendario
-          </button>
-        )}
-        {instalacion.value && (
-          <button
-            type="button"
-            class={BOTON}
-            onClick={async () => {
-              await instalacion.value?.prompt()
-              instalacion.value = null // el evento sirve una sola vez
-            }}
-          >
-            Instalar en el teléfono
-          </button>
-        )}
+    <section
+      data-guia="acciones"
+      aria-labelledby="t-acciones"
+      class="revelar grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10"
+    >
+      <div>
+        <h2 id="t-acciones" class="titulo-seccion">
+          Compártelo
+        </h2>
+        <p class="mt-1 text-tinta-2">Mándalo por WhatsApp, imprímelo para la agencia o léelo en la radio.</p>
       </div>
-      <p role="status" class="mt-1 min-h-6 text-sm text-tinta-2">
-        {aviso}
-      </p>
+      <div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="boton min-h-11 rounded-full border border-fumiga bg-fumiga px-4 font-bold text-suelo"
+            onClick={compartir}
+          >
+            Compartir
+          </button>
+          {voz.value && (
+            <button type="button" class={BOTON} onClick={() => leer(textoRadio(pueblo, dia))}>
+              Leer en voz alta
+            </button>
+          )}
+          <button type="button" class={BOTON} onClick={() => copiar(textoRadio(pueblo, dia), 'Texto para radio')}>
+            Texto para radio
+          </button>
+          <button type="button" class={BOTON} onClick={verQr}>
+            Código QR
+          </button>
+          <a class={`${BOTON} leading-[3rem]`} href={`/afiche.html?pueblo=${encodeURIComponent(pueblo.id)}`}>
+            Afiche para imprimir
+          </a>
+          {evento && (
+            <button
+              type="button"
+              class={BOTON}
+              onClick={() => bajar(`fumigar-${pueblo.id}-${dia.fecha}.ics`, evento, 'text/calendar')}
+            >
+              Agregar al calendario
+            </button>
+          )}
+          {instalacion.value && (
+            <button
+              type="button"
+              class={BOTON}
+              onClick={async () => {
+                await instalacion.value?.prompt()
+                instalacion.value = null // el evento sirve una sola vez
+              }}
+            >
+              Instalar en el teléfono
+            </button>
+          )}
+        </div>
+        <p role="status" class="mt-1 min-h-6 text-sm text-tinta-2">
+          {aviso}
+        </p>
+      </div>
       <dialog
         ref={dialogo}
         aria-labelledby="t-qr"

@@ -46,13 +46,13 @@ export function Veredicto({
       </p>
       <p
         aria-live="polite"
-        class="mt-1 text-[clamp(2.4rem,7.5vw,4.6rem)] leading-[0.95] font-bold tracking-tight text-balance"
+        class="mt-1 text-[clamp(2.4rem,7.5vw,4.6rem)] leading-[0.92] font-bold tracking-[-0.025em] text-balance"
       >
         {si ? `✔ Fumiga ${dia.texto}` : '✕ Hoy no hay hora buena'}
       </p>
       {cuenta && (
         <p
-          class={`mt-4 inline-flex min-h-10 items-center gap-2 rounded-full px-4 font-bold text-[#13202c] [text-shadow:none] ${
+          class={`mt-4 inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-bold text-[#13202c] [text-shadow:none] ${
             cuenta.estado === 'paso' ? 'bg-white/80' : 'bg-[#ffd166]'
           }`}
         >
@@ -101,12 +101,18 @@ export function Confianza({ pueblo }: { pueblo: Pueblo }) {
   const c = pueblo.confianza
   if (!c || typeof c.acierto_modelo !== 'number') return null
   return (
-    <section data-guia="confianza" aria-labelledby="t-confianza" class="revelar">
-      <h2 id="t-confianza" class="text-xl font-bold">
-        ¿Cuánto confiar?
-      </h2>
-      <p class="mt-1 text-tinta-2">En la prueba de junio, de cada 10 horas, acertaron aquí:</p>
-      <div class="mt-3 grid gap-2">
+    <section
+      data-guia="confianza"
+      aria-labelledby="t-confianza"
+      class="revelar grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center lg:gap-10"
+    >
+      <div>
+        <h2 id="t-confianza" class="titulo-seccion">
+          ¿Cuánto confiar?
+        </h2>
+        <p class="mt-1 text-tinta-2">En la prueba de junio, de cada 10 horas, acertaron aquí:</p>
+      </div>
+      <div class="grid gap-2">
         <Marcas n={Math.round(c.acierto_modelo * 10)} quien="nuestro modelo" clase="bg-fumiga" />
         {typeof c.acierto_gfs === 'number' && (
           <Marcas n={Math.round(c.acierto_gfs * 10)} quien="pronóstico global" clase="bg-global" />

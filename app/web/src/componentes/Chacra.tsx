@@ -227,64 +227,74 @@ export function Chacra({ pueblos, abrirMapa }: { pueblos: Pueblo[]; abrirMapa: (
 
   return (
     <section aria-labelledby="t-chacra" data-guia="chacra">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="max-w-[60ch]">
-          <h2 id="t-chacra" class="text-xl font-bold">
-            Tu chacra exacta
-          </h2>
-          <p class="mt-1 text-tinta-2">
-            Los 10 pueblos son una referencia. Tu chacra puede estar más arriba o en otra quebrada, y ahí la hora
-            cambia: el modelo calcula cada cuadro de 3 km de los dos callejones.
+      {/* sin chacra elegida, la sección enseña de qué se trata: una ladera con sus surcos, el sol y el viento */}
+      <div
+        class={
+          idx === null ? 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center' : ''
+        }
+      >
+        <div>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="max-w-[60ch]">
+              <h2 id="t-chacra" class="titulo-decision">
+                Tu chacra exacta
+              </h2>
+              <p class="mt-1 text-tinta-2">
+                Los 10 pueblos son una referencia. Tu chacra puede estar más arriba o en otra quebrada, y ahí la hora
+                cambia: el modelo calcula cada cuadro de 3 km de los dos callejones.
+              </p>
+            </div>
+            {idx !== null && (
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class={boton} onClick={elegirEnMapa}>
+                  Cambiar en el mapa
+                </button>
+                <button type="button" class={boton} onClick={() => fijarChacra(null)}>
+                  Olvidar
+                </button>
+              </div>
+            )}
+          </div>
+
+          {idx === null && (
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                class="boton inline-flex min-h-11 items-center gap-2 rounded-full bg-tinta px-5 font-bold text-suelo"
+                onClick={ubicar}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  class="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+                  <circle cx="12" cy="9.5" r="2.5" />
+                </svg>
+                Usar mi ubicación
+              </button>
+              <button type="button" class={boton} onClick={elegirEnMapa}>
+                Elegir en el mapa
+              </button>
+              <button type="button" class={boton} onClick={ejemplo}>
+                Ver un ejemplo
+              </button>
+            </div>
+          )}
+          <p aria-live="polite" class="mt-2 text-sm text-tinta-2">
+            {estado === 'buscando' && 'Buscando dónde estás…'}
+            {estado === 'fuera' &&
+              'Estás fuera de la zona del pronóstico (Callejón de Huaylas y Conchucos). Elige tu chacra en el mapa o mira el ejemplo.'}
+            {estado === 'negado' && 'Sin permiso para ver tu ubicación: elige tu chacra en el mapa.'}
+            {estado === 'sin-red' && 'No se pudo bajar el mapa del pronóstico. Prueba cuando tengas señal.'}
+            {idx === null && !estado && 'Tu ubicación se usa solo en este teléfono: no se envía a ningún lado.'}
           </p>
         </div>
-        {idx !== null && (
-          <div class="flex flex-wrap gap-2">
-            <button type="button" class={boton} onClick={elegirEnMapa}>
-              Cambiar en el mapa
-            </button>
-            <button type="button" class={boton} onClick={() => fijarChacra(null)}>
-              Olvidar
-            </button>
-          </div>
-        )}
+        {idx === null && <Escena />}
       </div>
-
-      {idx === null && (
-        <div class="mt-4 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            class="boton inline-flex min-h-11 items-center gap-2 rounded-full bg-tinta px-5 font-bold text-suelo"
-            onClick={ubicar}
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              class="size-5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
-              <circle cx="12" cy="9.5" r="2.5" />
-            </svg>
-            Usar mi ubicación
-          </button>
-          <button type="button" class={boton} onClick={elegirEnMapa}>
-            Elegir en el mapa
-          </button>
-          <button type="button" class={boton} onClick={ejemplo}>
-            Ver un ejemplo
-          </button>
-        </div>
-      )}
-      <p aria-live="polite" class="mt-2 text-sm text-tinta-2">
-        {estado === 'buscando' && 'Buscando dónde estás…'}
-        {estado === 'fuera' &&
-          'Estás fuera de la zona del pronóstico (Callejón de Huaylas y Conchucos). Elige tu chacra en el mapa o mira el ejemplo.'}
-        {estado === 'negado' && 'Sin permiso para ver tu ubicación: elige tu chacra en el mapa.'}
-        {estado === 'sin-red' && 'No se pudo bajar el mapa del pronóstico. Prueba cuando tengas señal.'}
-        {idx === null && !estado && 'Tu ubicación se usa solo en este teléfono: no se envía a ningún lado.'}
-      </p>
 
       {idx !== null && !g && estado !== 'sin-red' && <p class="mt-3">Cargando el pronóstico de tu cuadro…</p>}
       {g && cerca && idx !== null && (
@@ -336,5 +346,51 @@ export function Chacra({ pueblos, abrirMapa }: { pueblos: Pueblo[]; abrirMapa: (
         </div>
       )}
     </section>
+  )
+}
+
+/**
+ * La chacra, dibujada con lo que ya tiene la portada: la cordillera nevada, el sol y los colores del valle. Un lote en
+ * la ladera con sus surcos, el viento que lo cruza y el punto de «tu chacra». Solo decora: el texto dice lo mismo.
+ */
+function Escena() {
+  const surcos = Array.from({ length: 10 }, (_, k) => k)
+  return (
+    <svg aria-hidden="true" viewBox="0 0 400 210" class="h-auto w-full rounded-2xl">
+      <title>Una chacra en la ladera, con el sol y el viento</title>
+      <circle cx="322" cy="46" r="38" fill="var(--sol)" fill-opacity="0.12" />
+      <circle cx="322" cy="46" r="26" fill="var(--sol)" fill-opacity="0.25" />
+      <circle cx="322" cy="46" r="15" fill="var(--sol)" />
+      <path d="M0 132 62 84l34 22 54-66 40 50 46-30 54 50 52-30 58 38v94H0Z" fill="var(--monte-lejos)" />
+      <path d="M150 40 131 64l14-4 12 10 12-14Zm85 20-13 16 11-3 11 8Z" fill="var(--nieve)" />
+      <path d="M0 150 90 126l108 16 104-20 98 20v68H0Z" fill="var(--monte-cerca)" />
+      <path d="M62 204 128 152h206l56 52Z" fill="color-mix(in oklab, var(--cuidado) 34%, var(--monte-cerca))" />
+      {surcos.map((k) => (
+        <line
+          key={k}
+          x1={78 + k * 33}
+          y1="204"
+          x2={138 + k * 20}
+          y2="152"
+          stroke="var(--cuidado)"
+          stroke-opacity="0.55"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      ))}
+      <g fill="none" stroke="var(--hielo)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 112c18-10 36 10 54 0s30-6 44 0M108 106l9 6-10 6" />
+        <path d="M44 138c16-8 30 8 46 0s24-5 36 0M118 133l8 5-9 5" opacity="0.7" />
+      </g>
+      <g transform="translate(226 176)">
+        <path
+          d="M0 0s-13-11-13-21a13 13 0 0 1 26 0C13-11 0 0 0 0Z"
+          fill="var(--fumiga-cielo)"
+          stroke="var(--no-cielo)"
+          stroke-width="3"
+        />
+        <circle cy="-21" r="5" fill="var(--no-cielo)" />
+      </g>
+    </svg>
   )
 }
