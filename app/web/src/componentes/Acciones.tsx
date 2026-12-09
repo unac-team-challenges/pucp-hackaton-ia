@@ -32,7 +32,7 @@ export function Acciones({ pueblo, dia, ahora = new Date() }: { pueblo: Pueblo; 
     const texto = textoCorto(pueblo, dia)
     if (navigator.share) {
       try {
-        await navigator.share({ title: '¿A qué hora fumigo hoy?', text: texto, url: enlace() })
+        await navigator.share({ title: 'Alli · ¿A qué hora fumigo hoy?', text: texto, url: enlace() })
       } catch {
         // la persona cerró el menú: no es un error
       }

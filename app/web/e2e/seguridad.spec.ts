@@ -78,7 +78,7 @@ test('al compartir el enlace (WhatsApp, Facebook): tarjeta con título, descripc
 }) => {
   await abrir(page)
   const meta = (p: string) => page.locator(`meta[property="${p}"], meta[name="${p}"]`).getAttribute('content')
-  expect(await meta('og:title')).toBe('¿A qué hora fumigo hoy?')
+  expect(await meta('og:title')).toBe('Alli · ¿A qué hora fumigo hoy?')
   expect(await meta('og:description')).toMatch(/3 km/)
   expect(await meta('og:locale')).toBe('es_PE')
   expect(await meta('twitter:card')).toBe('summary_large_image')

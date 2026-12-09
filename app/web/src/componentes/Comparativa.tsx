@@ -152,7 +152,7 @@ export function Comparativa({ p }: { p: Pronostico }) {
           <thead class="bg-suelo-2">
             <tr>
               {['Fuente', 'ΔT bueno', 'Viento', 'Además'].map((t) => (
-                <th key={t} scope="col" class="px-3 py-2">
+                <th key={t} scope="col" class={`px-3 py-2 ${t === 'Fuente' ? 'fija' : ''}`}>
                   {t}
                 </th>
               ))}
@@ -161,7 +161,7 @@ export function Comparativa({ p }: { p: Pronostico }) {
           <tbody>
             {REGLAS.map((f, i) => (
               <tr key={i} class={`border-t border-surco ${f.nuestra ? 'bg-fumiga/10 font-bold' : ''}`}>
-                <th scope="row" class="px-3 py-2">
+                <th scope="row" class="fija px-3 py-2">
                   {f.quien}
                 </th>
                 <td class="px-3 py-2">{f.dT}</td>
@@ -179,14 +179,14 @@ export function Comparativa({ p }: { p: Pronostico }) {
             <p class="font-bold">{r.que}</p>
             <div class="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
               <p>
-                <span class="block text-2xl font-bold text-tinta-2">{r.antes}</span>
+                <span class="block text-2xl font-bold whitespace-nowrap text-tinta-2">{r.antes}</span>
                 <span class="text-sm text-tinta-2">{r.antesNota}</span>
               </p>
               <span aria-hidden="true" class="text-2xl text-tinta-2">
                 →
               </span>
               <p>
-                <span class="block text-2xl font-bold text-fumiga">{r.despues}</span>
+                <span class="block text-2xl font-bold whitespace-nowrap text-fumiga">{r.despues}</span>
                 <span class="text-sm">{r.despuesNota}</span>
               </p>
             </div>

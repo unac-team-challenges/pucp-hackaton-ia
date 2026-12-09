@@ -1,4 +1,4 @@
-# Producto "¿A qué hora fumigo hoy?" con los pesos de models/ (los del envío de Kaggle v10a).
+# Producto Alli ("¿A qué hora fumigo hoy?") con los pesos de models/ (los del envío de Kaggle v10a).
 # Necesita data/static.npz (Kaggle, pestaña Data). PY = intérprete con requirements.txt instalado.
 PY ?= python3
 GFS ?= app/datos_demo/gfs_demo.npz

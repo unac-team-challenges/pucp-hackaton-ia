@@ -1,4 +1,4 @@
-# app/: el producto «¿A qué hora fumigo hoy?»
+# app/: el producto Alli («¿A qué hora fumigo hoy?»)
 
 Página para productores de papa de los callejones de Huaylas y Conchucos. Dice a qué hora del día el aire deja fumigar
 en cada uno de los 10 pueblos y en cualquier cuadro de 3 km de la región, para los próximos 3 días. Usa los pesos del

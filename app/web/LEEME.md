@@ -1,4 +1,4 @@
-# app/web/: la página de «¿A qué hora fumigo hoy?»
+# app/web/: la página de Alli («¿A qué hora fumigo hoy?»)
 
 Vite 8.4.1 + Preact 11 + @preact/signals + TypeScript 7 estricto + Tailwind 4.3.5 (tokens propios) + Biome + Vitest.
 Lee solo `/api/v1/*.json` (contrato v1 en `../contrato/`).

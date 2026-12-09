@@ -24,6 +24,13 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
   const lista = useRef<HTMLOListElement>(null)
   const campo = useRef<HTMLInputElement>(null)
   const abierto = asistenteAbierto.value
+  // En el celular, al bajar más de una pantalla el botón queda en «?» para no tapar el texto que se lee.
+  const [compacto, setCompacto] = useState(false)
+  useEffect(() => {
+    const ver = () => setCompacto(scrollY > innerHeight)
+    addEventListener('scroll', ver, { passive: true })
+    return () => removeEventListener('scroll', ver)
+  }, [])
   const preguntar = (q: string) => {
     if (!q.trim()) return
     const r = responder(q, ctx)
@@ -183,7 +190,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
         <span aria-hidden="true" class="text-lg">
           {abierto ? '×' : '?'}
         </span>
-        {abierto ? 'Cerrar' : 'Pregúntale'}
+        <span class={compacto && !abierto ? 'max-sm:sr-only' : ''}>{abierto ? 'Cerrar' : 'Pregúntale'}</span>
       </button>
     </div>
   )

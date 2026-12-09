@@ -43,9 +43,9 @@ export function ics(p: Pueblo, d: Dia, ahora: Date): string | null {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//fumigo//es-PE',
+    'PRODID:-//alli//es-PE',
     'BEGIN:VEVENT',
-    `UID:${p.id}-${d.fecha}@fumigo`,
+    `UID:${p.id}-${d.fecha}@alli`,
     `DTSTAMP:${ahora.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
     `DTSTART:${utc(d.fecha, d.ventana[0])}`,
     `DTEND:${utc(d.fecha, d.ventana[1])}`,

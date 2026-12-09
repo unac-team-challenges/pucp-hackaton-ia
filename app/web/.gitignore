@@ -7,3 +7,4 @@ e2e/capturas/
 
 # Vercel CLI: enlace del proyecto y variables que baja vercel pull
 .vercel
+.env*
