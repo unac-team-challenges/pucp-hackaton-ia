@@ -2,6 +2,7 @@ import { signal } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { guardar, leerGuardado } from '../lib/guardado'
 
+// Solo lo que usa el agricultor; las secciones para técnicos se explican solas y la barra de arriba lleva a ellas.
 const PASOS = [
   ['pueblo', 'Tu pueblo y tu día', 'Elige tu pueblo y el día. El pronóstico es para tu zona, en cuadros de 3 km.'],
   [
@@ -25,42 +26,14 @@ const PASOS = [
     'Las flechas muestran hacia dónde lleva el viento lo que aplicas. Cuida casas, agua y otras chacras en esa dirección.',
   ],
   [
-    'confianza',
-    'Cuánto confiar',
-    'De cada 10 horas de la prueba, cuántas acertamos y cuántas el pronóstico global. Es experimental: mira también el cielo.',
-  ],
-  [
     'acciones',
     'Compártelo',
     'Mándalo por WhatsApp, imprime el afiche con QR, cópialo para la radio o ponlo en tu calendario.',
   ],
   [
-    'tendencia',
-    'Los 3 días de un vistazo',
-    'ΔT y viento hora por hora. Cuando las dos líneas pasan por la franja, es buena hora. Toca una hora para elegirla.',
-  ],
-  ['mapa', 'El mapa', 'Mira toda la región en 3 km, en relieve 3D o sobre el mapa real.'],
-  [
-    'comparar',
-    'Compara los pueblos',
-    'Para técnicos y agencias: filtra por día, ordena, copia la tabla, bájala en CSV o saca el informe en PDF.',
-  ],
-  [
-    'comparativa',
-    'Lo que dicen las fuentes',
-    'Nuestra regla junto a las guías de la FAO, el SENASA y otras, y lo que se ganó decidiendo con datos.',
-  ],
-  [
-    'preguntas',
-    'Preguntas frecuentes',
-    '¿Y si llueve? ¿Cuánto acierta? ¿Me dice si viene la rancha? Las respuestas, aquí.',
-  ],
-  ['conecta', 'Conéctalo', 'Los avisos del SENAMHI y del SENASA que completan la decisión, y los datos abiertos.'],
-  ['fuentes', 'Fuentes', 'Guías, estudios y noticias que respaldan lo que dice la página.'],
-  [
     'asistente',
     'Pregúntale',
-    'Escribe con tus palabras: «¿y mañana?», «¿por qué no a las 3?». Responde con estos mismos datos.',
+    'Escribe con tus palabras: «¿y mañana?», «¿por qué no a las 3?». Más abajo están el mapa, los 10 pueblos y cómo lo sabemos: la barra de arriba te lleva a cada parte.',
   ],
 ] as const
 

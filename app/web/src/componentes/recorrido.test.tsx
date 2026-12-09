@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { abrirRecorrido, Recorrido, recorridoAbierto } from './Recorrido'
 
-const IDS = ['pueblo', 'respuesta', 'cinta', 'viento', 'confianza', 'acciones', 'mapa']
+const IDS = ['pueblo', 'respuesta', 'consejos', 'cinta', 'viento', 'acciones', 'asistente']
 const poner = (ids: string[]) => {
   for (const id of ids) {
     const el = document.createElement('div')
@@ -51,12 +51,18 @@ describe('Recorrido', () => {
   })
 
   it('salta los pasos cuyo objetivo no existe', () => {
-    document.querySelector('[data-guia="mapa"]')?.remove()
+    document.querySelector('[data-guia="consejos"]')?.remove()
     document.querySelector('[data-guia="viento"]')?.remove()
     render(<Recorrido />)
     expect(paso()).toBe('Paso 1 de 5')
     for (let i = 0; i < 3; i++) fireEvent.click(btn('Siguiente'))
-    expect(screen.getByRole('dialog', { name: 'Cuánto confiar' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Compártelo' })).toBeTruthy()
+  })
+
+  it('las secciones para técnicos no alargan el recorrido del agricultor', () => {
+    poner(['confianza', 'tendencia', 'mapa', 'comparar', 'comparativa', 'preguntas', 'conecta', 'fuentes'])
+    render(<Recorrido />)
+    expect(paso()).toBe('Paso 1 de 7')
   })
 
   it('Siguiente y Anterior mueven el paso; las flechas también', () => {
