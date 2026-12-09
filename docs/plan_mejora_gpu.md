@@ -6,7 +6,7 @@
 
 ## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v38 = 0,51756 (puesto 14 el 8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
+**Mejor envío: v41 = 0,51814 (puesto 14 el 8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -38,7 +38,9 @@
 | v35 | v34 con `super_unet_combo` de **5 semillas** | 0,51627 | ✅ |
 | v36 | v35 con `super_unet_combo` de 8 semillas | 0,51609 | ❌ |
 | v37 | v35 con `super_drop0` reemplazada por `super_unet_e3` (UNet base, 3 semillas) | 0,51635 | ✅ |
-| **v38** | v37 con `super` reemplazada por `super_dilfilm_e3` (starter dilatada + condicionamiento por hora, 3 semillas) | **0,51756** | ✅ |
+| v38 | v37 con `super` reemplazada por `super_dilfilm_e3` (starter dilatada + condicionamiento por hora, 3 semillas) | 0,51756 | ✅ |
+| v39 / v40 / v42 | v38 con `super_lr4` → `stfilm_e3` / `super_lr4` → `st_combo_e3` / `super_metric` → `stfilm_e3` | 0,51794 / 0,51797 / 0,51777 | ✅ |
+| **v41** | v38 con `super_lr4` → `super_stfilm_e3` y `super_metric` → `super_st_combo_e3` | **0,51814** | ✅ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -722,3 +724,8 @@ más peso sí se trasladan (~80 % de la ganancia del backtest).
 **`super_dilfilm_e3` en lugar de `super_s0`, +0,0002 (4/5)**, se subió como apuesta: **v38 = Kaggle 0,51756
 (+0,00121), puesto 14.** Una arquitectura distinta (starter dilatada con FiLM) aportó en julio mucho más de lo que
 medían los exámenes de feb–jun. El notebook de entrega la reproduce byte a byte.
+
+**Apuestas con súper redes starter** (8-dic, 22:53, pedido del usuario; ya entrenadas, sin medir en exámenes más allá de lo
+de arriba): sobre la v38, cambiar ResUNet por starter de 3 semillas **gana siempre en julio**: v39 0,51794, v40
+0,51797, v42 0,51777 y **v41 (dos starter más) 0,51814**. Los exámenes de feb–jun decían +0,0000 a +0,0002: la
+arquitectura starter generaliza mejor a la estación seca. El notebook de entrega reproduce la v41 byte a byte.
