@@ -4,7 +4,9 @@ import { abrir } from './apoyo'
 // El teléfono es el uso real (campo, sol, una mano): barra de abajo, objetivos de 44 px y una cinta que se desliza.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-test('el índice es la barra de abajo, con 4 destinos y «Pregúntale» de quinto, al alcance del pulgar', async ({ page }) => {
+test('el índice es la barra de abajo, con 4 destinos y «Pregúntale» de quinto, al alcance del pulgar', async ({
+  page,
+}) => {
   await abrir(page)
   const barra = page.getByRole('navigation', { name: 'Secciones de la página' })
   await expect(barra.getByRole('link')).toHaveText(['Hoy', 'Hora por hora', 'Tu chacra', 'Más'])
