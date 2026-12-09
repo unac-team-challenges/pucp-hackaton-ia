@@ -36,6 +36,7 @@
 | v33b | v32 + 0,35 × patrón medio por hora | 0,51455 | ❌ |
 | v34 | v32 con `super_bs16` **reemplazada** por `super_unet_combo` (UNet + combo, 3 semillas) | 0,51585 | ✅ |
 | **v35** | v34 con `super_unet_combo` de **5 semillas** | **0,51627** | ✅ |
+| v36 | v35 con `super_unet_combo` de 8 semillas | 0,51609 | ❌ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -706,3 +707,10 @@ v26 falló al agrandarla); (3) promediar semillas dentro de un miembro sí ayuda
 +0,0005 (5/5), **Kaggle 0,51627 (+0,00042 sobre la v34), puesto 17.** Receta: `mega3.sh` (semillas 3–4) →
 `bash arma_v35.sh super_unet_combo_e3 super_unet_combo_e5 v35_unetcombo5 ...`. Más semillas en el miembro de
 más peso sí se trasladan (~80 % de la ganancia del backtest).
+
+**Tanda sobre la v35** (`mega4.sh`, reemplazos medidos en los 5 exámenes): `super_unet_e3` en lugar de `super_drop0_s0`
++0,0004 (5/5, barra +0,0005); 3 semillas de las starter `stfilm` +0,0001, `dilfilm` +0,0002, `st_combo` +0,0000
+(4/5); 3 semillas de `super_roll3` +0,0000 (2/5) y de `super` +0,0000 (2/5); **`super_unet_combo` de 8 semillas
++0,0003 (4/5)**. **v36** = v35 con `_e5` → `_e8` (`arma_v36.sh v36_unetcombo8 super_unet_combo_e5:super_unet_combo_e8`):
+**Kaggle 0,51609 (−0,00018)**. Más allá de 5 semillas ya es ruido. **La v35 queda como mejor envío**; el notebook de
+entrega (`submission_notebook.ipynb` + `reproducir_final.sh`) la reproduce byte a byte.
