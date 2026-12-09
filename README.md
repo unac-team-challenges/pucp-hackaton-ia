@@ -76,6 +76,27 @@ la v10a completa y 0,4517 la parte del producto. La entrada de Open-Meteo es la 
 0,000) y el producto reproduce las predicciones del test de cada miembro con diferencia máxima de 3e-5 (medido sobre
 `test.npz` completo).
 
+**Cómo llegamos a la v45.** Cada envío reemplaza o suma miembros a la mezcla anterior y entra solo si gana en la
+mayoría de los exámenes. El detalle de cada prueba está en [`docs/resumen_mejoras.md`](docs/resumen_mejoras.md) y
+[`docs/plan_mejora_gpu.md`](docs/plan_mejora_gpu.md); lo que no funcionó, en [`docs/descartes.md`](docs/descartes.md).
+
+| Envío | Qué agregó | LB público |
+|---|---|---|
+| v10a | Base: 6 redes + 4 estadísticos + jurado (es lo que corre hoy el producto) | 0,50622 |
+| v11 | Red que corrige el error del GFS | 0,50786 |
+| v16 | 3 redes que ven la corrida del día completo | 0,50919 |
+| v18 | Jurado que aprende con ~10 semanas | 0,51147 |
+| v22 | Súper red con todas las recetas que funcionaron | 0,51203 |
+| v35 | Súper U-Net, promedio de 5 semillas | 0,51627 |
+| v38 | Súper red dilatada con FiLM | 0,51756 |
+| v41 | Variantes FiLM y combo de la red del starter | 0,51814 |
+| v45 | Envío final: red del starter con la receta súper | 0,51847 |
+
+**El despliegue va un paso atrás del envío.** La página publicada corre la base v10a (8 de sus 10 miembros, que también
+son los 10 primeros de la v45). Las 19 redes que la v45 suma piden 14 días de historia del GFS y las tablas del valle;
+conectarlas al pronóstico diario es el primer paso pendiente. Hasta entonces, la mejora de la v45 se ve en el LB y en el
+notebook, no todavía en la página.
+
 **Cómputo y variabilidad.** El notebook entrena todo desde cero en ~5 h en una laptop con RTX 3050 (`REUSA = 0`; en
 Kaggle o Colab es el modo que corre, porque las carpetas con los modelos ya entrenados pesan ~20 GB y no están en el
 repo). Entre semillas de la misma red el score varía ~0,007; por eso varias redes de la v45 son promedios de 3, 5 u 8
