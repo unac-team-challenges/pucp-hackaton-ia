@@ -1,0 +1,43 @@
+# Mezcla final (v35, LB público 0,51627). La lee reproducir_final.sh.
+# Un miembro por línea, en el orden en que entra al jurado (arma_v17.py), y su receta: las opciones de train_nn_k.py
+# ($FULL, $RB y $SR se definen en reproducir_final.sh); sin receta = estadístico o tabla.
+# Nombres: X_sN = red X con la semilla N; st_full_e2 = semillas 0 y 1 de st_full (una corrida, promediadas);
+#          X_e3 / X_e5 / X_e8 = promedio de 3 / 5 / 8 semillas de X como UN miembro
+#          (X_s0 + X_x_s1,2 [+ X_y_s3,4 [+ X_z_s5,6,7]]; cada grupo es una corrida, como en mega2/3/4.sh).
+# Las 16 primeras son la base fija de arma_v17.py (V16 de bt_eval.py): no se cambian ni se reordenan.
+# REF: CSV enviado (en submits/) contra el que se compara el resultado.
+REF=tigers_v35_unetcombo5
+unet_nodoy_s0             --arch unet --nodoy
+unet_full_s0              --arch unet --nodoy $FULL
+st_full_e2                $FULL
+fu_dil_s0                 --dil $FULL
+res_full_s0               --arch resunet --nodoy --drop 0.1 --wd 0.05 $FULL
+fu_tau60_s0               --fine fis,ini --base mos --tau 60
+analog
+eof
+mos_h_t60
+ext_linc_gf3
+res_bgfs_s0               $RB --wmj 3
+res_bgfs_t60_s0           $RB --tau 60
+res_bgfs_vw_s0            $RB --wmj 3 --vw 0.5,0.5,1.5,1.5
+res_bgfs_dayf_s0          $RB --wmj 3 --day full
+res_bgfs_vw_dayf_s0       $RB --wmj 3 --day full --vw 0.5,0.5,1.5,1.5
+st_full_dayf_s0           $FULL --day full
+# --- agregados de la v17 a la v35 ---
+res_bgfs_dayf_noche_s0    $RB --wmj 3 --day full --hfocus 0,3,6,9,12
+fu_dil_dayf_s0            --dil $FULL --day full
+st_full_valle_s0          --fine fis,ini,valle --base mos --wmj 3
+res_bgfs_vw2_dayf_s0      $RB --wmj 3 --day full --vw 0.1,0.1,1.9,1.9
+ext_linc_gfd
+res_bgfs_dayf_roll_s0     $RB --wmj 3 --day full --roll 24,72,168
+res_bgfs_dayf_noche_roll_s0 $RB --wmj 3 --day full --roll 24,72,168 --hfocus 0,3,6,9,12
+super_s0                  $SR
+super_metric_s0           $SR --metric
+super_lr4_s0              $SR --lr 4e-3
+super_drop0_s0            $SR --drop 0
+super_roll3_s0            $SR --roll 72,168,336
+super_unet_combo_e5       $SR --arch unet --metric --lr 4e-3 --drop 0 --bs 16 --roll 72,168,336
+# Para otra versión: reemplazar la línea del miembro que sale por la del que entra (en el mismo lugar), p. ej.
+# "super_roll3_s0 ..." -> "super_roll3_e3 $SR --roll 72,168,336", y poner su CSV en REF. Recetas de mega4.sh:
+#   super_unet $SR --arch unet | super_stfilm $SR --arch starter --film | super_dilfilm $SR --arch starter --dil --film
+#   super_st_combo $SR --arch starter --metric --lr 4e-3 --drop 0 --bs 16 --roll 72,168,336

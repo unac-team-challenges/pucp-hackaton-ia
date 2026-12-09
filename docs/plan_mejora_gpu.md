@@ -6,7 +6,7 @@
 
 ## Resumen al 4-dic (noche) (leer primero)
 
-**Mejor envío: v34 = 0,51585 (puesto 17 el 8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
+**Mejor envío: v35 = 0,51627 (puesto 17 el 8-dic)**, desde 0,50622 (v10a). Ver §15–§28.
 
 | Envío | Qué agrega | LB | |
 |---|---|---|---|
@@ -34,7 +34,8 @@
 | v31 | v29 + **P14 de U 1,03** + **RH +0,5** | 0,51441 | ✅ |
 | v32 | v31 + **mapa de T y V** (3 patrones espaciales medidos con sondeos) | 0,51463 | ✅ |
 | v33b | v32 + 0,35 × patrón medio por hora | 0,51455 | ❌ |
-| **v34** | v32 con `super_bs16` **reemplazada** por `super_unet_combo` (UNet + combo, 3 semillas) | **0,51585** | ✅ |
+| v34 | v32 con `super_bs16` **reemplazada** por `super_unet_combo` (UNet + combo, 3 semillas) | 0,51585 | ✅ |
+| **v35** | v34 con `super_unet_combo` de **5 semillas** | **0,51627** | ✅ |
 
 **Lección principal:** medir con un solo examen (16–30 jun, §2–§11) elige falsos positivos. Desde §12 se usa el
 **backtest de 4 exámenes** (`bt.sh` + `bt_eval.py`): una mejora entra si gana en 3–4 de los 4. Kaggle refleja ~⅓ de la
@@ -699,4 +700,9 @@ v26 falló al agrandarla); (3) promediar semillas dentro de un miembro sí ayuda
 **Segundo reemplazo sobre la v34** (`mega3.sh`, sacando `super_drop0_s0`, la de menor peso, fijada antes de medir):
 `super_unet` +0,0001 (4/5), **`super_unet_e3` +0,0005 (5/5)**, `super_unet_w64c` (UNet ancho 64 + combo) +0,0000 (3/5),
 `super_unet_rl` (−roll/metric) −0,0000 (4/5). Ninguna pasa la barra: la diversidad de la UNet ya entró con
-`super_unet_combo_e3`; otra UNet suma poco. **La v34 queda como final.**
+`super_unet_combo_e3`; otra UNet suma poco.
+
+**v35** = v34 con `super_unet_combo_e3` → `super_unet_combo_e5` (semillas 0–4, `mega3.sh`; peso 0,21): backtest
++0,0005 (5/5), **Kaggle 0,51627 (+0,00042 sobre la v34), puesto 17.** Receta: `mega3.sh` (semillas 3–4) →
+`bash arma_v35.sh super_unet_combo_e3 super_unet_combo_e5 v35_unetcombo5 ...`. Más semillas en el miembro de
+más peso sí se trasladan (~80 % de la ganancia del backtest).

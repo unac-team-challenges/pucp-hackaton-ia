@@ -5,7 +5,8 @@ Sin ext_eof_ncl10 (no está en los exámenes; quitarlo cuesta −0,0003 en la va
 POOL="1 2 3 4 5": exámenes de donde aprende el jurado (v18: 1-5, ~10 semanas; el 6 empeora, bt_miembros.py).
 Guarda out/$NOMBRE.npz (p0_v17 por defecto; después: post_p14.py y envio.py).
 TOP=k: poda; se queda con los k miembros de más peso medio y reajusta el jurado solo con ellos.
-Uso: BENCH_OUT=<out con los _todo> [POOL=..] [NOMBRE=..] [TOP=..] python arma_v17.py [extra ...]"""
+BENCH_BT: carpeta de los exámenes (por omisión out_bt; reproducir_v32.sh usa otra para no pisarla).
+Uso: BENCH_OUT=<out con los _todo> [BENCH_BT=..] [POOL=..] [NOMBRE=..] [TOP=..] python arma_v17.py [extra ...]"""
 import os, sys
 import numpy as np
 from scipy.optimize import nnls
@@ -20,7 +21,7 @@ POOL = [int(x) for x in os.environ.get('POOL', '1 2 3 4').split()]; NOMBRE = os.
 E = []
 for k in POOL:
     vs, ve, te = EX_TODOS[k]
-    D = os.path.join(os.path.dirname(os.path.abspath(__file__)), f'out_bt/{k}'); g = '_g' + te[4:8]
+    D = os.path.join(os.environ.get('BENCH_BT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out_bt')), str(k)); g = '_g' + te[4:8]
     ev = (t >= vs) & (t < ve) & (h % 3 == 0); trn = t < te
     cl = climatology(d['Ytr'][trn], t[trn]); asd = (d['Ytr'][trn] - cl[h[trn]]).std((0, 1, 2))
     E.append((np.stack([miembro(D, n, g, ev, cl, asd) for n in MEM]), d['Ytr'][ev].astype(np.float32), h[ev]))
