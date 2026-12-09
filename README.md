@@ -77,7 +77,7 @@ la v10a completa y 0,4517 la parte del producto. La entrada de Open-Meteo es la 
 `test.npz` completo).
 
 **Cómo llegamos a la v45.** Cada envío reemplaza o suma miembros a la mezcla anterior y entra solo si gana en la
-mayoría de los exámenes. El detalle de cada prueba está en [`docs/resumen_mejoras.md`](docs/resumen_mejoras.md) y
+mayoría de los exámenes. Los 57 envíos, con fecha y score, están en [`docs/envios_kaggle.md`](docs/envios_kaggle.md); el detalle de cada prueba, en [`docs/resumen_mejoras.md`](docs/resumen_mejoras.md) y
 [`docs/plan_mejora_gpu.md`](docs/plan_mejora_gpu.md); lo que no funcionó, en [`docs/descartes.md`](docs/descartes.md).
 
 | Envío | Qué agregó | LB público |
