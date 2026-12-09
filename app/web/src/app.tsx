@@ -19,7 +19,7 @@ import { Importa } from './componentes/Importa'
 import { Grupo, Mas } from './componentes/Mas'
 import { Preguntas } from './componentes/Preguntas'
 import { Previa } from './componentes/Previa'
-import { abrirRecorrido, Recorrido } from './componentes/Recorrido'
+import { Recorrido } from './componentes/Recorrido'
 import { BotonTema } from './componentes/Tema'
 import { Tendencia } from './componentes/Tendencia'
 import { Confianza, Veredicto } from './componentes/Veredicto'
@@ -214,22 +214,9 @@ export function App({ ahora: fija }: { ahora?: Date }) {
           <img src="/icono.svg?v=2" alt="" width="40" height="40" class="size-10 drop-shadow-md" />
           ¿A qué hora fumigo hoy?
         </h1>
-        <nav aria-label="Ayuda" class="flex items-center gap-2">
-          <button
-            type="button"
-            class="boton min-h-11 min-w-11 rounded-full border border-surco bg-suelo px-3.5 text-sm font-bold"
-            onClick={abrirRecorrido}
-          >
-            <span class="hidden sm:inline">Guía rápida</span>
-            <span class="sm:hidden" aria-hidden="true">
-              ?
-            </span>
-            <span class="sr-only sm:hidden">Guía rápida</span>
-          </button>
-          <BotonTema />
-        </nav>
+        <BotonTema />
       </header>
-      <Indice />
+      <Indice asistente={!!pb} />
       <Recorrido />
       {pb && <Asistente ctx={{ p, pueblo: pb.id, fecha: dia?.fecha ?? '', hoy: l.fecha }} />}
       <div data-guia="pueblo" class="mb-4 flex flex-wrap items-center gap-3">

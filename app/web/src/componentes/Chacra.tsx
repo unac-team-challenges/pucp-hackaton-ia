@@ -357,7 +357,6 @@ function Escena() {
   const surcos = Array.from({ length: 10 }, (_, k) => k)
   return (
     <svg aria-hidden="true" viewBox="0 0 400 210" class="h-auto w-full rounded-2xl">
-      <title>Una chacra en la ladera, con el sol y el viento</title>
       <circle cx="322" cy="46" r="38" fill="var(--sol)" fill-opacity="0.12" />
       <circle cx="322" cy="46" r="26" fill="var(--sol)" fill-opacity="0.25" />
       <circle cx="322" cy="46" r="15" fill="var(--sol)" />

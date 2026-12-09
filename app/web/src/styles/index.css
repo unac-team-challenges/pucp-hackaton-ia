@@ -685,8 +685,13 @@ select {
   scroll-margin-top: 4.5rem;
 }
 @media print {
-  html[data-imprimir] main > :not([data-guia="comparar"]) {
+  /* «Comparar» vive dentro de «Para saber más»: se ocultan todos menos el camino hasta la tabla */
+  html[data-imprimir] main :not(:has([data-guia="comparar"]), [data-guia="comparar"], [data-guia="comparar"] *) {
     display: none !important;
+  }
+  /* los grupos se abren justo antes de imprimir: sin despliegue de 300 ms que salga a medias */
+  details::details-content {
+    transition: none;
   }
   .capa {
     border: 0;

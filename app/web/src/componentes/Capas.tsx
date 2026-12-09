@@ -1,3 +1,4 @@
+import { signal } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { Icono, type NombreIcono } from './Icono'
 
@@ -57,17 +58,21 @@ const ICONO: Record<string, NombreIcono> = {
   't-mas': 'capas',
 }
 
-/** En el teléfono el índice es la barra de abajo, al alcance del pulgar: 4 destinos, no 5. */
-const MOVIL = '(max-width: 639.98px)'
+/** Si el panel del asistente está abierto (lo abren su botón flotante y, en el teléfono, la barra de abajo). */
+export const asistenteAbierto = signal(false)
+
+/** El teléfono: la barra de abajo en vez de las pastillas de arriba. Un solo corte para toda la página. */
+export const MOVIL = '(max-width: 639.98px)'
+export const esMovil = () => typeof matchMedia === 'function' && matchMedia(MOVIL).matches
 
 /**
- * Índice: en el teléfono, barra fija abajo con 4 destinos grandes; desde `sm`, pastillas que se quedan arriba al bajar.
- * En los dos marca la sección que estás leyendo.
+ * Índice: en el teléfono, barra fija abajo con 4 destinos grandes y «Pregúntale» de quinto (así no hay botón flotante
+ * que tape la página); desde `sm`, pastillas que se quedan arriba al bajar. En los dos marca la sección que lees.
  */
-export function Indice() {
+export function Indice({ asistente = false }: { asistente?: boolean }) {
   const [activa, setActiva] = useState<string>('t-hoy')
   // sin matchMedia (navegador viejo, pruebas) se trata como pantalla grande
-  const [movil, setMovil] = useState(() => typeof matchMedia === 'function' && matchMedia(MOVIL).matches)
+  const [movil, setMovil] = useState(esMovil)
   useEffect(() => {
     if (typeof matchMedia !== 'function') return
     const m = matchMedia(MOVIL)
@@ -134,6 +139,20 @@ export function Indice() {
             </a>
           </li>
         ))}
+        {asistente && (
+          <li class="flex-1 sm:hidden">
+            <button
+              type="button"
+              data-guia="asistente"
+              aria-expanded={asistenteAbierto.value}
+              onClick={() => (asistenteAbierto.value = !asistenteAbierto.value)}
+              class="boton flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 text-center text-xs leading-tight font-bold text-tinta-2"
+            >
+              <Icono n="pregunta" class="size-6" />
+              Pregúntale
+            </button>
+          </li>
+        )}
       </ul>
     </nav>
   )

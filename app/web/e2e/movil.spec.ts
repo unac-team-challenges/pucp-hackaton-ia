@@ -4,7 +4,7 @@ import { abrir } from './apoyo'
 // El teléfono es el uso real (campo, sol, una mano): barra de abajo, objetivos de 44 px y una cinta que se desliza.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-test('el índice es la barra de abajo, con 4 destinos, al alcance del pulgar', async ({ page }) => {
+test('el índice es la barra de abajo, con 4 destinos y «Pregúntale» de quinto, al alcance del pulgar', async ({ page }) => {
   await abrir(page)
   const barra = page.getByRole('navigation', { name: 'Secciones de la página' })
   await expect(barra.getByRole('link')).toHaveText(['Hoy', 'Hora por hora', 'Tu chacra', 'Más'])
@@ -12,6 +12,15 @@ test('el índice es la barra de abajo, con 4 destinos, al alcance del pulgar', a
   expect((caja?.y ?? 0) + (caja?.height ?? 0)).toBeCloseTo(844, 0) // pegada al borde de abajo
   for (const l of await barra.getByRole('link').all())
     expect((await l.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  // el asistente es el quinto destino de la barra: no hay botón flotante que tape la página
+  const preguntale = barra.getByRole('button', { name: 'Pregúntale' })
+  await expect(preguntale).toBeVisible()
+  expect((await preguntale.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  await expect(page.getByRole('button', { name: 'Pregúntale' })).toHaveCount(1)
+  await preguntale.click()
+  await expect(page.getByRole('heading', { name: 'Pregúntale al pronóstico' })).toBeVisible()
+  await page.getByRole('button', { name: 'Cerrar el asistente' }).click()
+  await expect(preguntale).toBeFocused() // el foco vuelve al botón que lo abrió
   // ir a «Hora por hora» deja ese destino marcado
   await barra.getByRole('link', { name: 'Hora por hora' }).click()
   await expect(

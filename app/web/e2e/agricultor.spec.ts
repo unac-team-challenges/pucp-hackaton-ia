@@ -26,6 +26,14 @@ for (const esquema of ['light', 'dark'] as const) {
     expect((await axe()).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([])
     await page.screenshot({ path: `e2e/capturas/guia_${esquema}.png` })
   })
+
+  test(`con los grupos de «Para saber más» cerrados, como llega la primera visita (${esquema})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: esquema })
+    await abrir(page, 'normal', '/?pueblo=carhuaz', true, false)
+    await expect(page.locator('details.grupo[open]')).toHaveCount(0)
+    const v = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(v.violations.map((x) => `${x.id}: ${x.nodes.length}`)).toEqual([])
+  })
 }
 
 test('estados: sin ventana, muy viejo y caído', async ({ page }) => {

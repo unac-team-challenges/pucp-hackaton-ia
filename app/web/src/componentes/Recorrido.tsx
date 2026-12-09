@@ -1,7 +1,7 @@
 import { signal } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { guardar, leerGuardado } from '../lib/guardado'
-import { abrirAncestros } from './Capas'
+import { abrirAncestros, esMovil } from './Capas'
 
 /**
  * Tres cosas bastan para leer la página: la respuesta, la cinta con el viento y cuánto confiar. Lo demás se descubre
@@ -84,7 +84,7 @@ function Paseo() {
   const siguiente = useRef<HTMLButtonElement>(null)
   const paso = pasos[Math.min(i, pasos.length - 1)]
   const ultimo = i >= pasos.length - 1
-  const movil = innerWidth < 640
+  const movil = esMovil()
 
   const cerrar = () => {
     guardar('guia-vista', '1')
@@ -138,7 +138,7 @@ function Paseo() {
     abrirAncestros(el) // un paso dentro de «Para saber más» abre su grupo
     const medir = () => setR(el.getBoundingClientRect())
     // en el teléfono la tarjeta ocupa la parte de abajo: el objetivo sube al borde de arriba para quedar entero a la vista
-    if (innerWidth < 640 && el.getBoundingClientRect().height < innerHeight * 0.6)
+    if (esMovil() && el.getBoundingClientRect().height < innerHeight * 0.6)
       scrollTo({ top: scrollY + el.getBoundingClientRect().top - 24, behavior: reducido() ? 'auto' : 'smooth' })
     else el.scrollIntoView({ block: 'center', behavior: reducido() ? 'auto' : 'smooth' })
     medir()

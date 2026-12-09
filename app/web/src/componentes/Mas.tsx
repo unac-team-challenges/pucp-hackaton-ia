@@ -19,7 +19,7 @@ export function Mas({ children }: { children: ComponentChildren }) {
 export function Grupo({ titulo, resumen, children }: { titulo: string; resumen: string; children: ComponentChildren }) {
   return (
     <details class="grupo border-surco border-b last:border-b-0">
-      <summary class="flex min-h-16 cursor-pointer items-start py-3 before:mt-2">
+      <summary class="flex min-h-16 cursor-pointer items-start py-3 before:mt-2 before:content-['▸']">
         <span>
           <span class="block text-lg font-bold">{titulo}</span>
           <span class="block text-sm text-tinta-2">{resumen}</span>

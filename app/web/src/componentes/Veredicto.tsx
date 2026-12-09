@@ -53,7 +53,7 @@ export function Veredicto({
       {cuenta && (
         <p
           class={`mt-4 inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-bold text-[#13202c] [text-shadow:none] ${
-            cuenta.estado === 'paso' ? 'bg-white/80' : 'bg-[#ffd166]'
+            cuenta.estado === 'paso' ? 'bg-white/80' : 'bg-(--sol)'
           }`}
         >
           <span
@@ -72,7 +72,7 @@ export function Veredicto({
       {prox && (
         <button
           type="button"
-          class="boton mt-4 flex min-h-11 items-center gap-2 rounded-full bg-[#ffd166] px-5 text-left font-bold text-[#13202c] [text-shadow:none]"
+          class="boton mt-4 flex min-h-11 items-center gap-2 rounded-full bg-(--sol) px-5 text-left font-bold text-[#13202c] [text-shadow:none]"
           onClick={() => elegir(prox.fecha)}
         >
           Próxima: {fechaCorta(prox.fecha)}, fumiga {prox.texto}

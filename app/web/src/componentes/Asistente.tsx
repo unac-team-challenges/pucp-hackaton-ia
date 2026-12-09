@@ -1,16 +1,17 @@
-import { signal } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { type Contexto, GRUPOS, type Respuesta, responder } from '../lib/asistente'
-import { irA } from './Capas'
+import { asistenteAbierto, irA } from './Capas'
 import { Cita } from './Cita'
 import { abrirRecorrido } from './Recorrido'
 
 type Turno = { quien: 'yo' | 'app'; r: Respuesta }
-export const asistenteAbierto = signal(false)
 const cerrar = () => {
   asistenteAbierto.value = false
   // el panel se desmonta con el foco dentro: vuelve al botón que lo abrió
-  requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-guia="asistente"]')?.focus())
+  requestAnimationFrame(() =>
+    // el botón flotante (pantallas grandes) o el de la barra de abajo (teléfono): el que se ve
+    [...document.querySelectorAll<HTMLElement>('[data-guia="asistente"]')].find((b) => b.offsetParent)?.focus(),
+  )
 }
 
 /**
@@ -176,7 +177,7 @@ export function Asistente({ ctx }: { ctx: Contexto }) {
         type="button"
         data-guia="asistente"
         aria-expanded={abierto}
-        class="boton flex min-h-11 items-center gap-2 rounded-full bg-tinta px-4 font-bold text-suelo shadow-xl"
+        class="boton flex min-h-11 items-center gap-2 rounded-full bg-tinta px-4 font-bold text-suelo shadow-xl max-sm:hidden"
         onClick={() => (asistenteAbierto.value = !abierto)}
       >
         <span aria-hidden="true" class="text-lg">
