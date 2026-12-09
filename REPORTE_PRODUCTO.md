@@ -23,8 +23,8 @@ sin cambiar los pesos del jurado.
 | | |
 |---|---|
 | Arquitectura | Mezcla de 29 miembros: 24 redes convolucionales (U-Net/ResUNet/CNN) + 5 estadísticos, con jurado por hora y variable |
-| Parámetros / tamaño de los pesos | Base de la mezcla, la que corre el producto: 91 MB en `models/`, con huella SHA-256 en `models/SHA256SUMS`. Pesos completos de la v35: [link de Drive / Hugging Face] |
-| Score en el leaderboard público | 0,51627 (v35, envío final: el que reproduce el notebook). La base que corre el producto (v10a): 0,50622 |
+| Parámetros / tamaño de los pesos | Base de la mezcla, la que corre el producto: 91 MB en `models/`, con huella SHA-256 en `models/SHA256SUMS`. Pesos completos de la v45: [link de Drive / Hugging Face] |
+| Score en el leaderboard público | 0,51847 (v45, envío final: el que reproduce el notebook). La base que corre el producto (v10a): 0,50622 |
 | Score en tu validación local | 0,4592 la base (v10a) completa; 0,4517 la parte que usa el producto (val 16–30 jun, con hueco) |
 | Tiempo de inferencia (24 horas de pronóstico) y hardware | ~1,6 s en una laptop sin GPU (112 horas en 7,4 s, CPU, 2 hilos) |
 
@@ -71,9 +71,9 @@ viento para las próximas 72 horas. Con T y humedad calcula ΔT (bulbo húmedo d
 la velocidad y la dirección del viento. Aplica la regla en la celda de cada uno de los 10 pueblos y en toda la grilla, y
 publica JSON estáticos (`api/v1`, con contrato JSON Schema y OpenAPI). La página solo lee esos JSON: no hay servidor.
 
-El producto corre la base de la v35 con los mismos pesos de `models/`: 8 de sus 10 primeros miembros (6 redes, el
+El producto corre la base de la v45 con los mismos pesos de `models/`: 8 de sus 10 primeros miembros (6 redes, el
 modelo lineal y el EOF). Los análogos y el lineal dual no viajan porque al predecir necesitan las muestras del train, y
-esa data no se redistribuye. Las 19 redes que la v35 sumó después necesitan 14 días de historia del GFS y tablas del
+esa data no se redistribuye. Las 19 redes que la v45 sumó después necesitan 14 días de historia del GFS y tablas del
 valle; llevarlas al producto es el primer paso pendiente. Su score en validación está en la tabla de arriba.
 No usamos LLM: los textos salen de plantillas sobre las cifras del modelo. El asistente de la página interpreta la
 pregunta con reglas en el navegador (corrige faltas de ortografía, reconoce pueblo, día, hora e intención) y responde con
@@ -88,5 +88,5 @@ falsas. Los consejos enlazan las guías en las que se basan (SENASA, GRDC, CIP y
   confianza. La lluvia no sale de nuestro modelo.
 - Es un pronóstico experimental hecho por estudiantes: complementa los avisos del SENAMHI, no los reemplaza.
 
-Con más tiempo: llevar al producto las 19 redes de la v35 que aún no corre, corregir el sesgo con las estaciones, avisos por Telegram por pueblo sin datos personales, textos en
+Con más tiempo: llevar al producto las 19 redes de la v45 que aún no corre, corregir el sesgo con las estaciones, avisos por Telegram por pueblo sin datos personales, textos en
 quechua revisados por hablantes y probarlo con productores de Carhuaz junto con la agencia agraria.

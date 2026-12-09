@@ -63,8 +63,8 @@ Más detalle de cada parte en [`app/README.md`](app/README.md).
 |---|---|
 | Arquitectura | Mezcla de 29 miembros: 24 redes convolucionales (U-Net, ResUNet, la CNN del starter y una red que junta todas las recetas) + 5 estadísticos (modelo lineal por píxel y hora, análogos, EOF con ridge y 2 lineales); un jurado les da pesos no negativos por hora UTC y variable |
 | Notebook | `train/submission_notebook.ipynb`: solo data oficial, semillas fijas, rutas relativas, salidas guardadas. Miembros y recetas en `train/bench/final_miembros.txt` |
-| Submission que reproduce | v35 (envío final) · LB público 0,51627. El CSV del notebook es idéntico byte a byte al enviado |
-| Pesos | Base de la mezcla en `models/` (91 MB, huellas en `models/SHA256SUMS`): es la que carga el producto. Pesos completos de la v35: [link de Drive / Hugging Face] |
+| Submission que reproduce | v45 (envío final) · LB público 0,51847. El CSV del notebook es idéntico byte a byte al enviado |
+| Pesos | Base de la mezcla en `models/` (91 MB, huellas en `models/SHA256SUMS`): es la que carga el producto. Pesos completos de la v45: [link de Drive / Hugging Face] |
 | Validación | corte temporal con 5 exámenes de 15 días dentro del train (16-abr a 30-jun), cada uno con hueco antes, como el test. Nunca separación aleatoria |
 
 **Qué parte del modelo usa el producto.** La v35 creció por capas desde la v10a (envío 10, LB 0,50622). Sus 10
@@ -78,14 +78,14 @@ la v10a completa y 0,4517 la parte del producto. La entrada de Open-Meteo es la 
 
 **Cómputo y variabilidad.** El notebook entrena todo desde cero en ~5 h en una laptop con RTX 3050 (`REUSA = 0`; en
 Kaggle o Colab es el modo que corre, porque las carpetas con los modelos ya entrenados pesan ~20 GB y no están en el
-repo). Entre semillas de la misma red el score varía ~0,007; por eso varias redes de la v35 son promedios de 3, 5 u 8
+repo). Entre semillas de la misma red el score varía ~0,007; por eso varias redes de la v45 son promedios de 3, 5 u 8
 semillas. La inferencia del producto corre en CPU: 112 horas en 7,4 s con 2 hilos.
 
 ## Estructura
 
 | Carpeta | Qué hay |
 |---|---|
-| `train/` | notebook de la submission (v35) y código de entrenamiento (`train/bench/`) |
+| `train/` | notebook de la submission (v45) y código de entrenamiento (`train/bench/`) |
 | `models/` | pesos de la base de la mezcla (la que corre el producto) y su huella SHA-256 |
 | `app/` | el producto: baja el GFS, corre el modelo, aplica la regla y publica `api/v1/*.json` (ver `app/README.md`) |
 | `app/web/` | la página (Preact + Vite), sin servidor: solo lee `api/v1` |
