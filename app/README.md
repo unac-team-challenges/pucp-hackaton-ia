@@ -32,7 +32,7 @@ Sin Node, `app/pagina_simple/index.html` muestra lo esencial abriéndola directo
 
 | Ruta | Qué es |
 |---|---|
-| `gfs_forecast.py`, `ejemplo_producto.py` | Lo que trae la plantilla del evento, sin cambios. |
+| `gfs_forecast.py` | Lo que trae la plantilla del evento, sin cambios. |
 | `bajar_gfs.py` | Descarga el GFS de hoy (72 h) con caché. |
 | `pronosticar.py` | GFS 27 km -> 3 km con los pesos de `models/` (verifica sus SHA-256 antes). |
 | `reglas.py` | Aplica la regla de fumigación por hora y por pueblo. |

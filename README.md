@@ -7,9 +7,9 @@ La hora para fumigar papa en el Callejón de Huaylas y Conchucos, calculada para
 el viento a 3 km aplicamos la regla de fumigación y la página la dice en una frase: «Fumiga de 9:00 a 12:00».
 
 - **Producto:** https://a-que-hora-fumigo.vercel.app (también corre en local, ver «Cómo correrlo»)
-- **Video pitch:** [link de YouTube]
+- **Video pitch:** https://www.youtube.com/watch?v=aF7u3dvFoUc
 - **Reporte del producto:** [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md)
-- **Equipo TheTigers:** [Nombre 1], [Nombre 2], [Nombre 3], [Nombre 4]
+- **Equipo TheTigers:** Alex Josue Ynocencio Callirgos (líder), Sebastian Rodrigo Rabanal Francia, Leandro Zahir Rojas Ortega, Favio Enrique Brañez Choquemamani
 
 Hackathon IA PUCP 2026 · downscaling GFS → WRF de humedad, temperatura y viento en la Cordillera Blanca.
 
@@ -61,26 +61,53 @@ Más detalle de cada parte en [`app/README.md`](app/README.md).
 
 | | |
 |---|---|
-| Arquitectura | Mezcla de 7 redes convolucionales (U-Net/ResNet/CNN) + modelo lineal por píxel y hora + 2 EOF con ridge; pesos por hora UTC y variable |
-| Notebook | `train/submission_notebook.ipynb`: solo data oficial, semillas fijas, rutas relativas, salidas guardadas |
-| Submission que reproduce | v10a (envío 10) · LB público 0,50622 |
-| Pesos | `models/` (91 MB), huellas en `models/SHA256SUMS`; el producto carga estos mismos archivos |
-| Validación | corte temporal: entrena hasta el 1-jun, mide del 16 al 30-jun (con hueco, como el test) |
+| Arquitectura | Mezcla de 29 miembros: 24 redes convolucionales (U-Net, ResUNet, la CNN del starter y una red que junta todas las recetas) + 5 estadísticos (modelo lineal por píxel y hora, análogos, EOF con ridge y 2 lineales); un jurado les da pesos no negativos por hora UTC y variable |
+| Notebook | `train/submission_notebook.ipynb`: solo data oficial, semillas fijas, rutas relativas, salidas guardadas. Miembros y recetas en `train/bench/final_miembros.txt` |
+| Submission que reproduce | v45 (envío final) · LB público 0,51847. El CSV del notebook es idéntico byte a byte al enviado |
+| Pesos | Base de la mezcla en `models/` (91 MB, huellas en `models/SHA256SUMS`): es la que carga el producto. Pesos de las 19 redes restantes no están en el repo; el notebook las regenera con `REUSA = 0` |
+| Validación | corte temporal con 5 exámenes de 15 días dentro del train (16-abr a 30-jun), cada uno con hueco antes, como el test. Nunca separación aleatoria |
 
-El producto usa 9 de los 11 miembros de la mezcla: los análogos y un modelo lineal dual necesitan las muestras del
-entrenamiento al predecir, y esa data no se redistribuye. Score en validación: 0,4592 la mezcla completa y 0,4517 la
-parte del producto. La entrada de Open-Meteo es la misma que la X de Kaggle (diferencia 0,000) y el producto reproduce
-las predicciones del test de cada miembro con diferencia máxima de 3e-5 (medido sobre `test.npz` completo).
+**Qué parte del modelo usa el producto.** La v45 creció por capas desde la v10a (envío 10, LB 0,50622). Sus 10
+primeros miembros son la v10a. El producto corre 8 de esos 10 con los mismos pesos de `models/`: 6 redes (7 archivos
+`.pt`), el modelo lineal por píxel y el EOF. No viajan los análogos ni el lineal dual, porque al predecir necesitan las
+muestras del train y esa data no se redistribuye. Las 19 redes que se sumaron después necesitan además 14 días de
+historia del GFS y tablas del valle; llevarlas al producto es el siguiente paso. Score en validación (16–30 jun): 0,4592
+la v10a completa y 0,4517 la parte del producto. La entrada de Open-Meteo es la misma que la X de Kaggle (diferencia
+0,000) y el producto reproduce las predicciones del test de cada miembro con diferencia máxima de 3e-5 (medido sobre
+`test.npz` completo).
 
-**Cómputo y variabilidad.** Entre semillas de la misma red el score varía ~0,007. [Hardware del entrenamiento: completar.]
-La inferencia del producto corre en CPU: 112 horas en 7,4 s con 2 hilos.
+**Cómo llegamos a la v45.** Cada envío reemplaza o suma miembros a la mezcla anterior y entra solo si gana en la
+mayoría de los exámenes. Los 57 envíos, con fecha y score, están en [`docs/envios_kaggle.md`](docs/envios_kaggle.md); el detalle de cada prueba, en [`docs/resumen_mejoras.md`](docs/resumen_mejoras.md) y
+[`docs/plan_mejora_gpu.md`](docs/plan_mejora_gpu.md); lo que no funcionó, en [`docs/descartes.md`](docs/descartes.md).
+
+| Envío | Qué agregó | LB público |
+|---|---|---|
+| v10a | Base: 6 redes + 4 estadísticos + jurado (es lo que corre hoy el producto) | 0,50622 |
+| v11 | Red que corrige el error del GFS | 0,50786 |
+| v16 | 3 redes que ven la corrida del día completo | 0,50919 |
+| v18 | Jurado que aprende con ~10 semanas | 0,51147 |
+| v22 | Súper red con todas las recetas que funcionaron | 0,51203 |
+| v35 | Súper U-Net, promedio de 5 semillas | 0,51627 |
+| v38 | Súper red dilatada con FiLM | 0,51756 |
+| v41 | Variantes FiLM y combo de la red del starter | 0,51814 |
+| v45 | Envío final: red del starter con la receta súper | 0,51847 |
+
+**El despliegue va un paso atrás del envío.** La página publicada corre la base v10a (8 de sus 10 miembros, que también
+son los 10 primeros de la v45). Las 19 redes que la v45 suma piden 14 días de historia del GFS y las tablas del valle;
+conectarlas al pronóstico diario es el primer paso pendiente. Hasta entonces, la mejora de la v45 se ve en el LB y en el
+notebook, no todavía en la página.
+
+**Cómputo y variabilidad.** El notebook entrena todo desde cero en ~5 h en una laptop con RTX 3050 (`REUSA = 0`; en
+Kaggle o Colab es el modo que corre, porque las carpetas con los modelos ya entrenados pesan ~20 GB y no están en el
+repo). Entre semillas de la misma red el score varía ~0,007; por eso varias redes de la v45 son promedios de 3, 5 u 8
+semillas. La inferencia del producto corre en CPU: 112 horas en 7,4 s con 2 hilos.
 
 ## Estructura
 
 | Carpeta | Qué hay |
 |---|---|
-| `train/` | notebook de la submission y código de entrenamiento |
-| `models/` | pesos de la v10a y su huella SHA-256 |
+| `train/` | notebook de la submission (v45) y código de entrenamiento (`train/bench/`) |
+| `models/` | pesos de la base de la mezcla (la que corre el producto) y su huella SHA-256 |
 | `app/` | el producto: baja el GFS, corre el modelo, aplica la regla y publica `api/v1/*.json` (ver `app/README.md`) |
 | `app/web/` | la página (Preact + Vite), sin servidor: solo lee `api/v1` |
 | `app/contrato/` | JSON Schema y OpenAPI de la API estática, con ejemplos |
@@ -95,7 +122,7 @@ La inferencia del producto corre en CPU: 112 horas en 7,4 s con 2 hilos.
 - Datos del pronóstico: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), modelo GFS de NOAA. Comparación diaria con el
   METAR del aeropuerto de Anta (SPHZ).
 - Data de entrenamiento: la de la competencia (no se redistribuye en este repositorio).
-- Código: [licencia elegida por el equipo, ver `LICENSE`].
+- Código: licencia MIT, ver [`LICENSE`](LICENSE).
 
 Referencia: Carhuancho, C., Villanueva, E., Yarlequé, C., Principe, R. E., & Castromonte, M. (2025). *Generating
 high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model.*

@@ -539,7 +539,7 @@ supera a la v22 con margen. **La v22 (0,51203) es el techo de este enfoque con e
 
 El test es la temporada seca: la climatología falla 25 puntos de RH (`C_TEST`), y la v22 lo predice 17 puntos más seco
 que el promedio del train. Los exámenes (feb–jun) no pueden medir ese nivel. Diseño:
-`docs/superpowers/specs/2026-12-06-sondeo-nivel-humedad-design.md`.
+`docs/diseno_sondeo_nivel_humedad.md`.
 
 **Sondeo del nivel de RH en el LB** (v22 con RH ±3, sin recortar, sobre el CSV enviado): −3 → 0,50466, +3 → 0,50857.
 Despejando (C = 25,36): error de RH de la v22 en el LB público **RMSE 7,88 (RMSE/C 0,311**, mejor que en los exámenes)
