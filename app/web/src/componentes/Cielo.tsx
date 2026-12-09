@@ -75,6 +75,7 @@ export function Cielo({
               />
               <Marca h={x.h} c={x.c} elegida={x.h === hora} />
               {/* zona de toque generosa (también al pasar el ratón) */}
+              {/* biome-ignore lint/a11y/noStaticElementInteractions: atajo para puntero; el teclado y los lectores usan los botones de hora de la tabla */}
               <path
                 d={tramo(x.h, x.h + 1)}
                 fill="none"
