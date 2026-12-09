@@ -116,7 +116,7 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
                   ['Acierto en junio', 'diana'],
                 ] as const
               ).map(([t, n]) => (
-                <th key={t} scope="col" class="px-3 py-2">
+                <th key={t} scope="col" class={`px-3 py-2 ${n === 'pueblo' ? 'fija' : ''}`}>
                   <span class="flex items-center gap-1.5 whitespace-nowrap">
                     <Icono n={n} class="size-4 text-fumiga" />
                     {t}
@@ -128,7 +128,7 @@ export function Comparar({ p, fecha, elegir }: { p: Pronostico; fecha: string; e
           <tbody>
             {filas.map(({ x, d, buenas, vmax }) => (
               <tr key={x.id} class="border-t border-surco">
-                <th scope="row" class="px-3 py-2">
+                <th scope="row" class="fija px-3 py-2">
                   <button
                     type="button"
                     aria-label={`Ver ${x.nombre} arriba`}

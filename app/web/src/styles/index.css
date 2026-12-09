@@ -887,3 +887,21 @@ select {
     font-size: 2rem;
   }
 }
+
+/* Tablas anchas en el celular: la primera columna (pueblo o fuente) se queda fija al deslizar a los lados,
+   con una sombra suave que avisa que hay más columnas a la derecha. */
+@media (max-width: 47.99rem) {
+  .fija {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--suelo);
+    box-shadow: 6px 0 8px -6px rgb(0 0 0 / 0.25);
+  }
+  thead .fija {
+    background: var(--suelo-2);
+  }
+  .bg-fumiga\/10 > .fija {
+    background: color-mix(in oklab, var(--fumiga) 10%, var(--suelo));
+  }
+}
