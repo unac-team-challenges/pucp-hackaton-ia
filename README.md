@@ -1,4 +1,6 @@
-# Alli · ¿A qué hora fumigo hoy?
+# Alli: pronóstico para fumigar papa en Áncash, Perú
+
+**¿A qué hora fumigo hoy?**
 
 *Alli* quiere decir «bueno» en el quechua de Áncash: lo que el productor espera oír antes de fumigar.
 
@@ -11,7 +13,9 @@ el viento a 3 km aplicamos la regla de fumigación y la página la dice en una f
 - **Reporte del producto:** [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md)
 - **Equipo TheTigers:** Alex Josue Ynocencio Callirgos (líder), Sebastian Rodrigo Rabanal Francia, Leandro Zahir Rojas Ortega, Favio Enrique Brañez Choquemamani
 
-Hackathon IA PUCP 2026 · downscaling GFS → WRF de humedad, temperatura y viento en la Cordillera Blanca.
+Proyecto presentado al Hackathon IA PUCP 2026 · downscaling GFS → WRF de humedad, temperatura y viento en la Cordillera Blanca.
+
+> **English:** Alli tells potato farmers in Áncash, Peru, when it is safe to spray. A deep learning ensemble (U-Net, ResUNet) downscales the GFS weather forecast from 27 km to 3 km, hour by hour. Python, PyTorch, Preact and an offline-ready web app.
 
 ## Para quién y qué hace
 
